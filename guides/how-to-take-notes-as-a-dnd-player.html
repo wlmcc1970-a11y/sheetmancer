@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Take Notes as a Player in D&amp;D and Other Tabletop RPGs</title>
+<meta name="description" content="What to write down as a tabletop RPG player (names, places, leads, loot, promises, questions), a simple session layout, an NPC index, and how to share notes with your party.">
+<link rel="canonical" href="https://sheetmancer.digirunestudios.com/guides/how-to-take-notes-as-a-dnd-player.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Sheetmancer by DigiRune Studios">
+<meta property="og:url" content="https://sheetmancer.digirunestudios.com/guides/how-to-take-notes-as-a-dnd-player.html">
+<meta property="og:title" content="How to take notes as a player in D&amp;D (and any tabletop RPG)">
+<meta property="og:description" content="What is worth writing down, a simple page layout, an NPC index, and how to share notes with your party. Paper and free options included.">
+<meta property="og:image" content="https://sheetmancer.digirunestudios.com/about/og-guide-1200x630.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Wren Quickfoot, the hero of the Sheetmancer film, standing on her paper character sheet">
+<meta property="article:published_time" content="2026-12-07">
+<meta property="article:author" content="Will McCullough">
+<meta name="author" content="Will McCullough, DigiRune Studios">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@DigiRuneStudios">
+<meta name="twitter:title" content="How to take notes as a player in D&amp;D (and any tabletop RPG)">
+<meta name="twitter:description" content="What is worth writing down, a simple page layout, an NPC index, and how to share notes with your party. Paper and free options included.">
+<meta name="twitter:image" content="https://sheetmancer.digirunestudios.com/about/og-guide-1200x630.jpg">
+<meta name="twitter:image:alt" content="Wren Quickfoot, the hero of the Sheetmancer film, standing on her paper character sheet">
+<meta name="theme-color" content="#0b0806">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../icon-192.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "How to take notes as a player in D&D (and any tabletop RPG)",
+  "description": "What to write down as a tabletop RPG player (names, places, leads, loot, promises, questions), a simple session layout, an NPC index, and how to share notes with your party.",
+  "image": "https://sheetmancer.digirunestudios.com/about/og-guide-1200x630.jpg",
+  "mainEntityOfPage": "https://sheetmancer.digirunestudios.com/guides/how-to-take-notes-as-a-dnd-player.html",
+  "datePublished": "2026-12-07",
+  "dateModified": "2026-12-07",
+  "author": {
+    "@type": "Person",
+    "name": "Will McCullough",
+    "worksFor": {
+      "@type": "Organization",
+      "name": "DigiRune Studios",
+      "url": "https://digirunestudios.com/"
+    }
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "DigiRune Studios",
+    "url": "https://digirunestudios.com/",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://digirunestudios.com/logo.png"
+    }
+  }
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=EB+Garamond:ital@1&display=swap" rel="stylesheet">
+<style>
+  h1,h2,h3,.lede{text-wrap:balance} p,li{text-wrap:pretty} .nw{white-space:nowrap}
+  :root{
+    --bg:#0E0A08; --bg2:#140f0b; --line:rgba(214,168,82,.22); --line2:rgba(214,168,82,.45);
+    --gold:#D6A852; --goldlite:#F3D58A; --cream:#F3E8D2; --body:#D9CBB0; --muted:#A8987C;
+    --paper:linear-gradient(176deg,#FBF3E2 0%,#F4E8CF 55%,#ECDDBE 100%); --ink:#1E1309; --inksoft:#3E2A16; --rubric:#7A2318;
+    --disp:'Cormorant Garamond',Georgia,serif; --label:'Cinzel',Georgia,serif; --voice:'EB Garamond',Georgia,serif;
+    --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; --wrap:1080px;
+  }
+  *{box-sizing:border-box} html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--body);font-family:var(--sans);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  img{max-width:100%;display:block} a{color:var(--gold)}
+  .sale{display:inline-block;margin:18px auto 14px;padding:9px 18px;border:1px solid var(--gold);border-radius:999px;background:rgba(20,12,6,.72);color:var(--cream);font-family:var(--voice);font-size:clamp(15px,2vw,18px)} .sale b{color:var(--goldlite);font-weight:600} .sale[hidden]{display:none} @media (max-width:600px){.sale{padding:10px 22px;margin-bottom:10px}.sale b{display:block}}
+  .wrap{max-width:var(--wrap);margin:0 auto;padding:0 20px} section{position:relative}
+  .kick{font-family:var(--label);font-weight:600;font-size:12px;letter-spacing:.34em;text-transform:uppercase;color:var(--gold);margin:0 0 12px}
+  h2{font-family:var(--disp);font-weight:700;color:var(--cream);font-size:clamp(30px,4.6vw,46px);line-height:1.06;margin:0 0 10px;letter-spacing:.4px}
+  .lede{font-family:var(--voice);font-style:italic;font-size:clamp(17px,2.2vw,21px);color:var(--goldlite);margin:0}
+  .rule{display:flex;align-items:center;justify-content:center;gap:12px;margin:16px auto 0;color:var(--gold)}
+  .rule:before,.rule:after{content:"";height:1px;width:min(120px,22vw);background:linear-gradient(90deg,transparent,var(--gold))}
+  .rule:after{background:linear-gradient(90deg,var(--gold),transparent)}
+  .rule i{width:7px;height:7px;border:1px solid var(--gold);transform:rotate(45deg);display:block}
+  .band{padding:72px 0} .head{max-width:680px;margin:0 auto 34px;text-align:center}
+
+  /* HERO: the candlelit table from the Spilled Coffee film */
+  .hero{min-height:min(92vh,860px);display:flex;align-items:flex-end;text-align:center;padding:120px 0 56px;
+    background:linear-gradient(180deg,rgba(14,10,8,.15) 0%,rgba(14,10,8,.35) 38%,rgba(14,10,8,.88) 74%,var(--bg) 100%),
+               radial-gradient(70% 55% at 50% 35%,rgba(255,190,110,.10),transparent 70%),
+               url(../about/hero-table.jpg) center 30%/cover no-repeat,var(--bg)}
+  .hero .wrap{width:100%}
+  .appicon{width:78px;height:78px;border-radius:18px;margin:0 auto 14px;box-shadow:0 0 0 1px rgba(243,208,122,.4),0 14px 44px rgba(0,0,0,.7),0 0 70px rgba(230,170,80,.35)}
+  .brand{font-family:var(--disp);font-weight:700;font-size:clamp(44px,8vw,76px);line-height:1;letter-spacing:.5px;margin:0;text-shadow:0 3px 14px rgba(0,0,0,.8)}
+  .brand .a{color:var(--cream)} .brand .b{color:var(--gold);text-shadow:0 0 30px rgba(243,208,122,.45),0 3px 14px rgba(0,0,0,.8)}
+  .subtag{font-family:var(--label);font-size:11.5px;letter-spacing:.32em;color:var(--goldlite);margin:12px 0 0}
+  .hero h1{font-family:var(--voice);font-style:italic;font-weight:400;color:var(--cream);font-size:clamp(22px,3.4vw,30px);margin:18px 0 12px;text-shadow:0 2px 10px rgba(0,0,0,.8)}
+  .hero-sub{max-width:640px;margin:0 auto 28px;font-size:clamp(15.5px,2vw,18px);color:var(--body);text-shadow:0 1px 8px rgba(0,0,0,.9)}
+  .hero-sub b{color:var(--cream);font-weight:600}
+  .once{font-family:var(--label);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:18px 0 0}
+
+  .cta{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+  .sbtn{display:inline-flex;align-items:center;gap:11px;background:#000;color:#fff;text-decoration:none;border-radius:12px;padding:11px 20px 11px 16px;border:1px solid rgba(243,208,122,.45);transition:transform .15s ease,box-shadow .2s ease,border-color .2s;min-height:52px}
+  .sbtn:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 24px rgba(214,168,82,.35);border-color:var(--gold)}
+  .sbtn .txt{display:flex;flex-direction:column;line-height:1.12;text-align:left;font-family:var(--sans)} .sbtn .txt small{font-size:11px;opacity:.92} .sbtn .txt b{font-size:20px;font-weight:600}
+
+  /* TOUR */
+  .tour{background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%)}
+  .gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .gallery button{padding:0;border:0;background:none;cursor:zoom-in;border-radius:14px;overflow:hidden;line-height:0;display:block}
+  .gallery img{width:100%;height:auto;border-radius:14px;border:1px solid var(--line);box-shadow:0 16px 44px rgba(0,0,0,.55);transition:transform .25s ease,box-shadow .25s ease,border-color .2s}
+  .gallery button:hover img,.gallery button:focus-visible img{transform:scale(1.025);border-color:var(--line2);box-shadow:0 22px 56px rgba(0,0,0,.65),0 0 34px rgba(214,168,82,.22)}
+  .swipe{display:none;font-family:var(--label);font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);text-align:center;margin:14px 0 0}
+
+  /* WHAT YOU GET: cream index cards, like the app's own pages */
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 34px}
+  .card{background:var(--paper);border-left:3px solid var(--rubric);border-radius:3px 8px 8px 3px;padding:14px 16px 13px;box-shadow:0 10px 24px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.6)}
+  .card b{display:block;font-family:var(--disp);font-weight:700;color:var(--ink);font-size:19px;line-height:1.15}
+  .card > span{display:block;font-size:13px;color:var(--inksoft);margin-top:3px;line-height:1.4}
+  .card b .nw{white-space:nowrap}
+  .pricebox{text-align:center} .terms{max-width:600px;margin:0 auto 22px;font-size:14px;color:var(--muted);line-height:1.55}
+
+  /* THE FILM */
+  .film{background:linear-gradient(90deg,rgba(14,10,8,.96) 0%,rgba(14,10,8,.78) 50%,rgba(14,10,8,.96) 100%),url(../about/film-band.jpg) center/cover no-repeat,var(--bg);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .filmgrid{display:grid;grid-template-columns:minmax(260px,380px) 1fr;gap:56px;align-items:center;max-width:920px;margin:0 auto}
+  .screen{border-radius:20px;overflow:hidden;border:1px solid var(--line2);background:#000;box-shadow:0 30px 80px rgba(0,0,0,.7),0 0 70px rgba(230,170,80,.18)}
+  .screen video{display:block;width:100%;height:auto;aspect-ratio:9/16;background:#000}
+  .filmtext h2{margin-bottom:12px} .filmtext p{font-size:16.5px;margin:0 0 22px}
+  .filmtext .cta{justify-content:flex-start}
+
+  .guide{padding:44px 0;text-align:center}
+  footer{border-top:1px solid var(--line);padding:34px 0 40px;text-align:center;color:var(--muted);font-size:13px}
+  .fbrand{font-family:var(--disp);font-weight:700;color:var(--cream);font-size:20px;letter-spacing:.5px}
+  .ftag{font-family:var(--voice);font-style:italic;color:var(--gold);font-size:14px;margin:2px 0 14px}
+  .flinks a{color:var(--body);text-decoration:none;margin:0 9px;font-size:13px;white-space:nowrap;display:inline-block;padding:6px 0} .flinks a:hover{color:var(--gold)}
+  .social{margin:14px 0 10px} .social a{color:var(--gold);text-decoration:none;font-family:var(--label);font-size:11px;letter-spacing:.14em;text-transform:uppercase;margin:0 8px;display:inline-block;padding:8px 0}
+  .divider{width:64px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:14px auto}
+
+  .lb{position:fixed;inset:0;background:rgba(7,5,3,.94);display:none;align-items:center;justify-content:center;z-index:200;padding:24px}
+  .lb.open{display:flex}
+  .lb img{max-width:96vw;max-height:92vh;width:auto;height:auto;border-radius:12px;border:1px solid var(--line2);box-shadow:0 30px 90px rgba(0,0,0,.75)}
+  .lb .x,.lb .nav{position:absolute;background:rgba(26,19,14,.92);border:1px solid var(--line2);color:var(--gold);cursor:pointer;display:flex;align-items:center;justify-content:center;user-select:none;line-height:1}
+  .lb .x{top:16px;right:18px;width:44px;height:44px;border-radius:50%;font-size:26px}
+  .lb .nav{top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;font-size:30px}
+  .lb .prev{left:16px} .lb .next{right:16px}
+
+  .reveal{opacity:0;transform:translateY(20px);transition:opacity .7s ease,transform .7s ease} .reveal.in{opacity:1;transform:none}
+  @media(max-width:820px){
+    .cards{grid-template-columns:repeat(2,1fr)}
+    .filmgrid{grid-template-columns:1fr;gap:28px;text-align:center;max-width:420px}
+    .filmtext .cta{justify-content:center}
+  }
+  @media(max-width:620px){
+    .band{padding:52px 0}
+    .hero{min-height:auto;padding:150px 0 40px;background-position:center 20%,center,center 18%}
+    .gallery{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;margin:0 -20px;padding:4px 20px 10px;scrollbar-width:none}
+    .gallery::-webkit-scrollbar{display:none}
+    .gallery button{flex:0 0 74%;scroll-snap-align:center}
+    .swipe{display:block}
+    .cards{grid-template-columns:1fr 1fr;gap:9px}
+    .card{padding:11px 11px 10px}
+    .card b{font-size:16px}
+    .card > span{font-size:12px}
+  }
+  @media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
+
+  /* PAGE HERO (press + guide): Wren from the Spilled Coffee film beside the page title */
+  .phero{padding:64px 0 56px;border-bottom:1px solid var(--line);
+    background:radial-gradient(60% 70% at 72% 40%,rgba(255,190,110,.12),transparent 70%),linear-gradient(90deg,rgba(14,10,8,.97) 0%,rgba(14,10,8,.86) 55%,rgba(14,10,8,.97) 100%),url(../about/film-band.jpg) center/cover no-repeat,var(--bg)}
+  .phgrid{display:grid;grid-template-columns:1fr minmax(240px,360px);gap:56px;align-items:center;max-width:980px;margin:0 auto}
+  .phtext .appicon{margin:0 0 14px}
+  .phtext .brand{font-size:clamp(40px,6.4vw,64px)}
+  .phtext .subtag{margin-top:10px}
+  .phtext h1{font-family:var(--disp);font-weight:700;color:var(--cream);font-size:clamp(28px,4vw,40px);line-height:1.1;margin:22px 0 10px}
+  .phtext .lede{margin:0 0 22px}
+  .phtext .cta{justify-content:flex-start}
+  .wrenframe{margin:0;border-radius:18px;overflow:hidden;border:1px solid var(--line2);box-shadow:0 30px 80px rgba(0,0,0,.7),0 0 70px rgba(230,170,80,.18);background:#000}
+  .wrenframe img{width:100%;height:auto;aspect-ratio:3/4;object-fit:cover}
+  .wrenframe figcaption{font-family:var(--voice);font-style:italic;font-size:14px;color:var(--muted);text-align:center;padding:9px 12px 11px;background:rgba(14,10,8,.92);border-top:1px solid var(--line)}
+  .note{max-width:720px;margin:0 auto;padding:16px 20px;border:1px solid var(--line2);border-radius:12px;background:rgba(20,14,9,.7);font-size:15.5px;color:var(--body)}
+  .note b{color:var(--cream)}
+  .prose{max-width:720px;margin:0 auto;font-size:16.5px}
+  .prose p{margin:0 0 14px} .prose b,.prose strong{color:var(--cream);font-weight:600}
+  .prose ul{margin:0 0 14px;padding-left:22px} .prose li{margin:0 0 10px}
+  .oneline{font-family:var(--voice);font-size:clamp(19px,2.5vw,24px);line-height:1.4;color:var(--cream);text-align:center;max-width:760px;margin:0 auto 28px}
+  .facts{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;max-width:900px;margin:0 auto}
+  .facts .card{text-align:center}
+  .facts .card b{font-size:22px}
+  .facts .card > span{font-family:var(--label);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;margin-top:6px}
+  .feats{grid-template-columns:repeat(3,1fr)}
+  .feats .card > span{font-size:13.5px}
+  .ptable{width:100%;max-width:760px;margin:0 auto;border-collapse:collapse;font-size:15.5px}
+  .ptable th,.ptable td{border-bottom:1px solid var(--line);padding:14px 12px;vertical-align:top;text-align:left}
+  .ptable th{font-family:var(--label);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-weight:600;width:28%}
+  .ptable strong{color:var(--cream)}
+  .assets{list-style:none;padding:0;margin:0 auto 14px;max-width:720px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .assets a{display:block;text-align:center;padding:16px 12px;border:1px solid var(--line2);border-radius:12px;background:rgba(20,14,9,.7);text-decoration:none;color:var(--cream);font-family:var(--disp);font-weight:700;font-size:18px}
+  .assets a span{display:block;font-family:var(--sans);font-weight:400;font-size:12.5px;color:var(--muted);margin-top:4px}
+  .assets a:hover{border-color:var(--gold);box-shadow:0 0 24px rgba(214,168,82,.25)}
+  .mailbig{text-align:center;font-family:var(--disp);font-size:clamp(20px,3vw,26px);margin:6px 0 14px}
+  .fine{font-size:13.5px;color:var(--muted)}
+  .alt{background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%)}
+  @media(max-width:820px){
+    .phgrid{grid-template-columns:1fr;gap:30px;text-align:center;max-width:460px}
+    .phtext .appicon{margin:0 auto 14px} .phtext .cta{justify-content:center}
+    .wrenframe{max-width:340px;margin:0 auto}
+    .facts{grid-template-columns:repeat(2,1fr)}
+    .feats{grid-template-columns:repeat(2,1fr)}
+    .assets{grid-template-columns:1fr}
+  }
+  @media(max-width:620px){
+    .phero{padding:40px 0 40px}
+    .wrenframe{max-width:280px}
+    .feats{grid-template-columns:1fr}
+    .ptable th{width:34%}
+  }
+
+  .phtext .crumb{font-family:var(--label);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+  .phtext .crumb a{color:var(--gold);text-decoration:none}
+  .phtext h1.gh{font-size:clamp(28px,3.8vw,40px)}
+  .art{max-width:760px;margin:0 auto;padding:56px 20px 30px;font-size:17px}
+  .art h2{font-size:clamp(26px,3.6vw,36px);margin:44px 0 12px}
+  .art h2:first-child{margin-top:0}
+  .art h3{font-family:var(--disp);font-weight:700;color:var(--goldlite);font-size:22px;margin:26px 0 6px}
+  .art p{margin:0 0 14px} .art b{color:var(--cream);font-weight:600}
+  .art ul{margin:0 0 16px;padding-left:22px} .art li{margin:0 0 8px}
+  .tablewrap{overflow-x:auto;margin:6px 0 18px;border:1px solid var(--line);border-radius:12px}
+  .art table{width:100%;border-collapse:collapse;font-size:15px}
+  .art th{font-family:var(--label);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);text-align:left;padding:12px;border-bottom:1px solid var(--line2);background:rgba(20,14,9,.7)}
+  .art td{padding:12px;border-bottom:1px solid var(--line);vertical-align:top}
+  .art tr:last-child td{border-bottom:0}
+  .shot{margin:22px auto 26px;max-width:380px}
+  .shot img{border-radius:14px;border:1px solid var(--line);box-shadow:0 16px 44px rgba(0,0,0,.55)}
+  .shot figcaption{font-family:var(--voice);font-style:italic;color:var(--muted);text-align:center;font-size:15px;margin-top:10px}
+  .cta-box{margin:44px 0 20px;padding:30px 22px;border:1px solid var(--line2);border-radius:16px;text-align:center;background:radial-gradient(70% 80% at 50% 0%,rgba(255,190,110,.10),transparent 70%),rgba(20,14,9,.75)}
+  .cta-box .cta-line{font-family:var(--voice);font-style:italic;color:var(--goldlite);font-size:clamp(18px,2.4vw,22px);margin:0 0 20px}
+  .cta-box .more{margin:18px 0 0} .cta-box .more a{color:var(--goldlite)}
+  .art .fine{font-size:13.5px;color:var(--muted);margin-top:18px}
+  @media(max-width:620px){
+    .art{padding-top:40px;font-size:16.5px}
+    .art table,.art thead,.art tbody,.art tr,.art td{display:block;width:100%}
+    .art thead{display:none}
+    .art tr{border-bottom:1px solid var(--line);padding:6px 0}
+    .art td{border:0;padding:6px 12px}
+    .art td:before{content:attr(data-label);display:block;font-family:var(--label);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-bottom:2px}
+  }
+  /* Guide additions (2026-12-07): byline, sample notebook page, sources */
+  .byline{font-family:var(--label);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 16px}
+  .byline b{color:var(--goldlite);font-weight:600}
+  .sample{background:var(--paper);color:var(--ink);border-left:3px solid var(--rubric);border-radius:3px 10px 10px 3px;padding:20px 22px 12px;margin:10px 0 20px;box-shadow:0 14px 34px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.6);font-size:15.5px;line-height:1.5}
+  .sample .st{font-family:var(--disp);font-weight:700;font-size:21px;color:var(--ink);margin:0 0 2px}
+  .sample .sm{font-family:var(--voice);font-style:italic;color:var(--inksoft);margin:0 0 12px}
+  .sample h4{font-family:var(--label);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--rubric);margin:12px 0 4px}
+  .sample ul{margin:0 0 6px;padding-left:20px} .sample li{margin:0 0 4px;color:var(--ink)}
+  .sample b{color:var(--ink)}
+  .sources{font-size:15px} .sources li{margin:0 0 10px} .sources span{color:var(--muted)}
+</style>
+</head>
+<body>
+
+<header class="phero">
+  <div class="wrap">
+    <div class="phgrid">
+      <div class="phtext">
+        <img class="appicon" src="../icon-512.png" alt="Sheetmancer app icon" width="78" height="78">
+        <p class="crumb"><a href="../about.html">Sheetmancer</a> <span aria-hidden="true">/</span> Guides</p>
+        <h1 class="gh">How to take notes as a player in D&amp;D <span class="nw">(and any tabletop RPG)</span></h1>
+        <p class="byline">By <b>Will McCullough, DigiRune Studios</b> &middot; <time datetime="2026-12-07">December 7, 2026</time></p>
+        <p class="lede">Write down only what you will need next session: names, places, open quests and leads, loot, promises, and the questions you want answered. Keep it to short bullets during play, then take a few minutes afterward to tidy them and add new names to a running index. If the party shares the job, nobody has to catch everything.</p>
+      </div>
+      <figure class="wrenframe">
+        <img src="../about/guide-wren.jpg" alt="Wren Quickfoot, the hero of the Sheetmancer film, standing on her paper character sheet in front of her portrait" width="900" height="1200">
+        <figcaption>Wren Quickfoot, from the Sheetmancer film <i>Spilled Coffee</i></figcaption>
+      </figure>
+    </div>
+  </div>
+</header>
+
+<article class="art">
+  <h2>Why notes are worth the effort</h2>
+  <p>Most groups do not play every day, and many meet weekly or less often. By the next session, the innkeeper's name is gone, nobody remembers who has the strange key, and the lead that felt urgent has vanished. Notes fix that. Mike Shea of Sly Flourish puts it plainly: "one of the best things you can do to be a great player is take notes." He adds that notes let you "ask the right questions" of your game master, and that they leave you a diary of the campaign to look back on years later.</p>
+  <p>The goal is not a transcript. It is a short record your future self can use.</p>
+
+  <h2>What is worth writing down</h2>
+  <p>Players who take good notes tend to track the same handful of things:</p>
+  <ul>
+    <li><b>Names, with one line each.</b> Who they are and why they matter. Prioritize people with power and contacts who can help the party, such as informants or skilled crafters.</li>
+    <li><b>Places.</b> Towns, inns, ruins, and any odd local rules, like a town that bans magic.</li>
+    <li><b>Quests and leads.</b> Who gave the job, what it is, where it points, and the promised reward.</li>
+    <li><b>Loot.</b> What you found, roughly what it is worth, and who is carrying it, so the party never loses track of an item.</li>
+    <li><b>Promises and debts.</b> Who the party owes a favor, and who owes the party one. These come back.</li>
+    <li><b>Clues, theories and questions.</b> Give each mystery its own small section with the clues, rumors and your best guess. End each session with the questions you want to ask next time.</li>
+  </ul>
+  <p>Two filters keep notes short. If the game master mentions a person, place or item several times, it is probably important. And skip what will not matter next week, such as who rolled the critical hit.</p>
+
+  <h2>A simple page for one session</h2>
+  <p>One approach from WizardTower uses a two-page spread: categorized entries on one page, the session's goals and free notes on the other. A single page works too. Here is a made-up example:</p>
+  <div class="sample" aria-label="Example session notes page">
+    <p class="st">Session 12</p>
+    <p class="sm">Where we are: Ashford, a river town</p>
+    <h4>People</h4>
+    <ul><li><b>Mira Holt</b>: ferry keeper. Knows the smugglers. Wants her brother found.</li><li><b>Captain Dorn</b>: town guard. Suspicious of us.</li></ul>
+    <h4>Places</h4>
+    <ul><li><b>The Drowned Bell</b>: inn. Back room used for meetings.</li></ul>
+    <h4>Leads</h4>
+    <ul><li>Find Mira's brother. Last seen at the old mill. Reward: free passage downriver.</li></ul>
+    <h4>Loot</h4>
+    <ul><li>Silver key (Tamsin has it). 40 gold, split four ways.</li></ul>
+    <h4>Promises</h4>
+    <ul><li>Told Captain Dorn we would report back by tomorrow.</li></ul>
+    <h4>Ask next time</h4>
+    <ul><li>Who sealed the mill, and why?</li></ul>
+  </div>
+  <p>Six headings, a few lines under each. That is enough to walk into the next session ready.</p>
+
+  <h2>Keep it short at the table, tidy it after</h2>
+  <p>During play, write bullets, shorthand and quick sketches, not paragraphs. You are there to play, and full sentences pull you out of the scene. Spell names the way they sound and fix them later.</p>
+  <p>After the session, while it is fresh, spend a few minutes cleaning up. Fill in what you missed, make each line clear enough that you will understand it months from now, and link related entries ("Mira's brother: see the mill"). Before the next session, reread the last page or two. A few sentences per session is plenty.</p>
+
+  <h2>Build an index of people and places</h2>
+  <p>Session pages are in the order things happened. An index is in the order you look things up. Keep it in the back of your notebook or at the top of a document: each name, one line on who they are, and the session where they appeared. Number your pages so the index can point to them. Tabs or colored dividers help in a long campaign.</p>
+  <p>Index cards are another good option. Sly Flourish suggests game masters put NPC details on index cards and hand out quest cards that give players a place to keep notes for each quest. Players can keep the same cards for themselves. One card per person or quest is easy to sort, carry and hand around the table.</p>
+
+  <h2>Share notes with your party</h2>
+  <p>Note-taking is easier as a team, and groups handle it in a few common ways:</p>
+  <ul>
+    <li><b>A shared document.</b> Players on the D&amp;D Beyond forums describe shared text files and documents, game masters posting notes to a group chat, and a shared list of loot and NPCs.</li>
+    <li><b>Shared writing.</b> Some tables split the job among players. On the D&amp;D Beyond forums, one game master asks a player to post a "Last time on..." summary for the group. On EN World, one player describes a group journal where different players write entries during play.</li>
+    <li><b>A recap at the start.</b> Some groups spend the first few minutes talking through last session. On the Paizo forums, one poster describes players giving recaps in character: in one campaign a druid reads from his diary, in another a player reads a poem as if his character wrote it. Another Paizo poster's group has the player with the weakest memory give the recap while everyone else corrects it. Others prefer the game master to do it: Gnome Stew's Martin Ralya wrote that he has rarely seen player recaps go well, partly because players did not have to prep for the session the way the GM did. Either way, notes make the recap faster.</li>
+  </ul>
+  <p>Some forum posters suggest a small in-game reward, such as Inspiration in D&amp;D, for whoever writes the notes. Ask your game master.</p>
+
+  <h2>Paper or digital? Both work</h2>
+  <p>Use whatever you will actually open between sessions.</p>
+  <ul>
+    <li><b>A paper notebook.</b> A composition book, loose-leaf binder or disc-bound notebook is quiet at the table and needs no battery.</li>
+    <li><b>Index cards.</b> Good for an NPC deck that grows with the campaign.</li>
+    <li><b>A free shared document.</b> Google Docs or OneNote work well for the whole party.</li>
+    <li><b>Mind maps.</b> Some players map how people, places and factions connect.</li>
+  </ul>
+  <p>Some players also keep an in-character journal, written as their hero. It is a pleasant extra, but keep the facts first. Many players keep notes for long campaigns and skip them for one-shots.</p>
+  <p>If your character already lives on your phone, <a href="../about.html">Sheetmancer</a> has a Session Journal for logging session notes and campaign history alongside the character who lived them, and it works offline.</p>
+
+  <h2>Sources</h2>
+  <ul class="sources">
+    <li><a href="https://slyflourish.com/be_a_great_player.html" rel="noopener">Three Tips for Being a Great D&amp;D Player</a> <span>(Michael E. Shea, Sly Flourish)</span></li>
+    <li><a href="https://slyflourish.com/ten_ways_to_use_index_cards.html" rel="noopener">Ten Ways to Use Index Cards</a> <span>(Michael E. Shea, Sly Flourish)</span></li>
+    <li><a href="https://www.wizardtower.com/blog/general/dd-note-taking-how-much-should-i-write-down/" rel="noopener">D&amp;D Note Taking: How Much Should I Write Down?</a> <span>(WizardTower)</span></li>
+    <li><a href="https://www.dungeonsolvers.com/?p=1696" rel="noopener">Taking Notes from a Player's Perspective</a> <span>(DungeonSolvers)</span></li>
+    <li><a href="https://www.dndbeyond.com/forums/d-d-beyond-general/general-discussion/217673-note-taking-tips" rel="noopener">Note taking tips</a> <span>(D&amp;D Beyond forums)</span></li>
+    <li><a href="https://www.dndbeyond.com/forums/dungeons-dragons-discussion/tips-tactics/534-session-notes" rel="noopener">Session notes</a> <span>(D&amp;D Beyond forums)</span></li>
+    <li><a href="https://www.enworld.org/threads/players-do-you-keep-a-character-journal.271189/" rel="noopener">Players: Do you keep a character journal?</a> <span>(EN World forums)</span></li>
+    <li><a href="https://paizo.com/threads/rzs43b5t" rel="noopener">How does your group handle Sessions Summaries / Session Recaps?</a> <span>(Paizo forums)</span></li>
+    <li><a href="https://gnomestew.com/starting-sessions-with-a-recap/" rel="noopener">Starting Sessions with a Recap</a> <span>(Martin Ralya, Gnome Stew)</span></li>
+  </ul>
+
+  <div class="cta-box">
+    <p class="kick">Keep your notes with <span class="nw">your character</span></p>
+    <p class="cta-line">Your character and your campaign history, together on <span class="nw">your phone.</span></p>
+    <div class="cta">
+      <a class="sbtn" data-goatcounter-click="guide-notes-store" data-goatcounter-title="Guide (notes): get Sheetmancer" href="https://sheetmancer.digirunestudios.com/go.html?utm_source=guide-how-to-take-notes-as-a-dnd-player">
+        <img src="../icon-192.png" alt="" width="26" height="26" style="border-radius:6px">
+        <span class="txt"><small>On the App Store and Google Play</small><b>Get Sheetmancer</b></span>
+      </a>
+    </div>
+  </div>
+  <p class="fine">Sheetmancer is a universal tool for tabletop roleplaying games and is not affiliated with, or endorsed by, any game publisher. Dungeons &amp; Dragons and D&amp;D are trademarks of Wizards of the Coast, used here only to describe the game.</p>
+
+</article>
+
+<footer>
+  <div class="wrap">
+    <div class="fbrand">DigiRune Studios</div>
+    <div class="ftag">Small studio. Seriously good apps.</div>
+    <div class="social">
+      <a href="https://www.instagram.com/digirune/">Instagram</a><a href="https://x.com/DigiRuneStudios">X</a><a href="https://www.youtube.com/@DigiRuneStudios">YouTube</a><a href="https://www.tiktok.com/@digirunestudios">TikTok</a><a href="https://www.pinterest.com/digirunestudios/">Pinterest</a><a href="https://discord.com/users/1498862345106227421">Discord</a>
+    </div>
+    <div class="flinks">
+      <a href="https://digirunestudios.com/">DigiRuneStudios.com</a> ·
+      <a href="../privacy.html">Privacy</a> ·
+      <a href="../delete-account.html">Delete Account</a> ·
+      <a href="../press.html">Press &amp; Creators</a> ·
+      <a href="../how-to-digitize-your-character-sheet.html">Guide</a> ·
+      <a href="mailto:Will@DigiRuneStudios.com">Contact</a>
+    </div>
+    <div class="divider"></div>
+    <div style="font-size:12px;color:var(--muted)">Sheetmancer is a universal tool for tabletop RPGs and is not affiliated with any game publisher.<br>&copy; 2025-2026 McCullough Development, Inc. d/b/a DigiRune Studios · Beaufort, SC</div>
+  </div>
+</footer>
+
+<script>window.goatcounter={path:function(p){return location.host+p}}</script>
+<!-- GoatCounter analytics (privacy-friendly, no cookies) -->
+<script data-goatcounter="https://digirune.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

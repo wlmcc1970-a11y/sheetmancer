@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lost Your Character Sheet? How to Rebuild Your RPG Character</title>
+<meta name="description" content="Lost a paper character sheet or had an online one wiped? What to do first, how to rebuild from what still exists, what a GM can fairly allow, and how to keep a copy.">
+<link rel="canonical" href="https://sheetmancer.digirunestudios.com/guides/lost-character-sheet.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Sheetmancer by DigiRune Studios">
+<meta property="og:url" content="https://sheetmancer.digirunestudios.com/guides/lost-character-sheet.html">
+<meta property="og:title" content="I lost my character sheet. What now?">
+<meta property="og:description" content="What to do first, how to rebuild your character from what still exists, and how to keep a copy from now on.">
+<meta property="og:image" content="https://sheetmancer.digirunestudios.com/about/og-guide-1200x630.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Wren Quickfoot, the hero of the Sheetmancer film, standing on her paper character sheet">
+<meta property="article:published_time" content="2026-12-07">
+<meta property="article:author" content="Will McCullough">
+<meta name="author" content="Will McCullough, DigiRune Studios">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@DigiRuneStudios">
+<meta name="twitter:title" content="I lost my character sheet. What now?">
+<meta name="twitter:description" content="What to do first, how to rebuild your character from what still exists, and how to keep a copy from now on.">
+<meta name="twitter:image" content="https://sheetmancer.digirunestudios.com/about/og-guide-1200x630.jpg">
+<meta name="theme-color" content="#0b0806">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../icon-192.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "I lost my character sheet. What now?",
+  "description": "Lost a paper character sheet or had an online one wiped? What to do first, how to rebuild from what still exists, what a GM can fairly allow, and how to keep a copy.",
+  "image": "https://sheetmancer.digirunestudios.com/about/og-guide-1200x630.jpg",
+  "mainEntityOfPage": "https://sheetmancer.digirunestudios.com/guides/lost-character-sheet.html",
+  "datePublished": "2026-12-07",
+  "dateModified": "2026-12-07",
+  "author": {
+    "@type": "Person",
+    "name": "Will McCullough"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "DigiRune Studios",
+    "url": "https://digirunestudios.com/",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://digirunestudios.com/logo.png"
+    }
+  }
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=EB+Garamond:ital@1&display=swap" rel="stylesheet">
+<!-- 2026-12-07 guide (useful pages series): same look as how-to-digitize-your-character-sheet.html, one folder deeper, so paths are ../ -->
+<style>
+  h1,h2,h3,.lede{text-wrap:balance} p,li{text-wrap:pretty} .nw{white-space:nowrap}
+  :root{
+    --bg:#0E0A08; --bg2:#140f0b; --line:rgba(214,168,82,.22); --line2:rgba(214,168,82,.45);
+    --gold:#D6A852; --goldlite:#F3D58A; --cream:#F3E8D2; --body:#D9CBB0; --muted:#A8987C;
+    --paper:linear-gradient(176deg,#FBF3E2 0%,#F4E8CF 55%,#ECDDBE 100%); --ink:#1E1309; --inksoft:#3E2A16; --rubric:#7A2318;
+    --disp:'Cormorant Garamond',Georgia,serif; --label:'Cinzel',Georgia,serif; --voice:'EB Garamond',Georgia,serif;
+    --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; --wrap:1080px;
+  }
+  *{box-sizing:border-box} html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--body);font-family:var(--sans);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  img{max-width:100%;display:block} a{color:var(--gold)}
+  .sale{display:inline-block;margin:18px auto 14px;padding:9px 18px;border:1px solid var(--gold);border-radius:999px;background:rgba(20,12,6,.72);color:var(--cream);font-family:var(--voice);font-size:clamp(15px,2vw,18px)} .sale b{color:var(--goldlite);font-weight:600} .sale[hidden]{display:none} @media (max-width:600px){.sale{padding:10px 22px;margin-bottom:10px}.sale b{display:block}}
+  .wrap{max-width:var(--wrap);margin:0 auto;padding:0 20px} section{position:relative}
+  .kick{font-family:var(--label);font-weight:600;font-size:12px;letter-spacing:.34em;text-transform:uppercase;color:var(--gold);margin:0 0 12px}
+  h2{font-family:var(--disp);font-weight:700;color:var(--cream);font-size:clamp(30px,4.6vw,46px);line-height:1.06;margin:0 0 10px;letter-spacing:.4px}
+  .lede{font-family:var(--voice);font-style:italic;font-size:clamp(17px,2.2vw,21px);color:var(--goldlite);margin:0}
+  .rule{display:flex;align-items:center;justify-content:center;gap:12px;margin:16px auto 0;color:var(--gold)}
+  .rule:before,.rule:after{content:"";height:1px;width:min(120px,22vw);background:linear-gradient(90deg,transparent,var(--gold))}
+  .rule:after{background:linear-gradient(90deg,var(--gold),transparent)}
+  .rule i{width:7px;height:7px;border:1px solid var(--gold);transform:rotate(45deg);display:block}
+  .band{padding:72px 0} .head{max-width:680px;margin:0 auto 34px;text-align:center}
+
+  /* HERO: the candlelit table from the Spilled Coffee film */
+  .hero{min-height:min(92vh,860px);display:flex;align-items:flex-end;text-align:center;padding:120px 0 56px;
+    background:linear-gradient(180deg,rgba(14,10,8,.15) 0%,rgba(14,10,8,.35) 38%,rgba(14,10,8,.88) 74%,var(--bg) 100%),
+               radial-gradient(70% 55% at 50% 35%,rgba(255,190,110,.10),transparent 70%),
+               url(../about/hero-table.jpg) center 30%/cover no-repeat,var(--bg)}
+  .hero .wrap{width:100%}
+  .appicon{width:78px;height:78px;border-radius:18px;margin:0 auto 14px;box-shadow:0 0 0 1px rgba(243,208,122,.4),0 14px 44px rgba(0,0,0,.7),0 0 70px rgba(230,170,80,.35)}
+  .brand{font-family:var(--disp);font-weight:700;font-size:clamp(44px,8vw,76px);line-height:1;letter-spacing:.5px;margin:0;text-shadow:0 3px 14px rgba(0,0,0,.8)}
+  .brand .a{color:var(--cream)} .brand .b{color:var(--gold);text-shadow:0 0 30px rgba(243,208,122,.45),0 3px 14px rgba(0,0,0,.8)}
+  .subtag{font-family:var(--label);font-size:11.5px;letter-spacing:.32em;color:var(--goldlite);margin:12px 0 0}
+  .hero h1{font-family:var(--voice);font-style:italic;font-weight:400;color:var(--cream);font-size:clamp(22px,3.4vw,30px);margin:18px 0 12px;text-shadow:0 2px 10px rgba(0,0,0,.8)}
+  .hero-sub{max-width:640px;margin:0 auto 28px;font-size:clamp(15.5px,2vw,18px);color:var(--body);text-shadow:0 1px 8px rgba(0,0,0,.9)}
+  .hero-sub b{color:var(--cream);font-weight:600}
+  .once{font-family:var(--label);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:18px 0 0}
+
+  .cta{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+  .sbtn{display:inline-flex;align-items:center;gap:11px;background:#000;color:#fff;text-decoration:none;border-radius:12px;padding:11px 20px 11px 16px;border:1px solid rgba(243,208,122,.45);transition:transform .15s ease,box-shadow .2s ease,border-color .2s;min-height:52px}
+  .sbtn:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 24px rgba(214,168,82,.35);border-color:var(--gold)}
+  .sbtn .txt{display:flex;flex-direction:column;line-height:1.12;text-align:left;font-family:var(--sans)} .sbtn .txt small{font-size:11px;opacity:.92} .sbtn .txt b{font-size:20px;font-weight:600}
+
+  /* TOUR */
+  .tour{background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%)}
+  .gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .gallery button{padding:0;border:0;background:none;cursor:zoom-in;border-radius:14px;overflow:hidden;line-height:0;display:block}
+  .gallery img{width:100%;height:auto;border-radius:14px;border:1px solid var(--line);box-shadow:0 16px 44px rgba(0,0,0,.55);transition:transform .25s ease,box-shadow .25s ease,border-color .2s}
+  .gallery button:hover img,.gallery button:focus-visible img{transform:scale(1.025);border-color:var(--line2);box-shadow:0 22px 56px rgba(0,0,0,.65),0 0 34px rgba(214,168,82,.22)}
+  .swipe{display:none;font-family:var(--label);font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);text-align:center;margin:14px 0 0}
+
+  /* WHAT YOU GET: cream index cards, like the app's own pages */
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 34px}
+  .card{background:var(--paper);border-left:3px solid var(--rubric);border-radius:3px 8px 8px 3px;padding:14px 16px 13px;box-shadow:0 10px 24px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.6)}
+  .card b{display:block;font-family:var(--disp);font-weight:700;color:var(--ink);font-size:19px;line-height:1.15}
+  .card > span{display:block;font-size:13px;color:var(--inksoft);margin-top:3px;line-height:1.4}
+  .card b .nw{white-space:nowrap}
+  .pricebox{text-align:center} .terms{max-width:600px;margin:0 auto 22px;font-size:14px;color:var(--muted);line-height:1.55}
+
+  /* THE FILM */
+  .film{background:linear-gradient(90deg,rgba(14,10,8,.96) 0%,rgba(14,10,8,.78) 50%,rgba(14,10,8,.96) 100%),url(../about/film-band.jpg) center/cover no-repeat,var(--bg);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .filmgrid{display:grid;grid-template-columns:minmax(260px,380px) 1fr;gap:56px;align-items:center;max-width:920px;margin:0 auto}
+  .screen{border-radius:20px;overflow:hidden;border:1px solid var(--line2);background:#000;box-shadow:0 30px 80px rgba(0,0,0,.7),0 0 70px rgba(230,170,80,.18)}
+  .screen video{display:block;width:100%;height:auto;aspect-ratio:9/16;background:#000}
+  .filmtext h2{margin-bottom:12px} .filmtext p{font-size:16.5px;margin:0 0 22px}
+  .filmtext .cta{justify-content:flex-start}
+
+  .guide{padding:44px 0;text-align:center}
+  footer{border-top:1px solid var(--line);padding:34px 0 40px;text-align:center;color:var(--muted);font-size:13px}
+  .fbrand{font-family:var(--disp);font-weight:700;color:var(--cream);font-size:20px;letter-spacing:.5px}
+  .ftag{font-family:var(--voice);font-style:italic;color:var(--gold);font-size:14px;margin:2px 0 14px}
+  .flinks a{color:var(--body);text-decoration:none;margin:0 9px;font-size:13px;white-space:nowrap;display:inline-block;padding:6px 0} .flinks a:hover{color:var(--gold)}
+  .social{margin:14px 0 10px} .social a{color:var(--gold);text-decoration:none;font-family:var(--label);font-size:11px;letter-spacing:.14em;text-transform:uppercase;margin:0 8px;display:inline-block;padding:8px 0}
+  .divider{width:64px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:14px auto}
+
+  .lb{position:fixed;inset:0;background:rgba(7,5,3,.94);display:none;align-items:center;justify-content:center;z-index:200;padding:24px}
+  .lb.open{display:flex}
+  .lb img{max-width:96vw;max-height:92vh;width:auto;height:auto;border-radius:12px;border:1px solid var(--line2);box-shadow:0 30px 90px rgba(0,0,0,.75)}
+  .lb .x,.lb .nav{position:absolute;background:rgba(26,19,14,.92);border:1px solid var(--line2);color:var(--gold);cursor:pointer;display:flex;align-items:center;justify-content:center;user-select:none;line-height:1}
+  .lb .x{top:16px;right:18px;width:44px;height:44px;border-radius:50%;font-size:26px}
+  .lb .nav{top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;font-size:30px}
+  .lb .prev{left:16px} .lb .next{right:16px}
+
+  .reveal{opacity:0;transform:translateY(20px);transition:opacity .7s ease,transform .7s ease} .reveal.in{opacity:1;transform:none}
+  @media(max-width:820px){
+    .cards{grid-template-columns:repeat(2,1fr)}
+    .filmgrid{grid-template-columns:1fr;gap:28px;text-align:center;max-width:420px}
+    .filmtext .cta{justify-content:center}
+  }
+  @media(max-width:620px){
+    .band{padding:52px 0}
+    .hero{min-height:auto;padding:150px 0 40px;background-position:center 20%,center,center 18%}
+    .gallery{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;margin:0 -20px;padding:4px 20px 10px;scrollbar-width:none}
+    .gallery::-webkit-scrollbar{display:none}
+    .gallery button{flex:0 0 74%;scroll-snap-align:center}
+    .swipe{display:block}
+    .cards{grid-template-columns:1fr 1fr;gap:9px}
+    .card{padding:11px 11px 10px}
+    .card b{font-size:16px}
+    .card > span{font-size:12px}
+  }
+  @media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
+
+  /* PAGE HERO (press + guide): Wren from the Spilled Coffee film beside the page title */
+  .phero{padding:64px 0 56px;border-bottom:1px solid var(--line);
+    background:radial-gradient(60% 70% at 72% 40%,rgba(255,190,110,.12),transparent 70%),linear-gradient(90deg,rgba(14,10,8,.97) 0%,rgba(14,10,8,.86) 55%,rgba(14,10,8,.97) 100%),url(../about/film-band.jpg) center/cover no-repeat,var(--bg)}
+  .phgrid{display:grid;grid-template-columns:1fr minmax(240px,360px);gap:56px;align-items:center;max-width:980px;margin:0 auto}
+  .phtext .appicon{margin:0 0 14px}
+  .phtext .brand{font-size:clamp(40px,6.4vw,64px)}
+  .phtext .subtag{margin-top:10px}
+  .phtext h1{font-family:var(--disp);font-weight:700;color:var(--cream);font-size:clamp(28px,4vw,40px);line-height:1.1;margin:22px 0 10px}
+  .phtext .lede{margin:0 0 22px}
+  .phtext .cta{justify-content:flex-start}
+  .wrenframe{margin:0;border-radius:18px;overflow:hidden;border:1px solid var(--line2);box-shadow:0 30px 80px rgba(0,0,0,.7),0 0 70px rgba(230,170,80,.18);background:#000}
+  .wrenframe img{width:100%;height:auto;aspect-ratio:3/4;object-fit:cover}
+  .wrenframe figcaption{font-family:var(--voice);font-style:italic;font-size:14px;color:var(--muted);text-align:center;padding:9px 12px 11px;background:rgba(14,10,8,.92);border-top:1px solid var(--line)}
+  .note{max-width:720px;margin:0 auto;padding:16px 20px;border:1px solid var(--line2);border-radius:12px;background:rgba(20,14,9,.7);font-size:15.5px;color:var(--body)}
+  .note b{color:var(--cream)}
+  .prose{max-width:720px;margin:0 auto;font-size:16.5px}
+  .prose p{margin:0 0 14px} .prose b,.prose strong{color:var(--cream);font-weight:600}
+  .prose ul{margin:0 0 14px;padding-left:22px} .prose li{margin:0 0 10px}
+  .oneline{font-family:var(--voice);font-size:clamp(19px,2.5vw,24px);line-height:1.4;color:var(--cream);text-align:center;max-width:760px;margin:0 auto 28px}
+  .facts{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;max-width:900px;margin:0 auto}
+  .facts .card{text-align:center}
+  .facts .card b{font-size:22px}
+  .facts .card > span{font-family:var(--label);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;margin-top:6px}
+  .feats{grid-template-columns:repeat(3,1fr)}
+  .feats .card > span{font-size:13.5px}
+  .ptable{width:100%;max-width:760px;margin:0 auto;border-collapse:collapse;font-size:15.5px}
+  .ptable th,.ptable td{border-bottom:1px solid var(--line);padding:14px 12px;vertical-align:top;text-align:left}
+  .ptable th{font-family:var(--label);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-weight:600;width:28%}
+  .ptable strong{color:var(--cream)}
+  .assets{list-style:none;padding:0;margin:0 auto 14px;max-width:720px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .assets a{display:block;text-align:center;padding:16px 12px;border:1px solid var(--line2);border-radius:12px;background:rgba(20,14,9,.7);text-decoration:none;color:var(--cream);font-family:var(--disp);font-weight:700;font-size:18px}
+  .assets a span{display:block;font-family:var(--sans);font-weight:400;font-size:12.5px;color:var(--muted);margin-top:4px}
+  .assets a:hover{border-color:var(--gold);box-shadow:0 0 24px rgba(214,168,82,.25)}
+  .mailbig{text-align:center;font-family:var(--disp);font-size:clamp(20px,3vw,26px);margin:6px 0 14px}
+  .fine{font-size:13.5px;color:var(--muted)}
+  .alt{background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%)}
+  @media(max-width:820px){
+    .phgrid{grid-template-columns:1fr;gap:30px;text-align:center;max-width:460px}
+    .phtext .appicon{margin:0 auto 14px} .phtext .cta{justify-content:center}
+    .wrenframe{max-width:340px;margin:0 auto}
+    .facts{grid-template-columns:repeat(2,1fr)}
+    .feats{grid-template-columns:repeat(2,1fr)}
+    .assets{grid-template-columns:1fr}
+  }
+  @media(max-width:620px){
+    .phero{padding:40px 0 40px}
+    .wrenframe{max-width:280px}
+    .feats{grid-template-columns:1fr}
+    .ptable th{width:34%}
+  }
+
+  .phtext .crumb{font-family:var(--label);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+  .phtext .crumb a{color:var(--gold);text-decoration:none}
+  .phtext h1.gh{font-size:clamp(28px,3.8vw,40px)}
+  .art{max-width:760px;margin:0 auto;padding:56px 20px 30px;font-size:17px}
+  .art h2{font-size:clamp(26px,3.6vw,36px);margin:44px 0 12px}
+  .art h2:first-child{margin-top:0}
+  .art h3{font-family:var(--disp);font-weight:700;color:var(--goldlite);font-size:22px;margin:26px 0 6px}
+  .art p{margin:0 0 14px} .art b{color:var(--cream);font-weight:600}
+  .art ul{margin:0 0 16px;padding-left:22px} .art li{margin:0 0 8px}
+  .tablewrap{overflow-x:auto;margin:6px 0 18px;border:1px solid var(--line);border-radius:12px}
+  .art table{width:100%;border-collapse:collapse;font-size:15px}
+  .art th{font-family:var(--label);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);text-align:left;padding:12px;border-bottom:1px solid var(--line2);background:rgba(20,14,9,.7)}
+  .art td{padding:12px;border-bottom:1px solid var(--line);vertical-align:top}
+  .art tr:last-child td{border-bottom:0}
+  .shot{margin:22px auto 26px;max-width:380px}
+  .shot img{border-radius:14px;border:1px solid var(--line);box-shadow:0 16px 44px rgba(0,0,0,.55)}
+  .shot figcaption{font-family:var(--voice);font-style:italic;color:var(--muted);text-align:center;font-size:15px;margin-top:10px}
+  .cta-box{margin:44px 0 20px;padding:30px 22px;border:1px solid var(--line2);border-radius:16px;text-align:center;background:radial-gradient(70% 80% at 50% 0%,rgba(255,190,110,.10),transparent 70%),rgba(20,14,9,.75)}
+  .cta-box .cta-line{font-family:var(--voice);font-style:italic;color:var(--goldlite);font-size:clamp(18px,2.4vw,22px);margin:0 0 20px}
+  .cta-box .more{margin:18px 0 0} .cta-box .more a{color:var(--goldlite)}
+  .art .fine{font-size:13.5px;color:var(--muted);margin-top:18px}
+  @media(max-width:620px){
+    .art{padding-top:40px;font-size:16.5px}
+    .art table,.art thead,.art tbody,.art tr,.art td{display:block;width:100%}
+    .art thead{display:none}
+    .art tr{border-bottom:1px solid var(--line);padding:6px 0}
+    .art td{border:0;padding:6px 12px}
+    .art td:before{content:attr(data-label);display:block;font-family:var(--label);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-bottom:2px}
+  }
+  .byline{font-family:var(--label);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0}
+  .byline b{color:var(--goldlite);font-weight:600}
+  .answer{margin:0 0 30px;padding:18px 20px;border:1px solid var(--line2);border-left:3px solid var(--gold);border-radius:12px;background:rgba(20,14,9,.7);font-size:17px;color:var(--body)}
+  .answer b{color:var(--cream)}
+  .art ol{margin:0 0 16px;padding-left:24px} .art ol li{margin:0 0 8px}
+  .sources li{font-size:15px;color:var(--muted)} .sources li a{color:var(--gold)}
+  .gobtn{display:inline-block;background:#000;color:#fff;text-decoration:none;border-radius:12px;padding:15px 24px;border:1px solid rgba(243,208,122,.45);font-family:var(--sans);font-weight:600;font-size:17px;min-height:52px;transition:transform .15s ease,box-shadow .2s ease,border-color .2s}
+  .gobtn:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 24px rgba(214,168,82,.35);border-color:var(--gold)}
+</style>
+</head>
+<body>
+
+<header class="phero">
+  <div class="wrap">
+    <div class="phgrid">
+      <div class="phtext">
+        <img class="appicon" src="../icon-512.png" alt="Sheetmancer app icon" width="78" height="78">
+        <p class="crumb"><a href="../about.html">Sheetmancer</a> <span aria-hidden="true">/</span> Guides</p>
+        <h1 class="gh">I lost my character sheet. <span class="nw">What now?</span></h1>
+        <p class="lede">The paper is gone, or the online sheet has vanished. Your character is usually not. Here is how to get them back to the table.</p>
+        <p class="byline">By <b>Will McCullough, DigiRune Studios</b> <span aria-hidden="true">&middot;</span> <time datetime="2026-12-07">December 7, 2026</time></p>
+      </div>
+      <figure class="wrenframe">
+        <img src="../about/guide-wren.jpg" alt="Wren Quickfoot, the hero of the Sheetmancer film, standing on her paper character sheet in front of her portrait" width="900" height="1200">
+        <figcaption>Wren Quickfoot, from the Sheetmancer film <i>Spilled Coffee</i></figcaption>
+      </figure>
+    </div>
+  </div>
+</header>
+
+<article class="art">
+  <div class="answer">
+    <p style="margin:0"><b>The short answer:</b> tell your GM before the next session, then rebuild the character from whatever still exists: the GM's notes, the other players' memories, session records, old photos and any app or builder file. A sheet that is close enough is usually fine, and many tables would rather have you playing than missing a session over paperwork. Once you are back, keep a copy somewhere other than the original.</p>
+  </div>
+
+  <h2>Step 1: Don't panic. Tell your GM first.</h2>
+  <p>Losing a sheet is common. Players lose them in moves, and to apps and hard drives that fail. Forum threads show players asking this exact question, and the answers are usually calm and practical.</p>
+  <p>Message your GM as soon as you notice, not at the start of the next session. That gives them time to check their own notes and decide how they want to handle it. Say plainly what you lost and what you still have. You will get further by being upfront than by quietly rebuilding a "better" version of your hero.</p>
+
+  <h2>Step 2: Gather everything that still exists</h2>
+  <p>Your character is written down in more places than you think. Before you rebuild a single number, collect what is out there:</p>
+  <ul>
+    <li><b>The GM's notes.</b> Many GMs track levels, treasure handed out and major story rewards. Ask what they have.</li>
+    <li><b>The other players.</b> Someone remembers your armour, your signature spell or the magic sword you argued over. Ask the group.</li>
+    <li><b>Group chats and photos.</b> Scroll back through the chat. Table photos, screenshots and "here's my sheet" pictures often turn up there.</li>
+    <li><b>Session logs and recaps.</b> If anyone writes up sessions, those recaps record loot, level-ups and deals your character made.</li>
+    <li><b>Organized play records.</b> In Pathfinder Society, players in the Paizo forums were pointed to the Sessions tab for each character, to the GMs who ran their games, and to a local Venture Captain, who can look up play history and help with replacement chronicle sheets.</li>
+    <li><b>Builder and app files.</b> A Hero Lab file, an exported PDF or an old printout from a character builder can be the backbone of the rebuild. One Paizo poster who lost a whole folder still had their Hero Lab sheet, and the advice was to print it and add the changes from memory while they were still fresh.</li>
+  </ul>
+
+  <h2>If an online sheet was wiped</h2>
+  <p>Digital sheets go missing too. Check these before you start from scratch:</p>
+  <ul>
+    <li><b>D&amp;D Beyond.</b> If a character disappears from a campaign, check whether it ended up in the DM's Characters list; a forum reply explains the DM can re-add it, unassign it and let you join with it again. If a character was actually deleted, community answers in the D&amp;D Beyond forums say there appears to be no archive to restore it from, and a long-time forum member suggested asking the D&amp;D Beyond support team to be sure.</li>
+    <li><b>Fantasy Grounds.</b> When a GM's hard drive failed, the advice in the Fantasy Grounds forums was to restore from a backup if one existed, and for players to try importing their character from their own local copy into a new campaign.</li>
+    <li><b>Foundry VTT.</b> Foundry has built-in package backups and snapshots, stored in the Backups folder of the User Data folder. If your GM took one, your character may still be in it. Foundry notes these backups do not include image or sound files kept outside worlds, systems and modules.</li>
+  </ul>
+
+  <h2>Step 3: Rebuild level by level</h2>
+  <p>If you are missing big pieces, rebuild the character the way you made them the first time:</p>
+  <ol>
+    <li>Start from character creation with your game's rules: ancestry or species, class or role, background, starting abilities.</li>
+    <li>Level them up one level at a time, making the choices you remember making. Where you do not remember, pick what the character would most likely have picked.</li>
+    <li>Add the gear, treasure and story rewards from the notes and memories you gathered in Step 2.</li>
+    <li>Estimate the small stuff. Charges, ammunition and potions are hard to recall. The advice in one Paizo thread was to estimate remaining charges and consumables and move on.</li>
+    <li>Show the result to your GM and fix anything they spot.</li>
+  </ol>
+  <p>Do it soon. Details fade quickly, and a rebuild done while memory is fresh is more accurate.</p>
+
+  <h2>What can a GM reasonably allow?</h2>
+  <p>Tables differ. In a home game, the GM makes the call. Some will accept a rebuild on trust, some will want to check it against their notes, and some may ask you to leave out anything nobody can confirm, like a rare item no one remembers you earning.</p>
+  <p>Organized play has its own rules. In the Paizo threads, a Venture Captain could sign off on replacement chronicle sheets, especially when a record of scenarios played existed. One poster explained that a Venture Team rebuilt a returning player's sheets from session logs with the Venture Captain's permission, and it took hours, so thank the people who help. Another warned that a character option no longer open to new players would probably need proof before a GM seated that character.</p>
+  <p>A fair way to approach it, at any table:</p>
+  <ul>
+    <li>Be honest about what you know, what you are guessing and what is gone.</li>
+    <li>Aim for "close enough", not perfect. One Paizo reply put it simply: "close enough for state work" is good enough, as long as you do not deliberately change anything.</li>
+    <li>If you are unsure about a powerful item or ability, offer to drop it. Being clearly not after an upgrade makes it easier for a GM to say yes.</li>
+  </ul>
+
+  <h2>How do I keep a copy from now on?</h2>
+  <p>The cure is a second copy that lives somewhere else. Pick whatever you will actually keep up to date:</p>
+  <ul>
+    <li><b>Take a photo after every session.</b> It is free, takes seconds and lands in your phone's photo backup if you have one turned on.</li>
+    <li><b>Scan it.</b> The returning player in the first Paizo thread planned to switch to a fillable sheet and a scanner, and another reply agreed that scanning everything is a good idea, especially if you move often.</li>
+    <li><b>Export from your builder.</b> D&amp;D Beyond can export a character to a form-fillable PDF from the Manage menu on the character sheet. Save that file somewhere you control.</li>
+    <li><b>Back up your virtual tabletop.</b> If you play on Foundry, take a full snapshot before moving to a new major version, as Foundry recommends. It is also worth keeping a copy off the machine.</li>
+    <li><b>Keep the paper.</b> A pencil sheet in a folder is still the cheapest record there is. It just should not be the only one.</li>
+  </ul>
+  <p>If you would rather have a copy you can edit, not just look at, <a href="../about.html">Sheetmancer</a> turns photos of a paper character, typed or handwritten, into an editable character on your phone, synced across your devices when you sign in, with a backup file you can keep. Our guide on <a href="../how-to-digitize-your-character-sheet.html">how to turn your paper character sheet into a digital one</a> walks through doing that before anything goes missing.</p>
+
+  <h2>Sources</h2>
+  <ul class="sources">
+    <li><a href="https://paizo.com/threads/rzs2ttlo" rel="noopener">Lost Character Sheets</a>, Paizo forums (Pathfinder Society): Sessions tab, reissued chronicles, Venture Captains, rebuilding from session logs, proof for restricted options, scanning.</li>
+    <li><a href="https://paizo.com/threads/rzs2upba" rel="noopener">Lost Tengu Brawler, Reward Offered! (What to do about missing paperwork.)</a>, Paizo forums: rebuilding from a Hero Lab file, "close enough", estimating consumables.</li>
+    <li><a href="https://paizo.com/threads/rzs2v1od" rel="noopener">The Worst Case Scenario: Loss of All PFS Sheets</a>, Paizo forums: Venture Captains signing off on replacement sheets when a scenario record exists.</li>
+    <li><a href="https://www.dndbeyond.com/forums/d-d-beyond-general/bugs-support/122409-characters-spontaneously-deleted?comment=1" rel="noopener">Characters spontaneously deleted</a>, D&amp;D Beyond forums: characters that moved to the DM's Characters list.</li>
+    <li><a href="https://www.dndbeyond.com/forums/d-d-beyond-general/bugs-support/58460-can-a-character-be-undeleted" rel="noopener">Can a character be undeleted?</a>, D&amp;D Beyond forums: no apparent archive for deleted characters.</li>
+    <li><a href="https://www.dndbeyond.com/forums/d-d-beyond-general/bugs-support/20616-player-accidentally-deleted-their-online-character" rel="noopener">Player accidentally deleted their online character</a>, D&amp;D Beyond forums: ask the support team.</li>
+    <li><a href="https://dndbeyond-support.wizards.com/hc/en-us/articles/7747238449556-Export-Sheet" rel="noopener">Export Sheet</a>, D&amp;D Beyond Support: exporting a character to a form-fillable PDF.</li>
+    <li><a href="https://foundryvtt.com/article/backups/" rel="noopener">Backups</a>, Foundry Virtual Tabletop: package backups, snapshots and where they are stored.</li>
+    <li><a href="https://www.fantasygrounds.com/forums/archive/index.php/t-71718.html" rel="noopener">Hard Drive failed</a>, Fantasy Grounds forums: restoring from backup and importing characters from players' local copies.</li>
+  </ul>
+
+  <div class="cta-box">
+    <p class="kick">Never lose this one <span class="nw">again</span></p>
+    <p class="cta-line">Keep an editable, backed-up copy of your character on <span class="nw">your phone.</span></p>
+    <a class="gobtn" data-goatcounter-click="guide-lost-sheet-go" data-goatcounter-title="Guide (lost sheet): get app" href="https://sheetmancer.digirunestudios.com/go.html?utm_source=guide-lost-character-sheet">Get Sheetmancer on the App Store or Google Play</a>
+  </div>
+  <p class="fine">Sheetmancer is a universal tool for tabletop roleplaying games and is not affiliated with, or endorsed by, any game publisher.</p>
+
+</article>
+
+<footer>
+  <div class="wrap">
+    <div class="fbrand">DigiRune Studios</div>
+    <div class="ftag">Small studio. Seriously good apps.</div>
+    <div class="social">
+      <a href="https://www.instagram.com/digirune/">Instagram</a><a href="https://x.com/DigiRuneStudios">X</a><a href="https://www.youtube.com/@DigiRuneStudios">YouTube</a><a href="https://www.tiktok.com/@digirunestudios">TikTok</a><a href="https://www.pinterest.com/digirunestudios/">Pinterest</a><a href="https://discord.com/users/1498862345106227421">Discord</a>
+    </div>
+    <div class="flinks">
+      <a href="https://digirunestudios.com/">DigiRuneStudios.com</a> ·
+      <a href="../privacy.html">Privacy</a> ·
+      <a href="../delete-account.html">Delete Account</a> ·
+      <a href="../press.html">Press &amp; Creators</a> ·
+      <a href="../how-to-digitize-your-character-sheet.html">Guide</a> ·
+      <a href="mailto:Will@DigiRuneStudios.com">Contact</a>
+    </div>
+    <div class="divider"></div>
+    <div style="font-size:12px;color:var(--muted)">Sheetmancer is a universal tool for tabletop RPGs and is not affiliated with any game publisher.<br>&copy; 2025-2026 McCullough Development, Inc. d/b/a DigiRune Studios · Beaufort, SC</div>
+  </div>
+</footer>
+
+<script>window.goatcounter={path:function(p){return location.host+p}}</script>
+<!-- GoatCounter analytics (privacy-friendly, no cookies) -->
+<script data-goatcounter="https://digirune.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
