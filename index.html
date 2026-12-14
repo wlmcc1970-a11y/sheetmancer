@@ -3,7 +3,7 @@
 <head>
 <style>html{background:#0A0A0C}</style>
 <style>:root{--fb-accent:#8a6a2f;--fb-accent-ink:#ffffff}</style>
-<script>window.SS_BUILD='v105';window.DIGIRUNE_FEEDBACK={app:'Sheetmancer',version:'build '+window.SS_BUILD,endpoint:'https://digirune-feedback.will-6d6.workers.dev/report',siteKey:'0x4AAAAAAFW88K0K9FyRmEzA',fallbackEmail:'will@digirunestudios.com',aiNotice:'I understand my note may be read with help from an AI service (Anthropic).'};</script>
+<script>window.SS_BUILD='v106';window.DIGIRUNE_FEEDBACK={app:'Sheetmancer',version:'build '+window.SS_BUILD,endpoint:'https://digirune-feedback.will-6d6.workers.dev/report',siteKey:'0x4AAAAAAFW88K0K9FyRmEzA',fallbackEmail:'will@digirunestudios.com',aiNotice:'I understand my note may be read with help from an AI service (Anthropic).'};</script>
 <script src="digirune-feedback.js?v=89"></script>
 
 <!-- Sheetmancer (formerly SheetSnap) v1.1.0-chassis — DigiRune Studios. Self-contained PWA: precompiled React (no Babel/CDN), data-URI manifest + icons, offline service worker (sw-v1.js), install prompt, safe-area + back-button. Built 2026-06-06. -->
@@ -3837,7 +3837,9 @@ function BuyScansSheet({ T, onClose, onBought, reason }) {
     style: { minHeight: 44, minWidth: 120, padding: "10px 24px", background: "transparent", border: `1.5px solid ${T.borderLight}`, borderRadius: 22, cursor: "pointer", whiteSpace: "nowrap", maxWidth: "100%", fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, color: T.textMuted, fontSize: 14, letterSpacing: 0.5 }
   }, buying ? (restoreBusy.current ? "Close" : "Close, still buying") : (buyMsg && buyMsg.ok ? "Done" : "Not now"))) : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("p", {
     className: "smx-pretty", style: { fontSize: 14, lineHeight: 1.6, color: T.textSoft, margin: "0 0 18px" }
-  }, "Each new character, or Add pages on one you have, uses one Character Scan, and your purchase includes ", INCLUDED_SLOTS, ". Deleting a character doesn't give a scan back. To buy more scans, open ", /*#__PURE__*/React.createElement("span", { translate: "no" }, "Sheetmancer"), (/PWAShell/.test(navigator.userAgent || "") ? " from the App Store." : (window.ssWrapped ? " from Google Play." : " from the App Store or Google Play."))), /*#__PURE__*/React.createElement("button", {
+  }, "Each new character, or Add pages on one you have, uses one Character Scan, and your purchase includes ", INCLUDED_SLOTS, ". Deleting a character doesn't give a scan back. ", (window.ssWrapped && window.__ssBillingEnabled === true && !window.__ssGDS && !/PWAShell/.test(navigator.userAgent || "")) ? /*#__PURE__*/React.createElement(React.Fragment, null,   /* v106: Play app opened in a browser without Google Play billing (e.g. Samsung Internet as default) */
+    "To buy more scans, ", /*#__PURE__*/React.createElement("span", { translate: "no" }, "Sheetmancer"), " needs Google Chrome, and on this phone it is opening in a different browser. In your phone's Settings, under Default apps, set Browser app to Chrome. Then close ", /*#__PURE__*/React.createElement("span", { translate: "no" }, "Sheetmancer"), " and open it again, and sign in with the same account so your characters come back.")
+    : /*#__PURE__*/React.createElement(React.Fragment, null, "To buy more scans, open ", /*#__PURE__*/React.createElement("span", { translate: "no" }, "Sheetmancer"), (/PWAShell/.test(navigator.userAgent || "") ? " from the App Store." : (window.ssWrapped ? " from Google Play." : " from the App Store or Google Play.")))), /*#__PURE__*/React.createElement("button", {
     onClick: close, className: "ss-press",
     style: { minHeight: 44, padding: "11px 24px", background: T.accent, border: "none", borderRadius: 22, cursor: "pointer", fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, color: T.bg, fontSize: 14, letterSpacing: 0.5 }
   }, "Got it")))), document.body);
