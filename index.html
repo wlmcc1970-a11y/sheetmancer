@@ -3,7 +3,7 @@
 <head>
 <style>html{background:#0A0A0C}</style>
 <style>:root{--fb-accent:#8a6a2f;--fb-accent-ink:#ffffff}</style>
-<script>window.SS_BUILD='v108';window.DIGIRUNE_FEEDBACK={app:'Sheetmancer',version:'build '+window.SS_BUILD,endpoint:'https://digirune-feedback.will-6d6.workers.dev/report',siteKey:'0x4AAAAAAFW88K0K9FyRmEzA',fallbackEmail:'will@digirunestudios.com',aiNotice:'I understand my note may be read with help from an AI service (Anthropic).'};</script>
+<script>window.SS_BUILD='v109';window.DIGIRUNE_FEEDBACK={app:'Sheetmancer',version:'build '+window.SS_BUILD,endpoint:'https://digirune-feedback.will-6d6.workers.dev/report',siteKey:'0x4AAAAAAFW88K0K9FyRmEzA',fallbackEmail:'will@digirunestudios.com',aiNotice:'I understand my note may be read with help from an AI service (Anthropic).'};</script>
 <script src="digirune-feedback.js?v=89"></script>
 
 <!-- Sheetmancer (formerly SheetSnap) v1.1.0-chassis — DigiRune Studios. Self-contained PWA: precompiled React (no Babel/CDN), data-URI manifest + icons, offline service worker (sw-v1.js), install prompt, safe-area + back-button. Built 2026-06-06. -->
@@ -339,8 +339,9 @@ var SS_PAL={"parchment":{"n":"Parchment & Leather","ground":[0.9796,0.9516,0.900
   var TBL_HEAD_SZ = 8.4, TBL_CELL_SZ = 8.6, TBL_CPAD = 3;
   /* v98 (item 178): column widths follow the content, like the app's own on-screen table. */
   function tblNorm(f) {
-    var cols = Array.isArray(f.columns) ? f.columns.map(function (c) { return c == null ? "" : String(c); }) : [];
-    var body = Array.isArray(f.rows) ? f.rows.map(function (r) { return Array.isArray(r) ? r.map(function (c) { return c == null ? "" : String(c); }) : []; }) : [];
+    var show = function (c) { return c == null ? "" : /^\s*unreadable\s*$/i.test(String(c)) ? "(couldn't read this)" : String(c); };   /* v109 (K14) */
+    var cols = Array.isArray(f.columns) ? f.columns.map(show) : [];
+    var body = Array.isArray(f.rows) ? f.rows.map(function (r) { return Array.isArray(r) ? r.map(show) : []; }) : [];
     var n = cols.length;
     for (var bi = 0; bi < body.length; bi++) if (body[bi].length > n) n = body[bi].length;
     if (n < 1) n = 1;
@@ -2855,6 +2856,16 @@ function hb(T, t) {
 }
 function ssIsHeader(f) { return !!(f && f.type === "header"); }
 function ssIsTable(f) { return !!(f && f.type === "table"); }
+/* v109 (K14): a table cell the scanner could not read. Saved tables are never rewritten: it is only shown, counted and printed in friendly words. */
+function ssCellUnread(v) { return /^\s*(unreadable|\(couldn't read this\))\s*$/i.test(String(v == null ? "" : v)); }
+function ssCellShow(v) { return v == null ? "" : ssCellUnread(v) ? "(couldn't read this)" : String(v); }
+function ssTblUnread(f) {   /* [[row, column]], row -1 = a column heading */
+  var out = []; if (!ssIsTable(f)) return out;
+  (Array.isArray(f.columns) ? f.columns : []).forEach(function (v, c) { if (ssCellUnread(v)) out.push([-1, c]); });
+  (Array.isArray(f.rows) ? f.rows : []).forEach(function (row, r) { (Array.isArray(row) ? row : []).forEach(function (v, c) { if (ssCellUnread(v)) out.push([r, c]); }); });
+  return out;
+}
+function ssFieldLow(f) { return !f ? 0 : ssIsTable(f) ? ssTblUnread(f).length : f.confidence === "low" ? 1 : 0; }
 function kbScheme(T) {
   try {
     var b = ((T && T.bg) || "#000").replace("#", "");
@@ -3859,6 +3870,10 @@ function BuyScansSheet({ T, onClose, onBought, reason }) {
         if (!live.current) { ssShowToast(okText, 6000); return; }
         setBuyMsg({ ok: true, text: okText });
         try { onBought && onBought(add); } catch (_) {}
+      } else if (r && /pending|deferred/i.test(String(r.error || ""))) {   /* v109 (K19): Ask to Buy, or a payment the bank still has to confirm */
+        const wt = "Waiting for approval. Your scans will be added by themselves once the purchase is approved. Nothing else to do here.";
+        if (!live.current) { ssShowToast(wt, 9000); return; }
+        setBuyMsg({ ok: true, text: wt });
       } else if (r && r.error === "cancelled") {
         setBuyMsg(null);
       } else if (r && r.permanent) {
@@ -3936,8 +3951,20 @@ function HomeScreen({
   onDeleteFallen,
   onImport,
   onAddScan,
-  onOpenSample
+  onOpenSample,
+  onContinuePages
 }) {
+  /* v109 (K08): pages added earlier and not yet turned into a character. */
+  const [waitPg, setWaitPg] = useState(null);
+  useEffect(() => { let on = true;
+    ssIdb.get("capture", "draft").then(d => {
+      if (!d || !Array.isArray(d.pages) || !d.pages.length) return;
+      if (Date.now() - (d.at || 0) >= SS_DRAFT_MS) { ssIdb.del("capture", "draft"); return; }
+      let hid = null; try { hid = sessionStorage.getItem("ss-waithide"); } catch (_) {}
+      if (on && hid !== String(d.at)) setWaitPg({ n: d.pages.length, at: d.at, addCid: d.addCid || null, thumb: d.pages[0].thumb || null });
+    }).catch(() => {});
+    return () => { on = false; }; }, []);
+  const waitFor = waitPg && waitPg.addCid ? ((characters.find(c => c && c.cid === waitPg.addCid) || {}).name || "") : "";
   const [showFallen, setShowFallen] = useState(() => !characters.length && fallenHeroes.length > 0);
   useEffect(() => { if (!characters.length && fallenHeroes.length) setShowFallen(true); }, [characters.length, fallenHeroes.length]);
   /* v86 (P2-02, P2-11): a second tap that lands just after the list changed hits a different card. Ignore it. */
@@ -4362,7 +4389,13 @@ function HomeScreen({
   }, !checking && /*#__PURE__*/React.createElement("span", { "aria-hidden": "true", style: { fontSize: 15, lineHeight: 1 } }, "+"), checking ? "" : ssauth.signedIn ? "Get more" : "Sign in")), ssauth.signedIn && pillOut && claimWhy && /*#__PURE__*/React.createElement("button", {   /* v107 (K03) */
     onClick: () => claimWhy === "other" ? setSwitchAsk(true) : (window.__ssRetryClaim && window.__ssRetryClaim()), className: "ss-press smx-pretty", "data-claim": claimWhy,
     style: { alignSelf: "center", minHeight: 44, padding: "6px 10px", margin: "-6px 0", background: "none", border: "none", cursor: "pointer", color: T.textSoft || T.text, fontFamily: "'EB Garamond',Georgia,serif", fontSize: 16, lineHeight: 1.4, textAlign: "center" }
-  }, claimWhy === "other" ? "Your included scans are on another account you used before. " : "Your " + INCLUDED_SLOTS + " included scans haven't arrived yet. ", /*#__PURE__*/React.createElement("span", { style: { color: T.accent, fontWeight: 700, textDecoration: "underline", textUnderlineOffset: 3 } }, claimWhy === "other" ? "Switch account" : "Try again")), characters.length > 0 && /*#__PURE__*/React.createElement("div", {
+  }, claimWhy === "other" ? "Your included scans are on another account you used before. " : "Your " + INCLUDED_SLOTS + " included scans haven't arrived yet. ", /*#__PURE__*/React.createElement("span", { style: { color: T.accent, fontWeight: 700, textDecoration: "underline", textUnderlineOffset: 3 } }, claimWhy === "other" ? "Switch account" : "Try again")), waitPg && /*#__PURE__*/React.createElement("div", { "data-waiting": waitPg.n,
+    style: { display: "flex", alignItems: "center", gap: 12, border: "1px solid " + T.accent, borderRadius: 14, background: T.surface, padding: "12px 6px 12px 12px", boxShadow: T.cardShadow }
+  }, waitPg.thumb && /*#__PURE__*/React.createElement("img", { src: waitPg.thumb, alt: "", style: { width: 46, height: 60, objectFit: "cover", borderRadius: 6, border: "1px solid " + T.borderLight, flexShrink: 0 } }), /*#__PURE__*/React.createElement("div", { style: { flex: 1, minWidth: 0 } },
+    /*#__PURE__*/React.createElement("div", { className: "smx-balance", style: { fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: 17, lineHeight: 1.3, color: T.nameColor || T.text } }, waitPg.n === 1 ? "Your page is waiting" : "Your " + waitPg.n + " pages are waiting"),
+    waitFor && /*#__PURE__*/React.createElement("div", { style: { fontSize: 15, color: T.textSoft || T.text, marginTop: 2 } }, "For ", /*#__PURE__*/React.createElement("span", { translate: "no" }, waitFor)),
+    /*#__PURE__*/React.createElement("button", { onClick: () => onContinuePages(waitPg.addCid), className: "ss-press", style: { marginTop: 8, minHeight: 44, padding: "8px 22px", borderRadius: 12, border: "none", cursor: "pointer", background: T.metalGrad, color: T.bg, fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: 15 } }, "Continue")),
+    /*#__PURE__*/React.createElement("button", { onClick: () => { try { sessionStorage.setItem("ss-waithide", String(waitPg.at)); } catch (_) {} setWaitPg(null); }, "aria-label": "Hide for now", className: "ss-press", style: { alignSelf: "flex-start", width: 44, height: 44, background: "none", border: "none", cursor: "pointer", fontSize: 18, color: T.textMuted } }, "\u2715")), characters.length > 0 && /*#__PURE__*/React.createElement("div", {
     className: "smx-charlist",
     style: {
       display: "flex",
@@ -4719,7 +4752,7 @@ function CaptureScreen({
     if (pages.length) { loaded.current = true; return; }
     ssIdb.get("capture", draftKey).then(d => {
       loaded.current = true;
-      if (d && Date.now() - (d.at || 0) >= 3 * 86400000) { ssIdb.del("capture", draftKey); return; }
+      if (d && Date.now() - (d.at || 0) >= SS_DRAFT_MS) { ssIdb.del("capture", draftKey); return; }
       if (d && Array.isArray(d.pages) && d.pages.length && (d.addCid || null) === (addCid || null)) { setPages(d.pages); setRestored(d.pages.length); }
     }).catch(() => { loaded.current = true; });
   }, []);
@@ -4793,7 +4826,21 @@ function CaptureScreen({
     onClick: onClick, disabled: !!disabled, "aria-label": aria || label, className: "ss-press",
     style: { flex: 1, minHeight: 44, padding: "6px 4px", borderRadius: 10, border: "1px solid " + T.borderLight, background: "none", color: disabled ? T.textMuted : T.text, opacity: disabled ? 0.45 : 1, fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: 13, cursor: disabled ? "default" : "pointer" }
   }, label);
-  const outOfScans = left === 0;
+  /* v109 review: these exact pages already have a live ticket (sent less than 23 h ago on this account): collecting that scan costs nothing more. */
+  const [sentKey, setSentKey] = useState(null);
+  const [whoNow, setWhoNow] = useState(ssTicketWho());   /* the account can arrive after this screen opens */
+  useEffect(() => { const f = () => setWhoNow(ssTicketWho()); f(); window.addEventListener("ss-auth", f); return () => window.removeEventListener("ss-auth", f); }, []);
+  const sendKey = toSend.map(p => p.dataUrl.length + ":" + p.dataUrl.slice(-40)).join("|");
+  useEffect(() => { let on = true; if (!toSend.length) return;
+    (async () => { try {
+      const rec = await ssIdb.get("scans", await ssPagesHash(toSend.map(p => ({ data: p.dataUrl.split(",")[1] }))));
+      const me = ssTicketWho();
+      const live = !!(rec && (rec.result || (rec.scanId && Date.now() - (rec.first || rec.at || 0) < SS_TICKET_MS)) && (!rec.who || rec.who === me));
+      if (on) setSentKey(live ? sendKey : null);
+    } catch (_) {} })();
+    return () => { on = false; }; }, [sendKey, whoNow]);
+  const sent = sentKey === sendKey && toSend.length > 0;
+  const outOfScans = left === 0 && !sent;
   const ready = toSend.length > 0;
   return /*#__PURE__*/React.createElement("div", {
     style: { minHeight: "100vh", display: "flex", flexDirection: "column", background: T.bg, padding: 8 }
@@ -4877,13 +4924,13 @@ function CaptureScreen({
   }, /*#__PURE__*/React.createElement("span", { style: badgeStyle }, "2"), stepHead(addMode ? "Add" : "Create")), ready && /*#__PURE__*/React.createElement("div", {
     role: "status", className: "smx-pretty",
     style: { padding: "10px 14px", borderRadius: 12, border: "1px solid " + (outOfScans ? "#D0605C" : T.borderLight), background: outOfScans ? "rgba(208,96,92,0.10)" : T.accentFaint, color: T.text, fontSize: 14.5, lineHeight: 1.5, textAlign: "center" }
-  }, left == null ? toSend.length + (toSend.length === 1 ? " page" : " pages") + ", 1 Character Scan. Checking your Character Scans…"
+  }, sent ? "You already sent " + (toSend.length === 1 ? "this page" : "these pages") + ". If that scan finished, opening it is free. If it didn't, this uses 1 Character Scan." : left == null ? toSend.length + (toSend.length === 1 ? " page" : " pages") + ", 1 Character Scan. Checking your Character Scans…"
     : outOfScans ? "You're out of Character Scans. Your pages are kept here. Get more and we'll read them right away."
     : toSend.length + (toSend.length === 1 ? " page" : " pages") + ", 1 Character Scan. You have " + left + " Character " + (left === 1 ? "Scan" : "Scans") + ", so " + (left - 1) + " will be left."), ready && outOfScans ? /*#__PURE__*/React.createElement("button", {
     onClick: () => window.ssPurchaseAvailable ? setBuy(true) : setBuy(true), className: "ss-press",
     style: { display: "flex", flexDirection: "column", alignItems: "center", gap: 3, minHeight: 60, padding: "16px 24px", background: T.metalGrad, border: "none", borderRadius: 14, cursor: "pointer", boxShadow: `0 6px 26px ${T.accentFaint}, 0 0 40px ${T.accentFaint}, inset 0 1px 0 rgba(255,255,255,0.35), inset 0 -3px 8px rgba(0,0,0,0.25)` }
   }, /*#__PURE__*/React.createElement("span", { style: { ...createLabel, color: T.bg } }, "Get more Character Scans")) : ready ? /*#__PURE__*/React.createElement("button", {
-    onClick: () => setConfirmScan(true), className: "ss-press",
+    onClick: () => sent ? startScan() : setConfirmScan(true), className: "ss-press",
     style: { display: "flex", flexDirection: "column", alignItems: "center", gap: 3, padding: "16px 24px", background: T.metalGrad, border: "none", borderRadius: 14, cursor: "pointer", boxShadow: `0 6px 26px ${T.accentFaint}, 0 0 40px ${T.accentFaint}, inset 0 1px 0 rgba(255,255,255,0.35), inset 0 -3px 8px rgba(0,0,0,0.25)` }
   }, /*#__PURE__*/React.createElement("span", { style: { ...createLabel, color: T.bg }, className: "v94-onmetal" }, addMode ? "Add These Pages" : "Create My Character"), /*#__PURE__*/React.createElement("span", { className: "v94-onmetal", style: { fontSize: 14, color: T.bg } }, toSend.length, " ", toSend.length === 1 ? "page" : "pages", " ready")) : /*#__PURE__*/React.createElement("div", {
     style: { display: "flex", flexDirection: "column", alignItems: "center", gap: 3, padding: "16px 24px", background: T.surface, border: `1px dashed ${T.borderLight}`, borderRadius: 14 }
@@ -4892,13 +4939,17 @@ function CaptureScreen({
 
 /* ━━━━ PROCESSING SCREEN ━━━━ */
 
+const SS_TICKET_MS = 23 * 3600000, SS_DRAFT_MS = 14 * 86400000;   /* v109 (K08) */
+const ssTicketWho = () => { try { return window.ssAuth && window.ssAuth.email ? ssHashStr(String(window.ssAuth.email)) : null; } catch (_) { return null; } };   /* a ticket counts only on the account that sent it */
 function ProcessingScreen({
   T,
   images,
   addCid,
   onComplete,
+  onRetry,
   onError
 }) {
+  const [errInfo, setErrInfo] = useState({});   /* v109 (K19) */
   const [buy, setBuy] = useState(false);
   const [step, setStep] = useState(0);
   const [error, setError] = useState(null);
@@ -4936,9 +4987,11 @@ function ProcessingScreen({
         if (prior && prior.result && Date.now() - (prior.at || 0) < 7 * 86400000) { setStep(3); setTimeout(() => { if (stopped.current) return; buzz([30, 60, 40]); onComplete(prior.result, pagesHash); }, 400); return; }
         /* Stable scan ticket: the worker keys the whole job on this, so a dropped
            connection can neither lose the finished scan nor bill for it twice. */
-        const reused = !!(prior && prior.scanId && Date.now() - (prior.at || 0) < 3600000);
+        /* v109 (K08): the scanner keeps a finished result for 24 hours, so the same pages reuse their ticket for 23 hours, counted from the FIRST send. */
+        const reused = !!(prior && prior.scanId && Date.now() - (prior.first || prior.at || 0) < SS_TICKET_MS);
+        let first = reused ? (prior.first || prior.at) : Date.now();
         let scanId = reused ? prior.scanId : (function () { try { return crypto.randomUUID(); } catch (_) { return "sc-" + Date.now() + "-" + Math.random().toString(36).slice(2); } })();
-        await ssIdb.put("scans", pagesHash, { scanId: scanId, at: Date.now(), addCid: addCid || null, status: "sent" });   /* review r6 M1: every reuse dates the ticket now (v85) */
+        await ssIdb.put("scans", pagesHash, { scanId: scanId, at: Date.now(), first: first, who: ssTicketWho(), addCid: addCid || null, status: "sent" });
         const sleep = ms => new Promise(r => setTimeout(r, ms));
         const POLL_MS = 3000, MAX_WAIT_MS = 6 * 60 * 1000; let startedAt = Date.now();
         const stepTimer = setTimeout(() => setStep(3), 15000);
@@ -4992,24 +5045,34 @@ function ProcessingScreen({
         /* review r4 M1: a reused ticket whose earlier run ended without a result (cached 410): start once more, fresh. */
         if (reused && r.status === 410 && !stopped.current) {
           scanId = (function () { try { return crypto.randomUUID(); } catch (_) { return "sc-" + Date.now() + "-" + Math.random().toString(36).slice(2); } })();
-          await ssIdb.put("scans", pagesHash, { scanId: scanId, at: Date.now(), addCid: addCid || null, status: "sent" });
+          first = Date.now();
+          await ssIdb.put("scans", pagesHash, { scanId: scanId, at: Date.now(), first: first, who: ssTicketWho(), addCid: addCid || null, status: "sent" });
           startedAt = Date.now();
           r = await send(true, 4);
         }
+        let soft = 0, got202 = false;
         for (;;) {
           const d0 = r.data;
           if (r.status === 200 && d0 && (d0.sheetsnap === 2 || Array.isArray(d0.content))) break;
           if (r.status === 202) {
-            runSeen.current = true;
-            if (Date.now() - startedAt > MAX_WAIT_MS) { clearTimeout(stepTimer); throw new Error("This scan is taking longer than expected. Please try again."); }
+            runSeen.current = true; got202 = true;
+            if (Date.now() - startedAt > MAX_WAIT_MS) { clearTimeout(stepTimer); throw new Error("This scan is taking longer than expected."); }
             await sleep(POLL_MS);
             if (stopped.current) return;
             r = await send(false, 6);
             continue;
           }
+          /* v109 (K08): an error page that is not from our scanner (a hiccup on the way) says nothing about the scan: ask again, and keep the ticket. */
+          const ours = !!(d0 && d0.error && d0.error.message);
+          if (!ours && r.status >= 500 && soft++ < 3) {
+            await sleep(POLL_MS); if (stopped.current) return;
+            r = await send(!got202, 6); continue;
+          }
           clearTimeout(stepTimer);
           if (r.status === 402) { try { window.__ssOutOfScans = true; } catch (_) {} }
-          else if (r.status !== 503 && !((r.status === 401 || r.status === 403) && runSeen.current)) { try { await ssIdb.del("scans", pagesHash); } catch (_) {} }   /* auditor fix: not charged; a retry gets a fresh scanId. Review r2 S8 / r3 M1: only a maintenance pause keeps the ticket */
+          if (ours && (r.status === 402 || r.status === 503) && !reused && !runSeen.current) { try { await ssIdb.del("scans", pagesHash); } catch (_) {} }   /* v109: turned away before anything ran: not "already sent" */
+          else if (ours && r.status !== 503 && !((r.status === 401 || r.status === 403) && runSeen.current)) { try { await ssIdb.del("scans", pagesHash); } catch (_) {} }   /* auditor fix: not charged; a retry gets a fresh scanId. Review r2 S8 / r3 M1: only a maintenance pause keeps the ticket */
+          if (!stopped.current) setErrInfo({ code: ours ? d0.error.code : null, minutes: ours ? d0.error.minutes : null });
           throw new Error((d0 && d0.error && d0.error.message) || ("API " + r.status));
         }
         clearTimeout(stepTimer);
@@ -5101,7 +5164,8 @@ function ProcessingScreen({
         if (!parsed.sections.length) throw new Error("No readable sections found");
         parsed._verification = verification;
         try { await ssIdb.put("scans", pagesHash, { scanId: scanId, at: Date.now(), addCid: addCid || null, status: "got", result: parsed, stopped: !!stopped.current }); } catch (_) {}   /* review r2 M-1: kept even after Stop, so the same pages never pay twice */
-        setTimeout(() => { if (stopped.current) return; buzz([30, 60, 40]); onComplete(parsed, pagesHash); }, 800);
+        window.__ssFreeScan = !!(data && data.free);   /* v109 (K12) */
+        setTimeout(() => { if (stopped.current) return; buzz([30, 60, 40]); onComplete(parsed, pagesHash); if (data && data.free) ssShowToast("We couldn't read any values on these pages, so this scan was free.", 8000); }, 800);
       } catch (err) {
         if (!stopped.current) setError(err.message);
       }
@@ -5117,7 +5181,36 @@ function ProcessingScreen({
     label: "Putting your character together...",
     done: false
   }];
-  if (error) { const es = String(error); const eNet = /failed to fetch|network|load failed|couldn't reach the scanner|couldn't verify this device/i.test(es); const eSrv = /^API \d|overloaded|rate.?limit/i.test(es); const eClosed = /closed testing/i.test(es); const eBusy = /lot of scanning/i.test(es); const eAuth = /sign.?in required/i.test(es); const eOut = /out of (character )?scans/i.test(es) || (function () { try { return !!window.__ssOutOfScans; } catch (_) { return false; } })(); const eGone = /did not finish/i.test(es); const eGate = eClosed || eBusy || eAuth || eOut || eGone; const eTech = /^API \d|invalid extraction|unexpected response|no readable sections|broken-reply/i.test(es); const eMaint = /paused for maintenance/i.test(es); const eNoCharge = !eOut && !eGone && !eMaint && /not charged/i.test(es); const eTooMuch = eNoCharge && /more detail than one scan/i.test(es); const eLead = "Your photos are fine, and you were not charged a scan."; const eRest = (es.match(/[^.!?]+[.!?]*/g) || []).map(x => x.trim()).filter(x => x && !/not charged|photos are fine|hit a snag/i.test(x)).join(" "); return /*#__PURE__*/React.createElement("div", {
+  if (error) { const es = String(error); const code = errInfo.code || "";
+    /* v109 (K19): one pattern: what happened, whether it cost a scan (only when we know), one button. The codes come from the scanner; the words are matched for older answers. */
+    const kind = code === "out" || /out of (character )?scans/i.test(es) || (function () { try { return !!window.__ssOutOfScans; } catch (_) { return false; } })() ? "out"
+      : code === "limit" || /lot of scanning/i.test(es) ? "limit" : code === "deleted" || /account (has been|was) deleted/i.test(es) ? "deleted" : code === "bad" || /couldn't be opened as a photo|invalid image|images? (is|are) too/i.test(es) ? "bad" : code === "running" || /another scan is still running/i.test(es) ? "running"
+      : code === "paused" || /paused for maintenance/i.test(es) ? "paused" : code === "gone" || /did not finish/i.test(es) ? "gone"
+      : code === "nothing" || /any character details/i.test(es) ? "nothing" : code === "too-much" || /more detail than one scan/i.test(es) ? "much"
+      : code === "unclear" || /clearly enough/i.test(es) ? "unclear" : /couldn't verify this device|failed to fetch|network|load failed|couldn't reach the scanner/i.test(es) ? "net"
+      : /longer than expected/i.test(es) ? "slow" : /closed testing/i.test(es) ? "closed" : /sign.?in required/i.test(es) ? "auth" : code === "snag" || /not charged/i.test(es) ? "snag" : "other";
+    const NC = "You were not charged a scan.", SAME = "Trying the same pages again today, on this account, never costs a second scan.";
+    const wait = errInfo.minutes > 90 ? "in about " + Math.round(errInfo.minutes / 60) + " hours" : errInfo.minutes > 45 ? "in about an hour" : errInfo.minutes > 1 ? "in about " + errInfo.minutes + " minutes" : "in a little while";
+    const W = {
+      out: ["You're out of Character Scans", "Your pages are still here. Get more Character Scans and we'll read them right away."],
+      limit: ["Time for a short breather", "You've run a lot of scans in a row. You can scan again " + wait + ". " + NC],
+      running: ["One scan at a time", "Another scan is still running on your account. When it finishes, try this one again. " + NC],
+      paused: ["Scanning is paused for a moment", "Our scanner is having a short rest for maintenance. Your pages are still here. Please try again soon."],
+      gone: ["That scan didn't finish", "Something went wrong on our side. " + NC + " Your pages are still here."],
+      nothing: ["We couldn't find a character here", NC + " Check that these are the right pages, and that each photo shows the whole page."],
+      much: ["Too much for one scan", NC + " These pages hold more than one scan can take in at once. Try fewer pages, then add the rest with Add pages."],
+      unclear: ["We couldn't read this page", NC + " A sharper, brighter photo usually fixes it. A very full page can also be split into two photos."],
+      net: ["Couldn't reach the scanner", "This looks like a connection hiccup. Your pages are fine. Check your signal and try again. " + SAME],
+      slow: ["This one is taking a while", "The scan may still be finishing on our side. Try again in a minute. " + SAME],
+      closed: ["Scanning isn't open yet", "This device isn't on the tester list yet."],
+      auth: ["Sign in to scan", "Tap Sign in at the top of the Home screen, then try again. Your pages are kept."],
+      bad: ["One of these pages won't open", NC + " Take that photo again, or leave the page out."],
+      deleted: ["This account was deleted", "It can't scan any more. Go to Home and tap the notice at the top to see what to do next."],
+      snag: ["Our scanner hit a snag", "This was our side, not your photos. " + NC + " Please try again."],
+      other: ["That scan didn't come through", "This was our side, not your photos. Please try again. " + SAME]
+    }[kind];
+    const again = !!onRetry && ["gone", "net", "slow", "snag", "other", "paused", "running"].indexOf(kind) >= 0;
+    return /*#__PURE__*/React.createElement("div", {
     style: {
       minHeight: "100vh",
       display: "flex",
@@ -5150,28 +5243,23 @@ function ProcessingScreen({
       lineHeight: 1.4,
       marginBottom: 6
     }
-  }, eOut ? "You're out of Character Scans" : eGone ? "That scan didn't finish" : eMaint ? "Scanning is paused for a moment" : eTooMuch ? "Too much for one scan" : eNoCharge ? "Our scanner hit a snag" : eNet ? "Couldn't reach the scanning service" : eSrv ? "Our scanner hit a snag" : eClosed ? "Scanning isn't open yet" : eBusy ? "Just a moment" : eAuth ? "Sign-in needed to scan" : "That scan didn't come through"), /*#__PURE__*/React.createElement("div", {
+  }, W[0]), /*#__PURE__*/React.createElement("div", {
     className: "smx-pretty",
     style: {
       fontSize: 15,
       color: "#E8D9BE",
       lineHeight: 1.55
     }
-  }, eOut ? "Your pages are still here. Get more Character Scans and we'll read them right away." : eGone ? "Something went wrong on our side, and you were not charged a scan. Your pages are still here. Please try again." : eMaint ? "Scanning is briefly paused for maintenance. Your pages are still here. Please try again soon." : eTooMuch ? "You were not charged a scan. This character has more detail than one scan can capture at once. Try fewer pages, then add the rest with Add pages." : eNoCharge ? eLead + (eRest ? " " + eRest : " Please try again in a moment.") : eNet ? "Your photos are fine. This looks like a connection hiccup, not a bad shot. Check your signal and give it another try in a moment." : eSrv ? "Your photos are fine. Our reader is just catching its breath. Give it another try in a minute." : eClosed ? "Your photos look fine. This device just isn't on the tester list yet. Scanning is in closed testing right now, and opens to everyone at launch." : eBusy ? "You've run several scans in a row. Take a short breather and give it another go in a minute." : eAuth ? "You'll need to sign in first. Tap Sign in at the top of the Home screen, then try the scan again." : "If the pages were dim or shot at an angle, more light and a flat, straight-on photo usually does the trick. If they already look clear, it may just be a long or dense scan. Try again, or split it into a couple of shorter scans."), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 12,
-      color: "#9A8B76",
-      lineHeight: 1.4,
-      marginTop: 10,
-      opacity: 0.85
-    }
-  }, (eGate || eTech || eSrv || eNet || eMaint || eNoCharge) ? null : error)), eOut && /*#__PURE__*/React.createElement("button", {
+  }, W[1])), kind === "out" && /*#__PURE__*/React.createElement("button", {
     onClick: () => { try { window.__ssOutOfScans = false; } catch (_) {} setBuy(true); }, className: "ss-press",
     style: { minHeight: 48, padding: "14px 28px", background: T.metalGrad, border: "none", borderRadius: 12, cursor: "pointer", fontSize: 16, color: T.bg, fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, position: "relative" }
-  }, "Get more Character Scans"), buy && /*#__PURE__*/React.createElement(BuyScansSheet, { T: T, onClose: () => setBuy(false), onBought: () => { setBuy(false); onError(); }, reason: "Your pages are kept. After you buy, tap Create My Character again." }), /*#__PURE__*/React.createElement("button", {
+  }, "Get more Character Scans"), buy && /*#__PURE__*/React.createElement(BuyScansSheet, { T: T, onClose: () => setBuy(false), onBought: () => { setBuy(false); onError(); }, reason: "Your pages are kept. After you buy, tap Create My Character again." }), again && /*#__PURE__*/React.createElement("button", {
+    onClick: onRetry, className: "ss-press", "data-retry": kind,
+    style: { minHeight: 48, minWidth: 200, padding: "14px 28px", background: T.metalGrad, border: "none", borderRadius: 12, cursor: "pointer", fontSize: 16, color: T.bg, fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, position: "relative" }
+  }, "Try again"), /*#__PURE__*/React.createElement("button", {
     onClick: onError,
     "aria-label": "Back to my pages",
-    style: {
+    style: again || kind === "out" ? { padding: "10px 20px", minHeight: 44, background: "none", border: "none", cursor: "pointer", fontSize: 16, color: T.text, textDecoration: "underline", textUnderlineOffset: 3, position: "relative" } : {
       padding: "14px 28px",
       minHeight: 44,
       background: T.surface,
@@ -5786,9 +5874,7 @@ function buildGroups(sections, catOrder, groups, hub) {
     m.members.push(i);
     var sec = sections[i];
     m.fields += sec.fields.reduce(function (a, f) { return a + (!f || f.type === "header" ? 0 : f.type === "table" ? (Array.isArray(f.rows) ? f.rows.length : 0) : 1); }, 0);   /* v94 (P3-8): table rows count */
-    if (sec.fields.some(function (f) {
-      return f.confidence === "low";
-    })) m.low = true;
+    if (sec.fields.some(ssFieldLow)) m.low = true;
   });
   groups.forEach(function (g) {
     if (g && g.key && !map[g.key]) map[g.key] = { key: g.key, label: g.label, icon: g.icon || "other", custom: true, members: [], fields: 0, low: false };
@@ -6260,7 +6346,7 @@ function ScanCheck({
       color: T.green,
       lineHeight: 1.3
     }
-  }, /*#__PURE__*/React.createElement("span", null, "All flagged fields checked."), /*#__PURE__*/React.createElement("span", { style: { display: "block", fontFamily: "Georgia,serif", fontWeight: 400, fontSize: 13.5, color: T.textSoft, marginTop: 2 } }, "Give the rest a quick look against your pages."))));
+  }, /*#__PURE__*/React.createElement("span", null, "Nothing left to double-check."), /*#__PURE__*/React.createElement("span", { style: { display: "block", fontFamily: "Georgia,serif", fontWeight: 400, fontSize: 13.5, color: T.textSoft, marginTop: 2 } }, "Give the rest a quick look against your pages."))));
 }
 function VerifyModal({
   T,
@@ -6288,6 +6374,11 @@ function VerifyModal({
     key: "__system"
   });
   data.sections.forEach((sec, si) => sec.fields.forEach((f, fi) => {
+    if (ssIsTable(f)) { ssTblUnread(f).forEach(function (rc) {   /* v109 (K14) */
+      var r = rc[0], c = rc[1], col = f.columns && f.columns[c], row = f.rows && f.rows[r], first = row && row[0];
+      var cn = col && !ssCellUnread(col) && String(col).trim() ? String(col) : "Column " + (c + 1), rn = c > 0 && first && !ssCellUnread(first) && String(first).trim() ? String(first) : "Row " + (r + 1);
+      items.push({ type: "cell", si: si, fi: fi, r: r, c: c, group: sec.title, label: r < 0 ? "Heading of column " + (c + 1) : rn + ", " + cn, value: "(couldn't read this)", key: sec.id + "_" + f.id + "_" + r + "_" + c });
+    }); return; }
     if (f.confidence === "low") items.push({
       type: "field",
       si: si,
@@ -7092,7 +7183,7 @@ function TableEditModal(props) {
   var delColD = function (c) { setD(function (p) { var nc = pad(p.cols, nCol); nc.splice(c, 1); var nr = p.rows.map(function (row) { var rr = pad(row, nCol); rr.splice(c, 1); return rr; }); return { title: p.title, cols: nc, rows: nr }; }); };
   var addRowD = function () { setD(function (p) { var nr = p.rows.map(function (row) { return row.slice(); }); var blank = []; for (var c = 0; c < nCol; c++) blank.push(""); nr.push(blank); return { title: p.title, cols: p.cols, rows: nr }; }); };
   var delRowD = function (r) { setD(function (p) { return { title: p.title, cols: p.cols, rows: p.rows.filter(function (_, i) { return i !== r; }) }; }); };
-  var inp = function (value, onChange, ph, extra) { return h("input", { className: "smx-tin", value: value, onChange: function (e) { onChange(e.target.value); }, placeholder: ph, translate: "no", style: Object.assign({ width: "100%", boxSizing: "border-box", fontSize: 15, color: T.text, background: T.accentFaint, border: "1px solid " + T.borderLight, borderRadius: 6, padding: "7px 8px", outline: "none", fontFamily: "'EB Garamond',Georgia,serif", colorScheme: (typeof kbScheme === "function" ? kbScheme(T) : undefined) }, extra || {}) }); };
+  var inp = function (value, onChange, ph, extra) { return h("input", { className: "smx-tin", value: ssCellUnread(value) ? "" : value, onChange: function (e) { onChange(e.target.value); }, placeholder: ssCellUnread(value) ? "couldn't read this" : ph, translate: "no", style: Object.assign({ width: "100%", boxSizing: "border-box", fontSize: 15, color: T.text, background: T.accentFaint, border: "1px solid " + T.borderLight, borderRadius: 6, padding: "7px 8px", outline: "none", fontFamily: "'EB Garamond',Georgia,serif", colorScheme: (typeof kbScheme === "function" ? kbScheme(T) : undefined) }, extra || {}) }); };
   var xBtn = function (onClick, label, sz) { return h("button", { onClick: onClick, "aria-label": label, className: "ss-press smx-tx", style: { background: "none", border: "none", color: T.textMuted, cursor: "pointer", fontSize: sz || 16, lineHeight: 1, padding: 2, flexShrink: 0 } }, "×"); };
   var addBtn = { background: "none", border: "1px dashed " + T.borderLight, borderRadius: 8, color: T.textMuted, cursor: "pointer", fontSize: 12, fontWeight: 700, letterSpacing: 0.5, textTransform: "uppercase", padding: "8px 12px", fontFamily: "'Cinzel',Georgia,serif" };
   var headCells = [];
@@ -7196,7 +7287,7 @@ function TableField(props) {
       var first = c === 0;
       var st = Object.assign({}, baseCell, { borderBottom: "2px solid " + T.accent }, first ? Object.assign({}, stick, { zIndex: 2 }) : {});
       headCells.push(h("th", { key: "h" + c, style: st }, h("div", { style: { display: "flex", alignItems: "center", gap: 4 } },
-        h("div", { style: { flex: 1, minWidth: 0 } }, h(EditableValue, { value: cols[c] == null ? "" : cols[c], onChange: function (v) { setCol(c, v); }, T: T, placeholder: "–", noTranslate: true, style: { fontSize: 12, fontWeight: 700, letterSpacing: 0.5, textTransform: "uppercase", color: T.label, borderBottom: "none", display: "block", minHeight: 44, padding: "13px 9px", boxSizing: "border-box", fontFamily: "'Cinzel',Georgia,serif" } })),
+        h("div", { style: { flex: 1, minWidth: 0 } }, h(EditableValue, { value: ssCellShow(cols[c]), onChange: function (v) { setCol(c, v); }, T: T, placeholder: "–", noTranslate: true, style: { fontSize: 12, fontWeight: 700, letterSpacing: 0.5, textTransform: "uppercase", color: T.label, borderBottom: "none", display: "block", minHeight: 44, padding: "13px 9px", boxSizing: "border-box", fontFamily: "'Cinzel',Georgia,serif" } })),
         null /* inline delete-column × removed (accidental taps, no confirm/undo) — delete columns via ⋮ → Edit */
       )));
     })(hcx);
@@ -7211,7 +7302,7 @@ function TableField(props) {
         (function (c) {
           var first = c === 0;
           var st = Object.assign({}, baseCell, first ? stick : {});
-          cells.push(h("td", { key: "c" + r + "_" + c, style: st }, h(EditableValue, { value: rowArr[c] == null ? "" : rowArr[c], onChange: function (v) { setCell(r, c, v); }, T: T, placeholder: "–", noTranslate: true, style: { fontSize: 14, color: T.text, borderBottom: "none", display: "block", minHeight: 44, padding: "12px 9px", boxSizing: "border-box", fontFamily: "'EB Garamond',Georgia,serif", fontVariantNumeric: "lining-nums tabular-nums", fontWeight: first ? 700 : 600 } })));
+          cells.push(h("td", { key: "c" + r + "_" + c, style: st }, h(EditableValue, { value: ssCellShow(rowArr[c]), onChange: function (v) { setCell(r, c, v); }, T: T, placeholder: "–", noTranslate: true, style: { fontSize: 14, color: T.text, borderBottom: "none", display: "block", minHeight: 44, padding: "12px 9px", boxSizing: "border-box", fontFamily: "'EB Garamond',Georgia,serif", fontVariantNumeric: "lining-nums tabular-nums", fontWeight: first ? 700 : 600 } })));
         })(bcx);
       }
       /* trailing delete-row × cell removed — rows are deleted via ⋮ → Edit (cancelable, with Undo) */
@@ -8497,7 +8588,7 @@ function CharacterScreen({
             var tCols = Array.isArray(f.columns) ? f.columns : [];
             var tRows = Array.isArray(f.rows) ? f.rows : [];
             var tHead = _strip(tTitle) + " " + tCols.map(_strip).join(" ");
-            var tLine = function (cells) { return (Array.isArray(cells) ? cells : []).map(function (c) { return String(c == null ? "" : c).trim(); }).filter(Boolean).join("  |  "); };
+            var tLine = function (cells) { return (Array.isArray(cells) ? cells : []).map(function (c) { return ssCellShow(c).trim(); }).filter(Boolean).join("  |  "); };
             var tHits = 0;
             tRows.forEach(function (row) {
               if (tHits >= 5) return;
@@ -8948,11 +9039,17 @@ function CharacterScreen({
     };
   });
   const verifyItem = it => {
+    if (it.type === "cell") return;   /* v109: a filled-in or blanked cell leaves the list by itself */
     if (it.type === "field") updateField(it.si, it.fi, "confidence", "high");
     else setData(p => { snap(p); return { ...p, [it.type === "name" ? "name_confidence" : "system_confidence"]: "high" }; });
   };
   const editItem = (it, val) => {
     if (it.type === "field") updateField(it.si, it.fi, "value", val);
+    else if (it.type === "cell") {   /* v109 (K14) */
+      const tf = data.sections[it.si] && data.sections[it.si].fields[it.fi]; if (!tf) return;
+      if (it.r < 0) updateField(it.si, it.fi, "columns", tf.columns.map((x, k) => k === it.c ? val : x));
+      else updateField(it.si, it.fi, "rows", tf.rows.map((row, k) => k === it.r ? row.map((x, m) => m === it.c ? val : x) : row));
+    }
     else if (it.type === "name") updateName(val);
     else updateSystem(val);
   };
@@ -9145,7 +9242,7 @@ function CharacterScreen({
     return "default";
   };
   const totalFields = data.sections.reduce((a, s) => a + s.fields.filter(f => f.type !== "header" && f.type !== "table").length, 0);
-  const lowConfCount = data.sections.reduce((a, s) => a + s.fields.filter(f => f.confidence === "low").length, 0) + (data.name_confidence === "low" ? 1 : 0) + (data.system_confidence === "low" ? 1 : 0);
+  const lowConfCount = data.sections.reduce((a, s) => a + s.fields.reduce((n, f) => n + ssFieldLow(f), 0), 0) + (data.name_confidence === "low" ? 1 : 0) + (data.system_confidence === "low" ? 1 : 0);
   const secCount = data.sections.length + 1; /* sections + journal */
 
   return /*#__PURE__*/React.createElement("div", {
@@ -10298,6 +10395,7 @@ function Sheetmancer() {
   const [ssAddTag, setSsAddTag] = useState(null);   /* v94 (P3-10) */
   const [ledgerDone, setLedgerDone] = useState(null);   /* scan record to clear once the character is saved */
   const [recovered, setRecovered] = useState(null);
+  const [procRun, setProcRun] = useState(0);   /* v109 (K19): Try again runs the same pages again */
   const [aiAsk, setAiAsk] = useState(null);   /* ST-01: pending capture start until the player says OK */
   const T = THEMES[themeKey];
   const [storageFull, setStorageFull] = useState(false);
@@ -10399,7 +10497,7 @@ function Sheetmancer() {
         for (const [k, v] of all) {
           if (!v || now - (v.at || 0) > 7 * 86400000) { ssIdb.del("scans", k); continue; }
           if (v.result && !v.stopped) { setRecovered({ hash: k, rec: v }); return; }   /* review r2 M-1: a stopped scan waits for the same pages */
-          if (v.status === "sent" && now - (v.at || 0) >= 2 * 3600000) ssIdb.del("scans", k);   /* a scan that never finished: its pages are still in the capture draft, and the same pages reuse the same scan ticket */
+          if (v.status === "sent" && now - (v.first || v.at || 0) >= SS_TICKET_MS) ssIdb.del("scans", k);   /* a scan that never finished: its pages are still in the capture draft, and the same pages reuse the same scan ticket */
         }
       } catch (_) {}
     }, 2500);
@@ -10452,6 +10550,13 @@ function Sheetmancer() {
   const goCapture = (idx) => { setScanAddIdx(idx); setCaptureImages([]); setCapturePages([]); setView("capture"); };
   const handleStartCapture = () => { if (ssAiOk()) goCapture(null); else setAiAsk({ idx: null }); };
   const handleStartAddScan = idx => { if (window.ssAuth && window.ssAuth.deleted) { ssShowToast("This account was deleted, so it can't scan. Go to Home and tap the notice at the top to see what to do next.", 7000); return; } if (ssAiOk()) goCapture(idx); else setAiAsk({ idx: idx }); };
+  /* v109 (K08): open the waiting pages. If the character they were for is gone, they become a new character. */
+  const handleContinuePages = async cid => {
+    const k = cid ? charsRef.current.findIndex(c => c && c.cid === cid) : -1;
+    if (k >= 0) { handleStartAddScan(k); return; }
+    if (cid) { try { const d = await ssIdb.get("capture", "draft"); if (d) await ssIdb.put("capture", "draft", Object.assign({}, d, { addCid: null })); } catch (_) {} }
+    handleStartCapture();
+  };
   const handleOpenSample = () => { setView("sample"); };
   const handleBack = () => {
     setScanAddIdx(null);
@@ -10472,7 +10577,7 @@ function Sheetmancer() {
     try { store.set("ss-scanCount", (store.get("ss-scanCount") || 0) + 1); } catch (_) {}
     /* A scan just consumed one server-side — refresh the authoritative balance. */
     try { if (window.ssGetBalance) window.ssGetBalance(); } catch (_) {}
-    try { setTimeout(function () { try { window.ssMaybeAskReview && window.ssMaybeAskReview(); } catch (_) {} }, 1600); } catch (_) {}
+    if (window.__ssFreeScan) window.__ssFreeScan = false; else try { setTimeout(function () { try { window.ssMaybeAskReview && window.ssMaybeAskReview(); } catch (_) {} }, 1600); } catch (_) {}
     if (scanAddIdx != null) {
       /* Add-to-existing: append the scanned sections onto the targeted character as NEW
          sections (never merged, existing content untouched), reopen it, and toast the result.
@@ -10730,7 +10835,8 @@ function Sheetmancer() {
     onDeleteFallen: handleDeleteFallen,
     onImport: handleImport,
     onAddScan: handleStartAddScan,
-    onOpenSample: handleOpenSample
+    onOpenSample: handleOpenSample,
+    onContinuePages: handleContinuePages
   }), view === "capture" && /*#__PURE__*/React.createElement(CaptureScreen, {
     T: T,
     onBack: handleBack,
@@ -10740,6 +10846,8 @@ function Sheetmancer() {
     addMode: scanAddIdx != null,
     targetName: (scanAddIdx != null && characters[scanAddIdx]) ? characters[scanAddIdx].name : ""
   }), view === "processing" && /*#__PURE__*/React.createElement(ProcessingScreen, {
+    key: "p" + procRun,
+    onRetry: () => setProcRun(n => n + 1),   /* v109 (K19) */
     T: T,
     images: captureImages,
     addCid: (scanAddIdx != null && characters[scanAddIdx]) ? characters[scanAddIdx].cid : null,
