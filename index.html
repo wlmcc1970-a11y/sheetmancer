@@ -3,7 +3,7 @@
 <head>
 <style>html{background:#0A0A0C}</style>
 <style>:root{--fb-accent:#8a6a2f;--fb-accent-ink:#ffffff}</style>
-<script>window.SS_BUILD='v106';window.DIGIRUNE_FEEDBACK={app:'Sheetmancer',version:'build '+window.SS_BUILD,endpoint:'https://digirune-feedback.will-6d6.workers.dev/report',siteKey:'0x4AAAAAAFW88K0K9FyRmEzA',fallbackEmail:'will@digirunestudios.com',aiNotice:'I understand my note may be read with help from an AI service (Anthropic).'};</script>
+<script>window.SS_BUILD='v107';window.DIGIRUNE_FEEDBACK={app:'Sheetmancer',version:'build '+window.SS_BUILD,endpoint:'https://digirune-feedback.will-6d6.workers.dev/report',siteKey:'0x4AAAAAAFW88K0K9FyRmEzA',fallbackEmail:'will@digirunestudios.com',aiNotice:'I understand my note may be read with help from an AI service (Anthropic).'};</script>
 <script src="digirune-feedback.js?v=89"></script>
 
 <!-- Sheetmancer (formerly SheetSnap) v1.1.0-chassis — DigiRune Studios. Self-contained PWA: precompiled React (no Babel/CDN), data-URI manifest + icons, offline service worker (sw-v1.js), install prompt, safe-area + back-button. Built 2026-06-06. -->
@@ -981,6 +981,8 @@ html.smx-drag-on,html.smx-drag-on *{cursor:grabbing!important;-webkit-user-selec
   background:var(--smx-surface);color:var(--smx-text);border:1px solid var(--smx-border);
   box-shadow:0 8px 24px var(--smx-shade);font:600 13.5px/1.35 'EB Garamond',Georgia,serif;letter-spacing:.2px}
 #smxOffline::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--smx-accent);flex:none}
+#smxOffline span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#smxOffline.smx-small{left:14px;transform:none!important;padding:9px;gap:0}#smxOffline.smx-small span{display:none}
 html.smx-offline #smxOffline{transform:translate(-50%,0);opacity:1;visibility:visible;transition:transform .28s var(--smx-ease),opacity .28s ease}
 html.smx-offline #ssToast{bottom:calc(env(safe-area-inset-bottom,0px) + 64px)}
 html:has([data-ss-busy]:not([data-ss-busy="field"])) #ssToast,html:has([aria-modal="true"]) #ssToast,html:has(.smx-modal) #ssToast{top:calc(env(safe-area-inset-top,0px) + 12px);bottom:auto}
@@ -1955,7 +1957,7 @@ function ssSanitizeChar(c0, used, opts) {
 }
 /* UX-06: a free sample to explore before spending a scan. Rendered from this constant only: it is never
    written to device storage, never synced and never counts as a character. */
-const SS_SAMPLE = {"name": "Bramble Underbough", "name_confidence": "high", "system": "Fantasy RPG (sample)", "system_confidence": "high", "cid": "sample-bramble", "layoutV": 2, "isSample": true, "sections": [{"id": "s_id", "title": "Character Info", "fields": [{"id": "f_cls", "label": "Class & Level", "value": "Rogue 3", "confidence": "high"}, {"id": "f_race", "label": "Ancestry", "value": "Halfling", "confidence": "high"}, {"id": "f_bg", "label": "Background", "value": "Urchin", "confidence": "high"}, {"id": "f_align", "label": "Alignment", "value": "Chaotic Good", "confidence": "high"}, {"id": "f_xp", "label": "Experience Points", "value": "1,150", "confidence": "high"}]}, {"id": "s_core", "title": "Core Stats", "fields": [{"id": "f_ac", "label": "Armor Class", "value": "14", "confidence": "high"}, {"id": "f_hp", "label": "Hit Points", "value": "21 / 21", "confidence": "high"}, {"id": "f_init", "label": "Initiative", "value": "+3", "confidence": "high"}, {"id": "f_spd", "label": "Speed", "value": "25 ft", "confidence": "high"}, {"id": "f_pb", "label": "Proficiency Bonus", "value": "+2", "confidence": "high"}, {"id": "f_hd", "label": "Hit Dice", "value": "3d8", "confidence": "high"}]}, {"id": "s_ab", "title": "Ability Scores", "fields": [{"id": "f_str", "label": "Strength", "value": "8 (-1)", "confidence": "high"}, {"id": "f_dex", "label": "Dexterity", "value": "17 (+3)", "confidence": "high"}, {"id": "f_con", "label": "Constitution", "value": "12 (+1)", "confidence": "high"}, {"id": "f_int", "label": "Intelligence", "value": "13 (+1)", "confidence": "high"}, {"id": "f_wis", "label": "Wisdom", "value": "10 (+0)", "confidence": "high"}, {"id": "f_cha", "label": "Charisma", "value": "14 (+2)", "confidence": "high"}]}, {"id": "s_sk", "title": "Skills", "fields": [{"id": "f_acr", "label": "Acrobatics", "value": "+5", "confidence": "high"}, {"id": "f_dec", "label": "Deception", "value": "+4", "confidence": "high"}, {"id": "f_ins", "label": "Insight", "value": "+0", "confidence": "high"}, {"id": "f_per", "label": "Perception", "value": "+2", "confidence": "high"}, {"id": "f_sle", "label": "Sleight of Hand", "value": "+7", "confidence": "high"}, {"id": "f_ste", "label": "Stealth", "value": "+7", "confidence": "high"}]}, {"id": "s_atk", "title": "Attacks", "fields": [{"id": "t_atk", "type": "table", "title": "Weapons", "columns": ["Weapon", "To Hit", "Damage"], "rows": [["Shortsword", "+5", "1d6+3 piercing"], ["Shortbow", "+5", "1d6+3 piercing"], ["Dagger", "+5", "1d4+3 piercing"]], "value": "", "confidence": "high"}, {"id": "f_sneak", "label": "Sneak Attack", "value": "2d6 once per turn", "confidence": "high"}]}, {"id": "s_feat", "title": "Features & Traits", "fields": [{"id": "f_lucky", "label": "Lucky", "value": "Reroll a natural 1 on an attack, check or save.", "confidence": "high"}, {"id": "f_cunning", "label": "Cunning Action", "value": "Dash, Disengage or Hide as a bonus action.", "confidence": "high"}, {"id": "f_exp", "label": "Expertise", "value": "Sleight of Hand, Stealth", "confidence": "high"}]}, {"id": "s_eq", "title": "Equipment", "fields": [{"id": "f_gear", "label": "Gear", "value": "Thieves' tools, burglar's pack, hooded cloak, 50 ft of silk rope", "confidence": "high"}, {"id": "f_gold", "label": "Gold", "value": "37", "confidence": "low", "alt": "31"}]}, {"id": "s_pers", "title": "Personality", "fields": [{"id": "f_trait", "label": "Personality Trait", "value": "I hide snacks in every pocket, just in case.", "confidence": "high"}, {"id": "f_ideal", "label": "Ideal", "value": "Everyone deserves a warm meal.", "confidence": "high"}, {"id": "f_bond", "label": "Bond", "value": "The orphans of Mill Lane are my family.", "confidence": "high"}, {"id": "f_flaw", "label": "Flaw", "value": "(couldn't read this)", "confidence": "low"}]}, {"id": "s_back", "title": "Backstory", "fields": [{"id": "f_story", "label": "Backstory", "value": "Raised in the alleys of a river town, Bramble learned to pick locks before she could read. She now steals only from people who deserve it, and gives most of it away.", "confidence": "high"}]}], "sessionNotes": [{"id": "n_sample1", "date": "Session 1", "timestamp": "2026-10-03T23:30:00.000Z", "text": "Found a strange brass key in the mayor's study. Nobody knows what it opens."}]};
+const SS_SAMPLE = {"name": "Bramble Underbough", "name_confidence": "high", "system": "Fantasy RPG (sample)", "system_confidence": "high", "cid": "sample-bramble", "layoutV": 2, "isSample": true, "sections": [{"id": "s_id", "title": "Character Info", "fields": [{"id": "f_cls", "label": "Class & Level", "value": "Rogue 3", "confidence": "high"}, {"id": "f_race", "label": "Ancestry", "value": "Halfling", "confidence": "high"}, {"id": "f_bg", "label": "Background", "value": "Urchin", "confidence": "high"}, {"id": "f_align", "label": "Alignment", "value": "Chaotic Good", "confidence": "high"}, {"id": "f_xp", "label": "Experience Points", "value": "1,150", "confidence": "high"}]}, {"id": "s_core", "title": "Core Stats", "fields": [{"id": "f_ac", "label": "Armor Class", "value": "14", "confidence": "high"}, {"id": "f_hp", "label": "Hit Points", "value": "21 / 21", "confidence": "high"}, {"id": "f_init", "label": "Initiative", "value": "+3", "confidence": "high"}, {"id": "f_spd", "label": "Speed", "value": "25 ft", "confidence": "high"}, {"id": "f_pb", "label": "Proficiency Bonus", "value": "+2", "confidence": "high"}, {"id": "f_hd", "label": "Hit Dice", "value": "3d8", "confidence": "high"}]}, {"id": "s_ab", "title": "Ability Scores", "fields": [{"id": "f_str", "label": "Strength", "value": "8 (-1)", "confidence": "high"}, {"id": "f_dex", "label": "Dexterity", "value": "17 (+3)", "confidence": "high"}, {"id": "f_con", "label": "Constitution", "value": "12 (+1)", "confidence": "high"}, {"id": "f_int", "label": "Intelligence", "value": "13 (+1)", "confidence": "high"}, {"id": "f_wis", "label": "Wisdom", "value": "10 (+0)", "confidence": "high"}, {"id": "f_cha", "label": "Charisma", "value": "14 (+2)", "confidence": "high"}]}, {"id": "s_sk", "title": "Skills", "fields": [{"id": "f_acr", "label": "Acrobatics", "value": "+5", "confidence": "high"}, {"id": "f_dec", "label": "Deception", "value": "+4", "confidence": "high"}, {"id": "f_ins", "label": "Insight", "value": "+0", "confidence": "high"}, {"id": "f_per", "label": "Perception", "value": "+2", "confidence": "high"}, {"id": "f_sle", "label": "Sleight of Hand", "value": "+7", "confidence": "high"}, {"id": "f_ste", "label": "Stealth", "value": "+7", "confidence": "high"}]}, {"id": "s_atk", "title": "Attacks", "fields": [{"id": "t_atk", "type": "table", "title": "Weapons", "columns": ["Weapon", "To Hit", "Damage"], "rows": [["Shortsword", "+5", "1d6+3 piercing"], ["Shortbow", "+5", "1d6+3 piercing"], ["Dagger", "+5", "1d4+3 piercing"]], "value": "", "confidence": "high"}, {"id": "f_sneak", "label": "Sneak Attack", "value": "2d6 once per turn", "confidence": "high"}]}, {"id": "s_feat", "title": "Features & Traits", "fields": [{"id": "f_lucky", "label": "Lucky", "value": "Reroll a natural 1 on an attack, check or save.", "confidence": "high"}, {"id": "f_cunning", "label": "Cunning Action", "value": "Dash, Disengage or Hide as a bonus action.", "confidence": "high"}, {"id": "f_exp", "label": "Expertise", "value": "Sleight of Hand, Stealth", "confidence": "high"}]}, {"id": "s_eq", "title": "Equipment", "fields": [{"id": "f_gear", "label": "Gear", "value": "Thieves' tools, burglar's pack, hooded cloak, 50 ft of silk rope", "confidence": "high"}, {"id": "f_gold", "label": "Gold", "value": "37", "confidence": "low"}]}, {"id": "s_pers", "title": "Personality", "fields": [{"id": "f_trait", "label": "Personality Trait", "value": "I hide snacks in every pocket, just in case.", "confidence": "high"}, {"id": "f_ideal", "label": "Ideal", "value": "Everyone deserves a warm meal.", "confidence": "high"}, {"id": "f_bond", "label": "Bond", "value": "The orphans of Mill Lane are my family.", "confidence": "high"}, {"id": "f_flaw", "label": "Flaw", "value": "(couldn't read this)", "confidence": "low"}]}, {"id": "s_back", "title": "Backstory", "fields": [{"id": "f_story", "label": "Backstory", "value": "Raised in the alleys of a river town, Bramble learned to pick locks before she could read. She now steals only from people who deserve it, and gives most of it away.", "confidence": "high"}]}], "sessionNotes": [{"id": "n_sample1", "date": "Session 1", "timestamp": "2026-10-03T23:30:00.000Z", "text": "Found a strange brass key in the mayor's study. Nobody knows what it opens."}]};
 function ssSanitizeList(list, used) { if (!Array.isArray(list)) return []; var out = []; list.forEach(function (c) { var s = ssSanitizeChar(c, used); if (s) out.push(s); }); return out; }
 /* Stamp "upd" (last changed here) on characters whose content changed, so two devices that both
    edited the same character can tell which change is newer. Unchanged characters keep their stamp. */
@@ -3216,9 +3218,18 @@ function useSsGrantBusy() {
   useEffect(() => { const h = () => setG(!!window.__ssGrantBusy); window.addEventListener("ss-grant", h); h(); return () => window.removeEventListener("ss-grant", h); }, []);
   return g;
 }
+/* v107 (K03): why the included scans have not arrived yet ("late" or "other" = already on another account), or null. */
+function ssSetClaim(v) { window.__ssClaim = v; try { window.dispatchEvent(new Event("ss-claim")); } catch (_) {} }
+function useSsClaim() {
+  const [c, setC] = useState(() => (typeof window !== "undefined" && window.__ssClaim) || null);
+  useEffect(() => { const h = () => setC(window.__ssClaim || null); window.addEventListener("ss-claim", h); h(); return () => window.removeEventListener("ss-claim", h); }, []);
+  return c;
+}
 function SignInSheet({ T, onClose }) {
   useSsBack(true, onClose);
   const [note, setNote] = useState(false);
+  /* v107 (K09): if the sign-in files never loaded, say so here instead of closing on nothing. */
+  const go = name => { if (typeof window[name] !== "function") { setNote(true); return; } try { window[name](); } catch (e) {} onClose(); };
   return ReactDOM.createPortal(/*#__PURE__*/React.createElement("div", {
     onClick: onClose,
     style: { position: "fixed", inset: 0, background: "rgba(0,0,0,0.72)", zIndex: 100600, display: "flex", alignItems: "center", justifyContent: "center", padding: 22 }
@@ -3233,14 +3244,17 @@ function SignInSheet({ T, onClose }) {
     style: { fontFamily: "'Cormorant Garamond',Georgia,serif", fontWeight: 700, fontSize: 22, color: T.text, textAlign: "center", padding: "0 26px" }
   }, "Sign in to ", /*#__PURE__*/React.createElement("span", { translate: "no" }, "Sheetmancer")), /*#__PURE__*/React.createElement("div", {
     style: { color: T.textMuted, fontSize: 14, textAlign: "center", margin: "8px 0 18px", lineHeight: 1.5 }
-  }, /*#__PURE__*/React.createElement("span", { className: "smx-pretty", style: { display: "block" } }, "Sign in to read your character pages and keep your characters on all your devices.")), /*#__PURE__*/React.createElement("button", {
-    onClick: () => { try { window.ssSignIn && window.ssSignIn(); } catch (e) {} onClose(); },
+  }, /*#__PURE__*/React.createElement("span", { className: "smx-pretty", style: { display: "block" } }, "Sign in to read your character pages and keep your characters on all your devices.")), note && /*#__PURE__*/React.createElement("div", { role: "alert", className: "smx-pretty", style: { color: T.text, fontSize: 16, lineHeight: 1.45, textAlign: "center", margin: "0 0 14px" } }, navigator.onLine === false ? "You're offline. Connect to the internet, then try again." : "Sign-in couldn't load. Your connection may be weak.", /*#__PURE__*/React.createElement("button", {
+    onClick: () => { try { location.reload(); } catch (_) {} }, className: "ss-press",
+    style: { display: "block", width: "100%", minHeight: 48, marginTop: 10, borderRadius: 12, border: "none", cursor: "pointer", background: T.metalGrad, color: T.bg, fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: 16 }
+  }, "Try again")), /*#__PURE__*/React.createElement("button", {
+    onClick: () => go("ssSignIn"),
     className: "ss-press",
     style: { display: "flex", alignItems: "center", justifyContent: "center", gap: 11, width: "100%", padding: "14px", borderRadius: 11, border: "1px solid #dadce0", cursor: "pointer", background: "#ffffff", color: "#1f1f1f", fontFamily: "system-ui,-apple-system,'Segoe UI',Roboto,sans-serif", fontWeight: 600, fontSize: 15, marginBottom: 10 }
   }, /*#__PURE__*/React.createElement("svg", {
     width: "20", height: "20", viewBox: "0 0 24 24", fill: "none", "aria-hidden": "true"
   }, /*#__PURE__*/React.createElement("path", { d: "M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z", fill: "#4285F4" }), /*#__PURE__*/React.createElement("path", { d: "M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z", fill: "#34A853" }), /*#__PURE__*/React.createElement("path", { d: "M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z", fill: "#FBBC05" }), /*#__PURE__*/React.createElement("path", { d: "M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z", fill: "#EA4335" })), "Continue with Google"), /*#__PURE__*/React.createElement("button", {
-    onClick: () => { try { window.ssSignInApple && window.ssSignInApple(); } catch (e) {} onClose(); },
+    onClick: () => go("ssSignInApple"),
     "aria-label": "Continue with Apple",
     className: "ss-press",
     style: { display: "flex", alignItems: "center", justifyContent: "center", gap: 9, width: "100%", padding: "14px", borderRadius: 11, border: "1px solid #dadce0", cursor: "pointer", background: "#ffffff", color: "#000000", fontFamily: "system-ui,-apple-system,'Segoe UI',Roboto,sans-serif", fontWeight: 600, fontSize: 15 }
@@ -3373,7 +3387,7 @@ function SignOutSheet({ T, email, name, deleted, onClose, onBusy, onErrState, sy
     }, "Delete account")
   ]);
 }
-function SsNoticeSheet({ T, title, body, primary, onPrimary, secondary, onSecondary, tertiary, onTertiary, busyKey, danger, children, onBack }) {
+function SsNoticeSheet({ T, title, body, primary, onPrimary, secondary, onSecondary, tertiary, onTertiary, quaternary, onQuaternary, busyKey, danger, children, onBack }) {
   useSsBack(!!onBack, onBack || (() => {}));
   const btn = (label, onClick, kind, k) => label ? /*#__PURE__*/React.createElement("button", {
     key: k, onClick: onClick, className: "ss-press",
@@ -3390,7 +3404,7 @@ function SsNoticeSheet({ T, title, body, primary, onPrimary, secondary, onSecond
   }, /*#__PURE__*/React.createElement("div", { className: "smx-balance", style: { fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: 18, color: T.accent, letterSpacing: 0.4 } }, title),
   body && /*#__PURE__*/React.createElement("div", { className: "smx-pretty", style: { color: T.text, fontSize: 14.5, margin: "10px 0 0", lineHeight: 1.55 } }, body),
   children,
-  btn(primary, onPrimary, "primary", "p"), btn(secondary, onSecondary, "s", "s"), btn(tertiary, onTertiary, "t", "t"))), document.body);
+  btn(primary, onPrimary, "primary", "p"), btn(secondary, onSecondary, "s", "s"), btn(quaternary, onQuaternary, "q", "q"), btn(tertiary, onTertiary, "t", "t"))), document.body);
 }
 /* ST-01 (Apple 5.1.2(i)) - Will's approved wording, 2026-10-26; v83 (Will 2026-10-27): names the service (Anthropic), per Apple reviewer finding R2-4. Shown once before the first scan. */
 function AiDisclosureSheet({ T, onOk, onNotNow }) {
@@ -3454,13 +3468,13 @@ function SignInButton({ T }) {
   const c = signed ? (auth.deleted ? "#D0605C" : auth.err ? "#D4A843" : "#5BBA6F") : T.accent;
   const who = auth.email || auth.name || "";   /* v94 (P4-6) */
   return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("button", {
-    onClick: () => setSheet(true),
+    onClick: () => { if (auth.known === false && !signed && auth.status !== "Signing in\u2026") { ssShowToast("Still checking your account. One moment.", 2500); return; } setSheet(true); },
     "aria-label": signed ? (auth.deleted ? "Account deleted. Tap for details" : "Account: signed in" + (who ? " as " + who : "") + ". Tap for account options") : "Sign in to scan and sync",
     className: "ss-press",
     style: { display: "inline-flex", alignItems: "center", gap: 6, padding: "6px 11px", borderRadius: 11, border: "1.5px solid " + c, background: c + "22", color: T.text, fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: 12, letterSpacing: 0.3, cursor: "pointer", whiteSpace: "nowrap" }
   }, /*#__PURE__*/React.createElement("span", {
     style: { width: 8, height: 8, borderRadius: "50%", background: c, boxShadow: "0 0 6px " + c, flexShrink: 0 }
-  }), signed ? "Account" : "Sign in"), sheet && ((signed || delBusy || delErr) ? /*#__PURE__*/React.createElement(SignOutSheet, { T: T, email: auth.email, name: auth.name, deleted: !!auth.deleted, syncErr: !!auth.err, onBusy: setDelBusy, onErrState: setDelErr, onClose: () => { setDelBusy(false); setDelErr(false); setSheet(false); } }) : /*#__PURE__*/React.createElement(SignInSheet, { T: T, onClose: () => setSheet(false) })));
+  }), signed || auth.known === false ? "Account" : "Sign in"), sheet && ((signed || delBusy || delErr) ? /*#__PURE__*/React.createElement(SignOutSheet, { T: T, email: auth.email, name: auth.name, deleted: !!auth.deleted, syncErr: !!auth.err, onBusy: setDelBusy, onErrState: setDelErr, onClose: () => { setDelBusy(false); setDelErr(false); setSheet(false); } }) : /*#__PURE__*/React.createElement(SignInSheet, { T: T, onClose: () => setSheet(false) })));
 }
 function LockBadge({ T }) {
   return /*#__PURE__*/React.createElement("span", {
@@ -3473,6 +3487,7 @@ function LockBadge({ T }) {
 }
 /* v77: the lock now says why it is there ("Sign in to scan (free)"), under the card's description. */
 function LockLine({ T }) {
+  if (window.ssAuth && window.ssAuth.known === false && !window.ssAuth.signedIn) return null;   /* v107 (K09) */
   return /*#__PURE__*/React.createElement("span", {
     className: "smx-nowrap",
     style: { display: "inline-flex", alignItems: "center", gap: 6, marginTop: 7, fontSize: 13.5, fontWeight: 600, color: T.accent, fontFamily: "'EB Garamond',Georgia,serif", letterSpacing: 0.2 }
@@ -3779,8 +3794,8 @@ function BuyScansSheet({ T, onClose, onBought, reason }) {
         const add = (window.ssProducts && window.ssProducts[pid] && window.ssProducts[pid].scans) || 0;
         try { store.set("ss-purchasedSlots", (store.get("ss-purchasedSlots") || 0) + add); } catch (_) {}
         /* Server just credited the scans - pull the authoritative balance so the count updates now. */
-        try { if (window.ssGetBalance) window.ssGetBalance(); } catch (_) {}
-        const okText = add + (add === 1 ? " scan added. Thank you!" : " scans added. Thank you!");
+        let nb = null; try { if (window.ssGetBalance) nb = await window.ssGetBalance(); } catch (_) {}   /* v107 (K02): thank them once the new balance is really here */
+        const okText = r.already ? "This purchase is already on your account." : add + (add === 1 ? " scan added. Thank you!" : " scans added. Thank you!") + (nb && nb.remaining > 0 ? " You now have " + nb.remaining + "." : "");
         if (!live.current) { ssShowToast(okText, 6000); return; }
         setBuyMsg({ ok: true, text: okText });
         try { onBought && onBought(add); } catch (_) {}
@@ -3837,8 +3852,11 @@ function BuyScansSheet({ T, onClose, onBought, reason }) {
     style: { minHeight: 44, minWidth: 120, padding: "10px 24px", background: "transparent", border: `1.5px solid ${T.borderLight}`, borderRadius: 22, cursor: "pointer", whiteSpace: "nowrap", maxWidth: "100%", fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, color: T.textMuted, fontSize: 14, letterSpacing: 0.5 }
   }, buying ? (restoreBusy.current ? "Close" : "Close, still buying") : (buyMsg && buyMsg.ok ? "Done" : "Not now"))) : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("p", {
     className: "smx-pretty", style: { fontSize: 14, lineHeight: 1.6, color: T.textSoft, margin: "0 0 18px" }
-  }, "Each new character, or Add pages on one you have, uses one Character Scan, and your purchase includes ", INCLUDED_SLOTS, ". Deleting a character doesn't give a scan back. ", (window.ssWrapped && window.__ssBillingEnabled === true && !window.__ssGDS && !/PWAShell/.test(navigator.userAgent || "")) ? /*#__PURE__*/React.createElement(React.Fragment, null,   /* v106: Play app opened in a browser without Google Play billing (e.g. Samsung Internet as default) */
-    "To buy more scans, ", /*#__PURE__*/React.createElement("span", { translate: "no" }, "Sheetmancer"), " needs Google Chrome, and on this phone it is opening in a different browser. In your phone's Settings, under Default apps, set Browser app to Chrome. Then close ", /*#__PURE__*/React.createElement("span", { translate: "no" }, "Sheetmancer"), " and open it again, and sign in with the same account so your characters come back.")
+  }, "Each new character, or Add pages on one you have, uses one Character Scan, and your purchase includes ", INCLUDED_SLOTS, ". Deleting a character doesn't give a scan back. ", (window.__ssBillingEnabled === true && !window.__ssGDS && !/PWAShell/.test(navigator.userAgent || "")) ? /*#__PURE__*/React.createElement(React.Fragment, null,   /* v106: Play app opened in a browser without Google Play billing (e.g. Samsung Internet as default); v107: three steps, and also when it opened as a plain tab */
+    "To buy more scans, ", /*#__PURE__*/React.createElement("span", { translate: "no" }, "Sheetmancer"), " needs Google Chrome:", /*#__PURE__*/React.createElement("ol", { style: { textAlign: "left", margin: "10px 0 0", paddingLeft: 24, color: T.text, fontSize: 16 } },
+      /*#__PURE__*/React.createElement("li", { style: { marginBottom: 6 } }, "Check that your Account button says Synced."),
+      /*#__PURE__*/React.createElement("li", { style: { marginBottom: 6 } }, "In your phone's Settings, open Default apps and set Browser app to Chrome."),
+      /*#__PURE__*/React.createElement("li", null, "Close ", /*#__PURE__*/React.createElement("span", { translate: "no" }, "Sheetmancer"), ", open it again, and sign in with the same account.")))
     : /*#__PURE__*/React.createElement(React.Fragment, null, "To buy more scans, open ", /*#__PURE__*/React.createElement("span", { translate: "no" }, "Sheetmancer"), (/PWAShell/.test(navigator.userAgent || "") ? " from the App Store." : (window.ssWrapped ? " from Google Play." : " from the App Store or Google Play.")))), /*#__PURE__*/React.createElement("button", {
     onClick: close, className: "ss-press",
     style: { minHeight: 44, padding: "11px 24px", background: T.accent, border: "none", borderRadius: 22, cursor: "pointer", fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, color: T.bg, fontSize: 14, letterSpacing: 0.5 }
@@ -3897,6 +3915,14 @@ function HomeScreen({
   const wnItems = SS_WHATS_NEW_97.concat(window.__ssWn96 ? SS_WHATS_NEW_96 : [], window.__ssWn95 ? SS_WHATS_NEW_95 : [], window.__ssWn94 ? SS_WHATS_NEW : []);   /* v97 */
   const closeWhatsNew = () => { window.__ssWnOpen = false; setWhatsNew(false); };
   const grantBusy = useSsGrantBusy();
+  const claimWhy = useSsClaim();   /* v107 (K03) */
+  const [switchAsk, setSwitchAsk] = useState(false);
+  useEffect(() => { const h = () => setSignInSheet(true); window.addEventListener("ss-open-signin", h); return () => window.removeEventListener("ss-open-signin", h); }, []);
+  const ownedBefore = (() => { try { return !!localStorage.getItem("ss-owner-uid") && !localStorage.getItem("ss-lapsed-off"); } catch (_) { return false; } })();
+  const checking = !ssauth.known && !ssauth.signedIn;   /* v107 (K09): not known yet is not the same as signed out */
+  /* v107 (K10): signed in, nothing on this device, and the account's copy has never been read here yet. */
+  const waking = !!(ssauth.signedIn && !ssauth.deleted && !ssauth.foreign && !ssauth.lastSyncedAt && !characters.length && !fallenHeroes.length);
+  const wakeStuck = waking && !ssauth.syncing && (ssauth.err || ssauth.offline);
   const pillKnown = !!(ssauth.signedIn && ssBal && typeof ssBal.remaining === "number" && !window.__ssWelcomeBusy && !grantBusy);
   /* v99 (item 204): low = 1 or 0 scans left (Get more becomes a chip); out = 0 (pill glows, number in danger red). */
   const pillLow = pillKnown && !ssauth.deleted && slotsLeft <= 1, pillOut = pillLow && slotsLeft <= 0;
@@ -3919,7 +3945,7 @@ function HomeScreen({
   const ptr = usePullToRefresh(ptrRef);
   useEffect(() => { try { if (window.__ssOutOfScans) { window.__ssOutOfScans = false; if (window.ssPurchaseAvailable) setShowSlots("out"); } } catch (_) {} }, []);
   useEffect(() => {
-    if (ssauth.signedIn && window.ssPurchaseAvailable && !window.__ssBaseGrantTried) {
+    if (ssauth.signedIn && (window.ssPurchaseAvailable || window.__ssLaunchNonce) && !window.__ssBaseGrantTried) {   /* v107 (K03): claiming what was already paid for needs no store billing in the browser */
       window.__ssBaseGrantTried = true;
       /* v86 (R1-01): screens say "Checking your Character Scans..." until the claim AND the balance read after it are
          done (never longer than 75 s). A claim that failed only because the store proof was late is tried once more,
@@ -3931,18 +3957,25 @@ function HomeScreen({
           Promise.resolve(p).catch(() => null).then(function (g) {
             const bal = window.ssGetBalance ? Promise.resolve(window.ssGetBalance()).catch(() => null) : Promise.resolve(null);
             bal.then(function () { if (!again) { clearTimeout(cap); ssSetGrantBusy(false); } });
-            if (!again && g && !g.ok && (g.error === "no-apptxn" || /try again in a moment/i.test(String(g.error || "")))) setTimeout(function () { try { if (window.ssAuth && window.ssAuth.signedIn) runGrant(true); } catch (_) {} }, 10000);
+            const late = !!(g && !g.ok && (g.error === "no-apptxn" || g.status >= 500 || /try again in a moment/i.test(String(g.error || ""))));
+            ssSetClaim(!g || g.ok || g.error === "android-base-not-wired" ? null : g.status === 409 ? "other" : (late && !again) ? null : "late");
+            if (!again && late) setTimeout(function () { try { if (window.ssAuth && window.ssAuth.signedIn) runGrant(true); } catch (_) {} }, 10000);
           });
         };
+        window.__ssRetryClaim = () => { ssSetClaim(null); runGrant(false); };
         runGrant(false);
       } } catch (_) { ssSetGrantBusy(false); }
     }
     /* Pull the authoritative scan balance whenever signed in (any platform) so the displayed
        "scans left" reflects server truth, not a per-device local estimate. */
     try { if (ssauth.signedIn && window.ssGetBalance) window.ssGetBalance(); } catch (_) {}
-    try { if (ssauth.signedIn && window.ssPurchaseAvailable && window.__ssDrainRecover) window.__ssDrainRecover(); } catch (_) {}
-    try { if (ssauth.signedIn && window.ssPurchaseAvailable && window.__ssAndroidRecover) window.__ssAndroidRecover(); } catch (_) {}
+    /* v107 (K02): never at the same moment as the included-scan claim, so the two credits cannot meet */
+    const recover = n => { if (window.__ssGrantBusy && n < 80) { setTimeout(() => recover(n + 1), 1000); return; }
+      try { if (window.ssAuth && window.ssAuth.signedIn && window.ssPurchaseAvailable && window.__ssDrainRecover) window.__ssDrainRecover(); } catch (_) {}
+      try { if (window.ssAuth && window.ssAuth.signedIn && window.ssPurchaseAvailable && window.__ssAndroidRecover) window.__ssAndroidRecover(); } catch (_) {} };
+    if (ssauth.signedIn) recover(0);
   }, [ssauth.signedIn]);
+  const importBad = () => { const m = "That file isn't a Sheetmancer backup. Look for one named after your character, or one that starts with Sheetmancer."; setImportNote(m); ssShowToast(m, 9000); };   /* v107 (K50): said where it can be seen */
   const handleImport = e => {
     const f = e.target.files[0];
     if (!f) return;
@@ -3954,10 +3987,10 @@ function HomeScreen({
           setImportNote(null);
           onImport(c);
         } else {
-          setImportNote("Hmm, that file doesn't look like a Sheetmancer character backup. Try the .json file you exported from Sheetmancer.");
+          importBad();
         }
       } catch (err) {
-        setImportNote("Hmm, that file doesn't look like a Sheetmancer character backup. Try the .json file you exported from Sheetmancer.");
+        importBad();
       }
     };
     r.readAsText(f);
@@ -3972,7 +4005,13 @@ function HomeScreen({
     }
   }, /*#__PURE__*/React.createElement(AtmoBg, {
     T: T
-  }), signInSheet && /*#__PURE__*/React.createElement(SignInSheet, { T: T, onClose: () => setSignInSheet(false) }), goneSheet && ssauth.deleted && /*#__PURE__*/React.createElement(SsNoticeSheet, {   /* v94 (R3-10) */
+  }), signInSheet && /*#__PURE__*/React.createElement(SignInSheet, { T: T, onClose: () => setSignInSheet(false) }), switchAsk && ssauth.signedIn && /*#__PURE__*/React.createElement(SsNoticeSheet, {   /* v107 (K09) */
+    T: T, title: "Use a different account?", busyKey: "switch",
+    body: "You're signed in" + (ssauth.email ? " as " + ssauth.email : "") + ". If you used Google before, try Google. If you used Apple, try Apple. Your characters and scans stay with the account you used first.",
+    onBack: () => setSwitchAsk(false),
+    primary: "Sign in another way", onPrimary: () => { setSwitchAsk(false); if (characters.length || fallenHeroes.length) { ssShowToast("Open Account and sign out first, so your characters here are backed up.", 8000); return; } try { window.ssSignOut && window.ssSignOut(); } catch (_) {} setTimeout(() => setSignInSheet(true), 400); },
+    secondary: "Stay signed in", onSecondary: () => setSwitchAsk(false)
+  }), goneSheet && ssauth.deleted && /*#__PURE__*/React.createElement(SsNoticeSheet, {   /* v94 (R3-10) */
     T: T, title: "Account deleted", busyKey: "gone", body: SS_GONE_BODY + " " + SS_GONE_NEXT,
     primary: "Sign out", onPrimary: () => { setGoneSheet(false); ssGoneSignOut(); },
     secondary: "Back up all characters", onSecondary: () => { ssBackupAll({ skipAlbum: false }).catch(() => {}); },
@@ -4246,18 +4285,24 @@ function HomeScreen({
   }, "How to Use", /*#__PURE__*/React.createElement("span", { className: "smx-help-more" }, " This App")))), (ssauth.known && !ssauth.signedIn && !ssauth.pending && !characters.length && !fallenHeroes.length) && /*#__PURE__*/React.createElement("button", {   /* v94 (S10, P4-4) */
     onClick: () => setSignInSheet(true), className: "ss-press smx-pretty",
     style: { alignSelf: "center", minHeight: 44, padding: "6px 10px", margin: "-6px 0", background: "none", border: "none", cursor: "pointer", color: T.textSoft || T.text, fontFamily: "'EB Garamond',Georgia,serif", fontSize: 15, lineHeight: 1.4, textAlign: "center" }
-  }, "Used Sheetmancer before? ", /*#__PURE__*/React.createElement("span", { style: { color: T.accent, fontWeight: 700, textDecoration: "underline", textUnderlineOffset: 3 } }, "Sign in to bring back your characters.")), /*#__PURE__*/React.createElement("button", {
-    onClick: () => ssauth.deleted ? setGoneSheet(true) : ssauth.signedIn ? setShowSlots(true) : setSignInSheet(true), className: "ss-press smx-scan-pill" + (pillOut ? " smx-pill-out" : ""),   /* v99 (item 204) */
+  }, "Used Sheetmancer before? ", /*#__PURE__*/React.createElement("span", { style: { color: T.accent, fontWeight: 700, textDecoration: "underline", textUnderlineOffset: 3 } }, "Sign in to bring back your characters.")), (!ssauth.signedIn && ssauth.known && !ssauth.pending && (characters.length > 0 || fallenHeroes.length > 0) && ownedBefore) && /*#__PURE__*/React.createElement("button", {
+    onClick: () => setSignInSheet(true), className: "ss-press smx-pretty", "data-lapsed": "1",
+    style: { alignSelf: "center", minHeight: 44, padding: "6px 10px", margin: "-6px 0", background: "none", border: "none", cursor: "pointer", color: T.textSoft || T.text, fontFamily: "'EB Garamond',Georgia,serif", fontSize: 16, lineHeight: 1.4, textAlign: "center" }
+  }, "You're signed out, so changes stay on this device. ", /*#__PURE__*/React.createElement("span", { style: { color: T.accent, fontWeight: 700, textDecoration: "underline", textUnderlineOffset: 3 } }, "Sign in to back them up.")), /*#__PURE__*/React.createElement("button", {
+    onClick: () => checking ? null : ssauth.deleted ? setGoneSheet(true) : ssauth.signedIn ? setShowSlots(true) : setSignInSheet(true), className: "ss-press smx-scan-pill" + (pillOut ? " smx-pill-out" : ""),   /* v99 (item 204) */
     style: { "--smx-pill-glow": pillGlow, alignSelf: "center", minHeight: 44, display: "flex", alignItems: "center", gap: 6, padding: "8px 18px", background: T.accentFaint, border: `1.5px solid ${T.accent}`, borderRadius: 20, cursor: "pointer", boxShadow: `0 1px 6px ${T.accentFaint}` }
   }, /*#__PURE__*/React.createElement("span", {
     style: { fontSize: 15, fontWeight: 800, color: pillOut ? (T.danger || "#c0503a") : T.accent, fontFamily: "'Cinzel',Georgia,serif" }   /* v99 (item 204) */
   }, pillKnown ? slotsLeft : ""), /*#__PURE__*/React.createElement("span", {
     style: { fontSize: 13, fontWeight: 700, color: T.text, fontFamily: "'Cinzel',Georgia,serif", letterSpacing: 0.3 }
-  }, !ssauth.signedIn ? "Your Character Scans" : !pillKnown ? "Checking scans\u2026" : (slotsLeft === 1 ? "Character Scan left" : "Character Scans left")), /*#__PURE__*/React.createElement("span", {
+  }, checking ? "Checking your account\u2026" : !ssauth.signedIn ? "Your Character Scans" : !pillKnown ? "Checking scans\u2026" : (slotsLeft === 1 ? "Character Scan left" : "Character Scans left")), /*#__PURE__*/React.createElement("span", {
     style: pillLow   /* v99 (item 204): a solid chip so Get more reads as a button */
       ? { fontSize: 13, color: T.bg, background: T.accent, fontWeight: 700, fontFamily: "'Cinzel',Georgia,serif", display: "inline-flex", alignItems: "center", gap: 3, padding: "3px 10px", borderRadius: 999, boxShadow: "0 1px 4px rgba(0,0,0,0.35)" }
       : { fontSize: 13, color: T.accent, fontWeight: 700, fontFamily: "'Cinzel',Georgia,serif", display: "inline-flex", alignItems: "center", gap: 3 }
-  }, /*#__PURE__*/React.createElement("span", { "aria-hidden": "true", style: { fontSize: 15, lineHeight: 1 } }, "+"), ssauth.signedIn ? "Get more" : "Sign in")), characters.length > 0 && /*#__PURE__*/React.createElement("div", {
+  }, !checking && /*#__PURE__*/React.createElement("span", { "aria-hidden": "true", style: { fontSize: 15, lineHeight: 1 } }, "+"), checking ? "" : ssauth.signedIn ? "Get more" : "Sign in")), ssauth.signedIn && pillOut && claimWhy && /*#__PURE__*/React.createElement("button", {   /* v107 (K03) */
+    onClick: () => claimWhy === "other" ? setSwitchAsk(true) : (window.__ssRetryClaim && window.__ssRetryClaim()), className: "ss-press smx-pretty", "data-claim": claimWhy,
+    style: { alignSelf: "center", minHeight: 44, padding: "6px 10px", margin: "-6px 0", background: "none", border: "none", cursor: "pointer", color: T.textSoft || T.text, fontFamily: "'EB Garamond',Georgia,serif", fontSize: 16, lineHeight: 1.4, textAlign: "center" }
+  }, claimWhy === "other" ? "Your included scans are on another account you used before. " : "Your " + INCLUDED_SLOTS + " included scans haven't arrived yet. ", /*#__PURE__*/React.createElement("span", { style: { color: T.accent, fontWeight: 700, textDecoration: "underline", textUnderlineOffset: 3 } }, claimWhy === "other" ? "Switch account" : "Try again")), characters.length > 0 && /*#__PURE__*/React.createElement("div", {
     className: "smx-charlist",
     style: {
       display: "flex",
@@ -4337,7 +4382,7 @@ function HomeScreen({
         fontFamily: "'Cinzel',Georgia,serif",
         textShadow: `0 0 20px ${ct.accentFaint}`
       }
-    }, c.name), /*#__PURE__*/React.createElement("div", {
+    }, String(c.name || "").trim() || "Unnamed character"), /*#__PURE__*/React.createElement("div", {
       style: {
         fontSize: 14,
         color: T.textMuted,
@@ -4368,13 +4413,18 @@ function HomeScreen({
     T: T,
     width: "50%",
     spacing: "4px auto 12px"
-  }), /*#__PURE__*/React.createElement("div", {
+  }), waking && /*#__PURE__*/React.createElement("div", { role: "status", "data-waking": wakeStuck ? "stuck" : "on",   /* v107 (K10) */
+    style: { display: "flex", flexDirection: "column", alignItems: "center", gap: 10, border: "1px solid " + T.borderLight, borderRadius: 16, background: T.surface, padding: "22px 16px", textAlign: "center" }
+  }, /*#__PURE__*/React.createElement("div", { className: "smx-balance", style: { fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: 20, color: T.nameColor || T.text } }, ssauth.noRoom ? "This device is out of room" : wakeStuck ? "Your characters haven't arrived yet" : "Bringing back your characters\u2026"),
+    /*#__PURE__*/React.createElement("div", { className: "smx-pretty", style: { fontSize: 16, lineHeight: 1.5, color: T.textSoft || T.text } }, ssauth.noRoom ? "Your characters are safe in your account, but there isn't enough free space here to open them. Free some space, then try again." : wakeStuck ? (ssauth.offline ? "You're offline. Anything saved in your account is safe, and will appear when you reconnect." : "The connection may be weak. Anything saved in your account is safe.") : "Checking your account. This usually takes a few seconds."),
+    wakeStuck && /*#__PURE__*/React.createElement("button", { onClick: () => { try { location.reload(); } catch (_) {} }, className: "ss-press", style: { minHeight: 48, minWidth: 160, padding: "10px 24px", borderRadius: 12, border: "none", cursor: "pointer", background: T.metalGrad, color: T.bg, fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: 16 } }, "Try again")
+  ), (!waking || wakeStuck) && /*#__PURE__*/React.createElement("div", {
     /* v77: once a character exists this card steps back (no Start Here badge, no intro, smaller
        title, quieter frame) so the character list is the focal point. */
     style: characters.length > 0
       ? { position: "relative", display: "flex", flexDirection: "column", gap: 14, border: "1px solid " + T.borderLight, borderRadius: 16, background: T.surface, padding: "18px 14px 16px", margin: "2px 0 4px" }
       : { position: "relative", display: "flex", flexDirection: "column", gap: 18, border: T.frame || ("2px solid " + T.accent), borderRadius: 18, background: "linear-gradient(160deg," + T.surface + "," + T.accentFaint + ")", boxShadow: (T.surfaceShadow || "") + ", 0 0 26px " + T.accentFaint, padding: "28px 15px 20px", margin: "6px 2px 8px" }
-  }, characters.length === 0 && /*#__PURE__*/React.createElement("div", {
+  }, characters.length === 0 && !waking && /*#__PURE__*/React.createElement("div", {
     style: { position: "absolute", top: -12, left: "50%", transform: "translateX(-50%)", background: T.metalGrad, color: T.bg, fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: 12.5, letterSpacing: 1.5, padding: "5px 16px", borderRadius: 20, whiteSpace: "nowrap", boxShadow: "0 2px 10px " + T.accentFaint, textTransform: "uppercase" }
   }, "Start Here"), /*#__PURE__*/React.createElement("h1", {
     className: "smx-balance",
@@ -4414,7 +4464,10 @@ function HomeScreen({
   }, /*#__PURE__*/React.createElement("span", { "aria-hidden": "true", style: { display: "flex", alignItems: "center", justifyContent: "center", width: 40, height: 40, borderRadius: 12, background: "rgba(0,0,0,0.14)", flexShrink: 0 } }, /*#__PURE__*/React.createElement(CameraIcon, { T: Object.assign({}, T, { accent: T.bg, text: T.bg }) })), /*#__PURE__*/React.createElement("span", { style: { display: "flex", flexDirection: "column", alignItems: "flex-start", textAlign: "left", minWidth: 0 } }, /*#__PURE__*/React.createElement("span", { style: { fontSize: 18, lineHeight: 1.2, fontWeight: 700, fontFamily: "'Cinzel',Georgia,serif", letterSpacing: 0.5, color: T.bg, textWrap: "balance" }, className: "v94-onmetal" }, characters.length > 0 ? "Add another character" : "Add a character"), /*#__PURE__*/React.createElement("span", { className: "v94-onmetal", style: { fontSize: 14, color: T.bg } }, "Take photos or upload pages"   /* v94 (P1-08): was near-black on the dark Paper button */))), !ssauth.signedIn && /*#__PURE__*/React.createElement("div", { style: { display: "flex", justifyContent: "center", marginTop: -4 } }, /*#__PURE__*/React.createElement(LockLine, { T: T })), characters.length === 0 && /*#__PURE__*/React.createElement("button", {
     onClick: () => onOpenSample && onOpenSample(), className: "ss-press",
     style: { display: "flex", alignItems: "center", justifyContent: "center", gap: 8, width: "100%", minHeight: 48, padding: "12px", background: "none", border: `1.5px solid ${T.accent}`, borderRadius: 12, cursor: "pointer", color: T.accent, fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: 15, letterSpacing: 0.4 }
-  }, "Try a sample character", /*#__PURE__*/React.createElement("span", { style: { fontFamily: "'EB Garamond',Georgia,serif", fontWeight: 400, fontSize: 13.5, color: T.textMuted, letterSpacing: 0 } }, "(free)"))), /*#__PURE__*/React.createElement("input", {
+  }, "Try a sample character", /*#__PURE__*/React.createElement("span", { style: { fontFamily: "'EB Garamond',Georgia,serif", fontWeight: 400, fontSize: 13.5, color: T.textMuted, letterSpacing: 0 } }, "(free)"))), (ssauth.signedIn && !ssauth.deleted && !!ssauth.lastSyncedAt && !characters.length && !fallenHeroes.length) && /*#__PURE__*/React.createElement("button", {   /* v107 (K09) */
+    onClick: () => setSwitchAsk(true), className: "ss-press smx-pretty", "data-emptyacct": "1",
+    style: { alignSelf: "center", minHeight: 44, padding: "6px 10px", margin: "-6px 0", background: "none", border: "none", cursor: "pointer", color: T.textSoft || T.text, fontFamily: "'EB Garamond',Georgia,serif", fontSize: 16, lineHeight: 1.4, textAlign: "center" }
+  }, "Expecting to see characters? ", /*#__PURE__*/React.createElement("span", { style: { color: T.accent, fontWeight: 700, textDecoration: "underline", textUnderlineOffset: 3 } }, "You may have used a different account.")), /*#__PURE__*/React.createElement("input", {
     ref: importRef,
     type: "file",
     accept: ".json",
@@ -6291,7 +6344,7 @@ function VerifyModal({
       color: T.textSoft,
       lineHeight: 1.5
     }
-  }, "Every flagged field has been checked. Your character is good to go.")) : /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+  }, "You've checked everything the scan was unsure of. Give the rest a quick look against your pages.")) : /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
     style: {
       fontSize: 13,
       color: T.textSoft,
@@ -10167,6 +10220,7 @@ function Sheetmancer() {
   const [fallenHeroes, setFallenHeroes] = useState([]);
   const [appConfirm, setAppConfirm] = useState(null);
   const [importAsk, setImportAsk] = useState(null);   /* v93 (S1) */
+  const [foreignRm, setForeignRm] = useState(false);   /* v107 (K09): the second question before Remove */
   /* v86 (P2-01): the box closes first and its action can run only once, however many taps land. */
   const askAppConfirm = (title, message, run, confirmLabel) => { let ran = false; setAppConfirm({ title: title, message: message, confirmLabel: confirmLabel, run: () => { if (ran) return; ran = true; setAppConfirm(null); run(); } }); };
   /* v86 (P2-01/02): list actions find the character by id in the CURRENT lists, never "whoever is at position N". */
@@ -10189,6 +10243,7 @@ function Sheetmancer() {
   const [storageFull, setStorageFull] = useState(false);
   useEffect(() => { const on = () => setStorageFull(true), off = () => setStorageFull(false); window.addEventListener("ss-storage-full", on); window.addEventListener("ss-storage-ok", off); window.addEventListener("ss-move-full", on); return () => { window.removeEventListener("ss-storage-full", on); window.removeEventListener("ss-storage-ok", off); window.removeEventListener("ss-move-full", on); }; }, []);
   const ssAuthNow = useSsAuth();
+  useEffect(() => { if (!ssAuthNow.foreign) setForeignRm(false); }, [ssAuthNow.foreign]);
   useEffect(() => {
     const _used = Object.create(null);
     const c = ssSanitizeList(store.get("ss-chars"), _used);
@@ -10505,20 +10560,29 @@ function Sheetmancer() {
     onBack: () => { setImportAsk(null); ssShowToast("Nothing was restored.", 3000); }
   }), storageFull && /*#__PURE__*/React.createElement(SsNoticeSheet, {
     T: T, title: "This device is out of space", busyKey: "storage",
-    body: "Sheetmancer couldn't save your latest change on this device because its storage is full. Back up all your characters now so nothing is lost, then free some space (remove a few Photo Album pictures or portraits).",
+    body: "Sheetmancer couldn't save your latest change on this device because its storage is full. Back up all your characters now so nothing is lost, then remove a few character portraits. Photo Album pictures live in your account, so removing those won't help.",
     primary: "Back up all characters", onPrimary: () => { ssBackupAll({ skipAlbum: true }).catch(() => {}); },
     secondary: "Close", onSecondary: () => setStorageFull(false), onBack: () => setStorageFull(false)
-  }), !!ssAuthNow.foreign && /*#__PURE__*/React.createElement(SsNoticeSheet, {
+  }), !!ssAuthNow.foreign && foreignRm && /*#__PURE__*/React.createElement(SsNoticeSheet, {   /* v107 (K09) */
+    T: T, title: "Remove from this device?", busyKey: "foreign", danger: true,
+    body: (ssAuthNow.foreign === 1 ? "This character" : "These " + ssAuthNow.foreign + " characters") + " will be taken off this device." + (ssAuthNow.foreignUnknown || ssAuthNow.foreignLost ? " Some of it may not be saved anywhere else, so back up first." : " The account they came from keeps its own copy."),
+    onBack: () => setForeignRm(false),
+    primary: "Remove", onPrimary: () => { try { window.ssResolveForeign && window.ssResolveForeign("remove"); } catch (_) {} },
+    secondary: "Keep them", onSecondary: () => setForeignRm(false),
+    tertiary: "Back up all characters first", onTertiary: () => { ssBackupAll({ skipAlbum: true }).catch(() => {}); }
+  }), !!ssAuthNow.foreign && !foreignRm && /*#__PURE__*/React.createElement(SsNoticeSheet, {
     T: T, title: ssAuthNow.foreignUnknown ? "Characters on this device" : "Characters from another account", busyKey: "foreign",
     body: "This device has " + ssAuthNow.foreign + (ssAuthNow.foreign === 1 ? " character" : " characters") + (ssAuthNow.foreignUnknown ? " from before you signed in." : " saved under a different account.") + " Add " + (ssAuthNow.foreign === 1 ? "it" : "them") + " to the account you just signed in with, or remove " + (ssAuthNow.foreign === 1 ? "it" : "them") + " from this device. Back up first if you're not sure." + (ssAuthNow.foreignLost ? " Some changes made on this device never reached that account, so back up before removing anything." : ""),
     onBack: () => {},   /* a choice is needed; Back keeps the app open */
     primary: "Add to this account", onPrimary: () => { try { window.ssResolveForeign && window.ssResolveForeign("add"); } catch (_) {} },
-    secondary: "Remove from this device", onSecondary: () => { try { window.ssResolveForeign && window.ssResolveForeign("remove"); } catch (_) {} },
+    secondary: "Remove from this device", onSecondary: () => setForeignRm(true),
+    quaternary: "Use a different account", onQuaternary: () => { try { window.ssSignOut && window.ssSignOut(); } catch (_) {} setView("home"); setTimeout(() => { try { window.dispatchEvent(new Event("ss-open-signin")); } catch (_) {} }, 400); },
     tertiary: "Back up all characters first", onTertiary: () => { ssBackupAll({ skipAlbum: true }).catch(() => {}); }
   }), store._full && /*#__PURE__*/React.createElement("div", {
     style: {
       padding: "10px 16px",
-      background: "rgba(217,79,79,0.15)",
+      position: "sticky", top: 0, zIndex: 61,   /* v107 (K50) */
+      background: "#4a1f1f",
       borderBottom: "1px solid rgba(217,79,79,0.3)",
       textAlign: "center"
     }
@@ -10528,7 +10592,7 @@ function Sheetmancer() {
       color: "#F2A0A0",
       lineHeight: 1.5
     }
-  }, "Storage is full. Back up a character, then remove some photos.")), view === "signin" && /*#__PURE__*/React.createElement(SignInScreen, {
+  }, "Storage is full. Back up your characters, then remove a few portraits.")), view === "signin" && /*#__PURE__*/React.createElement(SignInScreen, {
     T: T,
     onSignIn: handleSignIn
   }), view === "home" && ssAuthNow.status === "Not backed up" && (() => {   /* v93 (S5, P2-08): say it on Home, and lead to the fix */
@@ -10651,6 +10715,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
     if (_nv) {
       LAUNCH_NONCE = _nv;
       window.__ssLaunchNonce = _nv;
+      try { sessionStorage.setItem('ss-launch', _nv); } catch (_) {}   /* v107 (K03): survives a refresh before sign-in; removed once the included scans are claimed */
       window.__ssBillingEnabled = true;            /* presence of ?sm_n IS the Android-billing signal */
       /* Latch it. The sign-in cloud-sync fires a one-time location.reload(), and the reloaded URL no
          longer carries ?sm_n (scrubbed just below) -> without this, androidBuy silently went false
@@ -10670,6 +10735,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
       /* Re-arm the Buy UI after an in-session reload (e.g. the cloud-sync reload) that dropped ?sm_n.
          Only the enablement flag -- never the nonce. */
       try { if (sessionStorage.getItem('ss-billing') === '1') window.__ssBillingEnabled = true; } catch (_) {}
+      try { var _sn = sessionStorage.getItem('ss-launch'); if (_sn) { LAUNCH_NONCE = _sn; window.__ssLaunchNonce = _sn; } } catch (_) {}   /* v107 (K03) */
     }
   } catch (_) {}
   var API = "https://sheetsnap-api.will-6d6.workers.dev";
@@ -10757,7 +10823,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
       var pid = ir.productId || productId;   /* review r2 M-4: credit the product StoreKit actually sold */
       var a; try { a = await postJson('/purchase', { platform:'apple', productId: pid, token: ir.transactionId }); }
       catch (e) { var late = !!(e && e.name === 'AbortError'); try { window.__ssRecoverPush({ productId: pid, transactionId: ir.transactionId, notBefore: late ? Date.now() + 50000 : 0 }); } catch (_) {} ssRecoverSoon(late); throw e; }   /* v86 (R1-05): paid, but the server never heard: recovery finishes it */
-      if (a.status === 200) { try { window.webkit.messageHandlers.finishTransaction.postMessage({ transactionId: ir.transactionId }); } catch (_) {} return { ok:true, budget: a.data.budget }; }
+      if (a.status === 200) { try { window.webkit.messageHandlers.finishTransaction.postMessage({ transactionId: ir.transactionId }); } catch (_) {} return { ok:true, budget: a.data.budget, already: a.data.granted === false }; }
       if (ssTransient(a.status)) { try { window.__ssRecoverPush({ productId: pid, transactionId: ir.transactionId }); } catch (_) {} ssRecoverSoon(); }
       return { ok:false, error: (a.data.error && a.data.error.message) || ('purchase ' + a.status), permanent: !ssTransient(a.status) };
     }
@@ -10767,7 +10833,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
       if (window.__ssBuying !== mine) { ssRecoverSoon(); return { ok:false, error:'late' }; }   /* review r4 M3: recovery owns it now */
       var b; try { b = await postJson('/purchase', { platform:'android', productId: productId, token: ar.token }); }
       catch (e) { if (e && e.name === 'AbortError') window.__ssAndroidNotBefore = Date.now() + 50000; ssRecoverSoon(!!(e && e.name === 'AbortError')); throw e; }   /* v86 (R1-05): still owned on Play, so recovery settles it */
-      if (b.status === 200) { try { if (ar.svc && ar.svc.consume) await ar.svc.consume(ar.token); } catch (_) {} return { ok:true, budget: b.data.budget }; }
+      if (b.status === 200) { try { if (ar.svc && ar.svc.consume) await ar.svc.consume(ar.token); } catch (_) {} return { ok:true, budget: b.data.budget, already: b.data.granted === false }; }
       if (ssTransient(b.status)) ssRecoverSoon();
       return { ok:false, error: (b.data.error && b.data.error.message) || ('purchase ' + b.status), permanent: !ssTransient(b.status) };
     }
@@ -10811,7 +10877,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
       });
       if (!at.appTransactionId) return { ok:false, error:'no-apptxn' };
       var g = await postJson('/grant-base', { platform:'apple', appTransactionId: at.appTransactionId });
-      return { ok: g.status === 200, budget: g.data.budget, alreadyGranted: !!(g.data && g.data.alreadyGranted) };   /* v86 (P4-2): the screen says "already added" honestly */
+      return { ok: g.status === 200, status: g.status, error: (g.data && g.data.error && (g.data.error.message || g.data.error)) || '', budget: g.data.budget, alreadyGranted: !!(g.data && g.data.alreadyGranted) };   /* v86 (P4-2): the screen says "already added" honestly */
     }
     /* Android billing wrapper: send the launch nonce captured at startup so the Worker credits the
        included base scans (it matched a background Play Integrity report to this nonce). That report
@@ -10821,10 +10887,10 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
     if (LAUNCH_NONCE) {
       for (var gi = 0; gi < 3; gi++) {
         var gr = await postJson('/grant-base', { platform:'android', nonce: LAUNCH_NONCE });
-        if (gr.status === 200) return { ok:true, budget: gr.data.budget };
+        if (gr.status === 200) { LAUNCH_NONCE = null; window.__ssLaunchNonce = null; try { sessionStorage.removeItem('ss-launch'); } catch (_) {} return { ok:true, budget: gr.data.budget, alreadyGranted: !!gr.data.alreadyGranted }; }
         var gem = (gr.data && gr.data.error && (gr.data.error.message || gr.data.error)) || '';
-        var gretry = gr.status === 400 && /try again in a moment/i.test(String(gem));
-        if (!gretry || gi === 2) return { ok:false, error: gem || ('grant-base ' + gr.status) };
+        var gretry = (gr.status === 400 && /try again in a moment/i.test(String(gem))) || gr.status >= 500;
+        if (!gretry || gi === 2) return { ok:false, status: gr.status, error: gem || ('grant-base ' + gr.status) };
         await new Promise(function(res){ setTimeout(res, 2500); });
       }
     }
@@ -10868,7 +10934,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
           var permanent = a.status === 400 || a.status === 404 || a.status === 409 || a.status === 422;
           if (granted || permanent) it.__done = true;   /* transient (401/403/5xx/network) stays queued for retry */
           else { it.tries = (it.tries || 0) + 1; it.notBefore = Math.max(it.notBefore || 0, Date.now() + Math.min(600000, 10000 * Math.pow(2, it.tries - 1))); }   /* review r4 M6 */
-          if (granted) { anyGranted = true; if (a.data && a.data.granted !== false) added += (window.ssProducts[it.productId].scans || 0); }
+          if (granted && !(a.data && a.data.granted === false)) { anyGranted = true; if (a.data && a.data.granted !== false) added += (window.ssProducts[it.productId].scans || 0); }
         }
         if (it.__done) { try { window.webkit.messageHandlers.finishTransaction.postMessage({ transactionId: it.transactionId }); } catch (_) {} }
       }
@@ -11277,7 +11343,8 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
    return (appleCodeUid===uid)?appleCode:null;   /* same rule: never one account's grant for another */
  }
  function relTime(ts){if(!ts)return"just now";var s=Math.floor((Date.now()-ts)/1000);if(s<10)return"just now";if(s<60)return s+"s ago";var m=Math.floor(s/60);if(m<60)return m+"m ago";var h=Math.floor(m/60);if(h<24)return h+"h ago";return Math.floor(h/24)+"d ago";}
- function broadcast(){var status,detail;if(pending){status="Signing in…";detail="";}else if(!user){status="Sign in";detail="";}else if(goneFn&&goneFn()){status="Account deleted";detail="tap for details";}else if(!navigator.onLine){status="Offline";detail="will sync when online";}else if(syncing){status="Syncing…";detail="";}else if(deviceFull){status="Device full";detail="back up your characters";}else if(foreign){status="Waiting";detail="choose what to do with this device's characters";}else if(errState&&tooBig){status="Not backed up";detail="too large to sync";}else if(errState){status="Sync error";detail="tap to retry";}else if(!lastSyncedAt||stale){status="Syncing…";detail="";}else{status="Synced";detail=relTime(lastSyncedAt);}window.ssAuth={known:authCalls>0,signedIn:!!user,apple:!!(user&&(user.providerData||[]).some(function(p){return p&&p.providerId==="apple.com";})),email:user?(user.email||""):"",name:user?(user.displayName||""):"",deleted:!!(user&&goneFn&&goneFn()),syncing:syncing,err:errState||deviceFull,tooBig:tooBig,deviceFull:deviceFull,foreign:foreign?foreign.n:0,foreignUnknown:!!(foreign&&foreign.unknown),foreignLost:!!(foreign&&foreign.lost),offline:!navigator.onLine,pending:pending,lastSyncedAt:lastSyncedAt,status:status,detail:detail};try{window.dispatchEvent(new CustomEvent("ss-auth"));}catch(e){}}
+ var noRoom=false;   /* v107 (K10) */
+ function broadcast(){var status,detail;try{if(user){if(goneFn&&goneFn())localStorage.setItem('ss-lapsed-off','1');else localStorage.removeItem('ss-lapsed-off');}}catch(e){}if(pending){status="Signing in…";detail="";}else if(!user){status="Sign in";detail="";}else if(goneFn&&goneFn()){status="Account deleted";detail="tap for details";}else if(!navigator.onLine){status="Offline";detail="will sync when online";}else if(syncing){status="Syncing…";detail="";}else if(deviceFull){status="Device full";detail="back up your characters";}else if(foreign){status="Waiting";detail="choose what to do with this device's characters";}else if(errState&&tooBig){status="Not backed up";detail="too large to sync";}else if(errState){status="Sync error";detail="tap to retry";}else if(!lastSyncedAt||stale){status="Syncing…";detail="";}else{status="Synced";detail=relTime(lastSyncedAt);}window.ssAuth={known:authCalls>0,signedIn:!!user,apple:!!(user&&(user.providerData||[]).some(function(p){return p&&p.providerId==="apple.com";})),email:user?(user.email||""):"",name:user?(user.displayName||""):"",deleted:!!(user&&goneFn&&goneFn()),syncing:syncing,err:errState||deviceFull,tooBig:tooBig,deviceFull:deviceFull,foreign:foreign?foreign.n:0,foreignUnknown:!!(foreign&&foreign.unknown),foreignLost:!!(foreign&&foreign.lost),offline:!navigator.onLine,noRoom:noRoom,pending:pending,lastSyncedAt:lastSyncedAt,status:status,detail:detail};try{window.dispatchEvent(new CustomEvent("ss-auth"));}catch(e){}}
  window.ssAuth={known:false,signedIn:false,email:"",status:"Sign in",detail:""};
  Promise.all([import(FB+"firebase-app.js"),import(FB+"firebase-auth.js"),import(FB+"firebase-firestore.js")]).then(function(m){
   var appM=m[0];authM=m[1];var fsM=m[2];
@@ -11937,7 +12004,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
    tm.__all=all+1;
    tm[th]=tot+1;try{sessionStorage.setItem("ss-sync-reloads-total",JSON.stringify(tm));}catch(e){}
    rl.push([now,th]);try{sessionStorage.setItem(RELOADS_KEY,JSON.stringify(rl));}catch(e){}
-   try{apply(target);}catch(e){deferred=null;syncLog("could not write the cloud copy on this device");syncing=false;errState=true;broadcast();return;}
+   try{apply(target);}catch(e){deferred=null;syncLog("could not write the cloud copy on this device");syncing=false;errState=true;noRoom=true;broadcast();return;}
    if(keptNames){try{localStorage.setItem("ss-sync-kept",JSON.stringify(keptNames.slice(0,6)));}catch(e){}keptNames=null;}
    storeConf(false);   /* v93: told once after the refresh */   /* v86: the app says so once after the refresh */
    try{var dr0=readDirty();if(dr0&&dr0.uid===u.uid&&dr0.nb&&typeof cloudS==="string"){localStorage.setItem(DIRTY_KEY,JSON.stringify({uid:u.uid,at:dr0.at||Date.now(),pre:false,emptied:false,b:baseHashes(cloudS),c:baseCids(cloudS)}));}}catch(e){}   /* review r2 D2-3: the cloud copy just merged with is now the known baseline */
@@ -12051,7 +12118,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
    try{watchUnsub=fsM.onSnapshot(ref(uu),{includeMetadataChanges:true},function(snap){considerCloud(uu,snap);},function(){unwatch();watchBlockUntil=Date.now()+30000;if(stale){stale=false;errState=true;watchErr=true;broadcast();}if(watchRetryT)clearTimeout(watchRetryT);watchRetryT=setTimeout(watch,31000);});}catch(e){watchUnsub=null;watchUid="";}}
   document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"){acted=false;if(user&&loadedUid===user.uid){stale=true;broadcast();}unwatch();watch();}else unwatch();});   /* P3-1: nothing touched since coming back, so a refresh now interrupts nothing */
   setInterval(function(){if(user&&loadedUid===user.uid)watch();else if(watchUnsub)unwatch();},2000);
- }).catch(function(){window.ssAuth={signedIn:false,email:"",status:"Sign in",detail:"sync offline"};try{window.dispatchEvent(new CustomEvent("ss-auth"));}catch(e){}});
+ }).catch(function(){window.ssAuth={known:true,failed:true,signedIn:false,email:"",status:"Sign in",detail:"sync offline"};try{window.dispatchEvent(new CustomEvent("ss-auth"));}catch(e){}});
 })();</script>
 <script>/*ss-kb: keeps action buttons above the on-screen keyboard*/(function(){var vv=window.visualViewport;if(!vv)return;function u(){var kb=Math.max(0,(window.innerHeight-vv.height-vv.offsetTop));document.documentElement.style.setProperty('--ss-kb',kb+'px');}vv.addEventListener('resize',u);vv.addEventListener('scroll',u);u();})();</script>
 <script>
@@ -12178,9 +12245,11 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
     el.id = "smxOffline";
     el.setAttribute("role", "status");
     el.setAttribute("aria-live", "polite");
-    el.textContent = "Offline. Your characters still work. Scanning and sync resume when you’re back online.";
+    el.setAttribute("aria-label", "Offline. Your characters still work. Scanning and sync resume when you're back online.");
+    el.innerHTML = "<span>Offline. Your characters still work.</span>";
     document.body.appendChild(el);
-    var upd = function () { document.documentElement.classList.toggle("smx-offline", navigator.onLine === false); };
+    var small = null;   /* v107 (K50): one line, then a small mark in the corner */
+    var upd = function () { var off = navigator.onLine === false; document.documentElement.classList.toggle("smx-offline", off); clearTimeout(small); el.classList.remove("smx-small"); if (off) small = setTimeout(function () { el.classList.add("smx-small"); }, 7000); };
     window.addEventListener("online", upd);
     window.addEventListener("offline", upd);
     upd();
