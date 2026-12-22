@@ -3,7 +3,7 @@
 <head>
 <style>html{background:#0A0A0C}</style>
 <style>:root{--fb-accent:#8a6a2f;--fb-accent-ink:#ffffff}</style>
-<script>window.SS_BUILD='v107';window.DIGIRUNE_FEEDBACK={app:'Sheetmancer',version:'build '+window.SS_BUILD,endpoint:'https://digirune-feedback.will-6d6.workers.dev/report',siteKey:'0x4AAAAAAFW88K0K9FyRmEzA',fallbackEmail:'will@digirunestudios.com',aiNotice:'I understand my note may be read with help from an AI service (Anthropic).'};</script>
+<script>window.SS_BUILD='v108';window.DIGIRUNE_FEEDBACK={app:'Sheetmancer',version:'build '+window.SS_BUILD,endpoint:'https://digirune-feedback.will-6d6.workers.dev/report',siteKey:'0x4AAAAAAFW88K0K9FyRmEzA',fallbackEmail:'will@digirunestudios.com',aiNotice:'I understand my note may be read with help from an AI service (Anthropic).'};</script>
 <script src="digirune-feedback.js?v=89"></script>
 
 <!-- Sheetmancer (formerly SheetSnap) v1.1.0-chassis — DigiRune Studios. Self-contained PWA: precompiled React (no Babel/CDN), data-URI manifest + icons, offline service worker (sw-v1.js), install prompt, safe-area + back-button. Built 2026-06-06. -->
@@ -1837,15 +1837,75 @@ const store = {
 /* v86 (R3-01): moving a character between Your Characters and Fallen Heroes writes BOTH lists or neither
    (the list that shrinks goes first so the other has room; if the second write fails the first is put back).
    Refused outright while an earlier save is still failing. */
+/* v108 (K01): Sheetmancer can be open twice on one device (two tabs, or the Play app plus the browser), and both copies
+   share one storage. ssTwin remembers what THIS copy last loaded or saved (seen = the stored text, c and f = its lists), so
+   before a save it can tell that the other copy wrote something, and merge by character instead of writing over it:
+   a character changed on one side is taken from that side; changed on both, the values are merged and this copy's newest
+   edit wins; added on either side is kept; deleted on one side goes only if the other side did not change it. */
+const ssTwin = { seenC: null, seenF: null, c: [], f: [], owner: "", mine: [], cleared: null };
+const ssTwinRaw = k => { try { return localStorage.getItem(k); } catch (_) { return undefined; } };
+const ssTwinOwner = () => ssTwinRaw("ss-owner-uid") || "";
+/* Two copies saving in the same instant cannot see each other's save yet, so the later one can still land on top. For 3 seconds
+   after a save of its own this copy therefore compares against what it had BEFORE that save (mine), and puts back what was covered. */
+function ssTwinMark(c, f, own) {
+  if (own) ssTwin.mine = ssTwin.mine.concat({ at: Date.now(), c: ssTwin.c, f: ssTwin.f }).slice(-12); else ssTwin.mine = [];
+  ssTwin.c = c || []; ssTwin.f = f || []; ssTwin.seenC = ssTwinRaw("ss-chars"); ssTwin.seenF = ssTwinRaw("ss-fallen"); ssTwin.owner = ssTwinOwner(); ssTwin.cleared = ssTwinRaw("ss-cleared"); }
+/* null = nobody else wrote. Otherwise { c, f, changed } = the lists to save and show (changed: they differ from the ones given). */
+function ssTwinMerge(mc, mf) {
+  const rc = ssTwinRaw("ss-chars"), rf = ssTwinRaw("ss-fallen"), ow = ssTwinOwner();
+  if (rc === undefined || rf === undefined) return null;
+  const prevOwner = ssTwin.owner;
+  if (rc === ssTwin.seenC && rf === ssTwin.seenF) { ssTwin.owner = ow; return null; }
+  const read = r => { if (r == null) return null; try { const a = JSON.parse(r); return Array.isArray(a) ? a.filter(x => x && typeof x === "object") : null; } catch (_) { return null; } };
+  let tc = read(rc), tf = read(rf);
+  /* The other copy signed out, switched accounts or removed the characters on purpose (ss-cleared): what it left is the truth, and nothing from here is mixed in. */
+  if (ssTwinRaw("ss-cleared") !== ssTwin.cleared || (prevOwner && ow !== prevOwner)) return { c: tc || [], f: tf || [], changed: true };
+  /* A list that vanished or cannot be read, with the same account: never treated as "everything was deleted". */
+  if (!tc) tc = ssTwin.c; if (!tf) tf = ssTwin.f;
+  const idx = (c, f) => { const m = Object.create(null); c.forEach(x => { if (x && x.cid && !m[x.cid]) m[x.cid] = { x: x, l: "c" }; }); f.forEach(x => { if (x && x.cid && !m[x.cid]) m[x.cid] = { x: x, l: "f" }; }); return m; };
+  const from = ssTwin.mine.find(w => Date.now() - w.at < 3000) || ssTwin, B = idx(from.c, from.f), M = idx(mc, mf), T = idx(tc, tf);
+  const same = (a, b) => !!(a && b && a.l === b.l && (a.x === b.x || ssKeyOf(a.x) === ssKeyOf(b.x)));
+  const out = { c: [], f: [] };
+  const put = (x, l) => { let y = x; if (l === "c" && y.archivedAt != null) { y = Object.assign({}, y); delete y.archivedAt; } else if (l === "f" && y.archivedAt == null) y = Object.assign({}, y, { archivedAt: new Date().toISOString() }); out[l].push(y); };
+  const done = Object.create(null);
+  const mineOf = l => x => {
+    if (!x) return; if (!x.cid) { out[l].push(x); return; }
+    if (done[x.cid]) { out[l].push(x); return; } done[x.cid] = 1;
+    const b = B[x.cid], m = M[x.cid], t = T[x.cid];
+    if (!t) { if (b && same(b, m)) return; out[l].push(x); return; }                      /* deleted in the other copy, untouched here */
+    if (same(m, t) || (b && same(b, t))) { out[l].push(x); return; }                      /* same, or only changed here */
+    if (b && same(b, m)) { put(t.x, t.l); return; }                                       /* only changed there */
+    const to = (!b || m.l !== b.l) ? m.l : t.l;
+    let r = null; try { r = b && window.__ssMerge3 ? window.__ssMerge3(b.x, m.x, t.x, false) : null; } catch (_) { r = null; }
+    if (r && r.c) { put(r.c, to); return; }
+    const have = Object.create(null); (m.x.sessionNotes || []).forEach(n => { if (n) have[n.id] = 1; });
+    const extra = (Array.isArray(t.x.sessionNotes) ? t.x.sessionNotes : []).filter(n => n && !have[n.id]);
+    put(extra.length ? Object.assign({}, m.x, { sessionNotes: (m.x.sessionNotes || []).concat(extra) }) : m.x, to);
+  };
+  mc.forEach(mineOf("c")); mf.forEach(mineOf("f"));
+  [["c", tc], ["f", tf]].forEach(p => p[1].forEach(x => {
+    if (!x.cid) { const k = ssKeyOf(x); if (!mc.concat(mf, ssTwin.c, ssTwin.f).some(y => y && ssKeyOf(y) === k)) out[p[0]].push(x); return; }
+    if (done[x.cid]) return; done[x.cid] = 1;
+    if (B[x.cid] && same(B[x.cid], T[x.cid])) return;                                     /* deleted here, untouched there */
+    out[p[0]].push(x);
+  }));
+  /* the stored order wins, this copy's own additions last, so two copies never keep re-ordering each other's list */
+  const ord = (o, t) => { const p = Object.create(null); t.forEach((x, i) => { if (x.cid && p[x.cid] == null) p[x.cid] = i; }); return o.map((x, i) => [x, x && x.cid && p[x.cid] != null ? p[x.cid] : 1e9 + i]).sort((a, b) => a[1] - b[1]).map(y => y[0]); };
+  out.c = ord(out.c, tc); out.f = ord(out.f, tf);
+  const eq = (a, b) => a.length === b.length && a.every((x, i) => x === b[i] || (x && b[i] && x.cid === b[i].cid && ssKeyOf(x) === ssKeyOf(b[i])));
+  return { c: out.c, f: out.f, changed: !(eq(out.c, mc) && eq(out.f, mf)), stored: eq(out.c, tc) && eq(out.f, tf) && rc != null && (rf != null || !out.f.length), storedC: rc != null && eq(out.c, tc) };
+}
 function ssSaveLists(nc, nf) {
   const tell = () => { try { window.dispatchEvent(new CustomEvent("ss-move-full")); } catch (_) {} return false; };
   if (store._full) return tell();
+  const twin = ssTwinMerge(nc, nf); if (twin) { nc = twin.c; nf = twin.f; }   /* v108 (K01) */
   let oc = null, of = null; try { oc = localStorage.getItem("ss-chars"); of = localStorage.getItem("ss-fallen"); } catch (_) { return tell(); }
   const jc = JSON.stringify(ssStamp(store.get("ss-chars"), nc)), jf = JSON.stringify(ssStamp(store.get("ss-fallen"), nf));
   const cFirst = ((oc ? oc.length : 0) - jc.length) >= ((of ? of.length : 0) - jf.length);
   const W = cFirst ? [["ss-chars", jc, oc], ["ss-fallen", jf, of]] : [["ss-fallen", jf, of], ["ss-chars", jc, oc]];
   try { localStorage.setItem(W[0][0], W[0][1]); } catch (_) { return tell(); }
   try { localStorage.setItem(W[1][0], W[1][1]); } catch (_) { try { if (W[0][2] == null) localStorage.removeItem(W[0][0]); else localStorage.setItem(W[0][0], W[0][2]); } catch (_e) { try { store._markFailed("ss-chars"); store._markFailed("ss-fallen"); } catch (_m) { store._full = true; } try { if (Array.isArray(window.__ssLiveChars)) store.set("ss-chars", ssStamp(store.get("ss-chars"), window.__ssLiveChars)); if (Array.isArray(window.__ssLiveFallen)) store.set("ss-fallen", ssStamp(store.get("ss-fallen"), window.__ssLiveFallen)); } catch (_r) {} try { window.dispatchEvent(new CustomEvent(store._full ? "ss-storage-full" : "ss-storage-ok")); } catch (_x) {} } return tell(); }   /* review r4 D4 */   /* review D-8, r2 D2-5 */
+  if (!twin) ssTwinMark(nc, nf, true);   /* v108 (K01): after a merge the marks move only once the screen shows the merged lists */
   return true;
 }
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {}); } catch (_) {}
@@ -10250,6 +10310,7 @@ function Sheetmancer() {
     if (c && c.length) setCharacters(c);
     const f = ssSanitizeList(store.get("ss-fallen"), _used);
     if (f.length || store.get("ss-fallen")) setFallenHeroes(f);
+    ssTwinMark(c, f);   /* v108 (K01) */
     const t = store.get("ss-theme");
     if (ssThemeOk(t)) setThemeKey(t);   /* v94 (R2-05): saved or synced theme */
     store.set("ss-auth", true);
@@ -10275,9 +10336,61 @@ function Sheetmancer() {
     }
     setView("home");
   }, []);
+  /* v108 (K01): one save for both lists, merged first with anything the other open copy wrote. */
+  const twinBusy = () => { const a = document.activeElement; return !!((a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable)) || document.querySelector('[data-ss-busy],[aria-modal="true"]') || [...document.querySelectorAll("textarea")].some(t => t.value && t.offsetParent)); };
+  const twinShown = useRef(null), twinLast = useRef({ c: null, f: null });
+  const [twinTick, setTwinTick] = useState(0);
+  const twinShow = m => {   /* put merged lists on screen, keeping the open character open wherever it now sits */
+    const c0 = charsRef.current, f0 = fallenRef.current, open = viewRef.current === "character" && activeCharIdx != null ? (activeIsFallen ? f0 : c0)[activeCharIdx] : null;
+    const addTo = scanAddIdx != null ? c0[scanAddIdx] : null;
+    twinShown.current = m; setCharacters(m.c); setFallenHeroes(m.f);
+    if (open && open.cid) {
+      const ic = m.c.findIndex(x => x && x.cid === open.cid), jf = m.f.findIndex(x => x && x.cid === open.cid);
+      if (ic < 0 && jf < 0) { setView("home"); setActiveCharIdx(null); ssShowToast((open.name || "That character") + " was deleted where Sheetmancer is also open.", 6000); }
+      else { const now = ic >= 0 ? m.c[ic] : m.f[jf]; if (ssKeyOf(now) !== ssKeyOf(open)) setTwinTick(n => n + 1); setActiveIsFallen(ic < 0); setActiveCharIdx(ic >= 0 ? ic : jf); }
+    }
+    if (addTo && addTo.cid) { const at = m.c.findIndex(x => x && x.cid === addTo.cid); setScanAddIdx(at >= 0 ? at : null); }
+  };
   useEffect(() => {
-    window.__ssLiveChars = characters; if (view !== "loading") { const ok = store.set("ss-chars", ssStamp(store.get("ss-chars"), characters)); if (ok && ledgerDone) { const h = ledgerDone; setLedgerDone(null); ssIdb.del("scans", h); } }
-  }, [characters]);
+    window.__ssLiveChars = characters; window.__ssLiveFallen = fallenHeroes;
+    if (view === "loading") return;
+    const was = twinLast.current; twinLast.current = { c: characters, f: fallenHeroes };
+    const sh = twinShown.current; twinShown.current = null;
+    if (sh && sh.c === characters && sh.f === fallenHeroes && ssTwinRaw("ss-chars") === sh.rawC && ssTwinRaw("ss-fallen") === sh.rawF) { ssTwinMark(characters, fallenHeroes); return; }   /* already stored exactly like this */
+    let ok = true;
+    const m = ssTwinMerge(characters, fallenHeroes);
+    if (m) {
+      window.__ssLiveChars = m.c; window.__ssLiveFallen = m.f;   /* a retry after "device full" must write the merged lists */
+      const jc = JSON.stringify(ssStamp(store.get("ss-chars"), m.c)), jf = JSON.stringify(ssStamp(store.get("ss-fallen"), m.f));
+      if (ssTwinRaw("ss-chars") !== jc) ok = store.set("ss-chars", JSON.parse(jc)) && ok;
+      if (ssTwinRaw("ss-fallen") !== jf && !(m.f.length === 0 && ssTwinRaw("ss-fallen") == null)) ok = store.set("ss-fallen", JSON.parse(jf)) && ok;
+      if (ok) { if (m.changed && view === "character" && twinBusy()) { try { window.dispatchEvent(new Event("ss-twin")); } catch (_) {} } /* saved; the screen follows once typing ends */ else if (m.changed) { m.rawC = ssTwinRaw("ss-chars"); m.rawF = ssTwinRaw("ss-fallen"); twinShow(m); } else ssTwinMark(characters, fallenHeroes, true); }
+    } else {
+      if (was.c !== characters) ok = store.set("ss-chars", ssStamp(store.get("ss-chars"), characters));
+      const okF = was.f !== fallenHeroes && !(was.f === null && fallenHeroes.length === 0) ? store.set("ss-fallen", ssStamp(store.get("ss-fallen"), fallenHeroes)) : true;
+      if (ok && okF) ssTwinMark(characters, fallenHeroes, true); else { ssTwin.seenC = ssTwinRaw("ss-chars"); ssTwin.seenF = ssTwinRaw("ss-fallen"); }
+    }
+    if (ok && ledgerDone) { const h = ledgerDone; setLedgerDone(null); ssIdb.del("scans", h); }
+  }, [characters, fallenHeroes]);
+  const twinPull = useRef(null);
+  twinPull.current = () => {   /* the other copy saved something: show it here too, unless something is being typed or decided */
+    if (view === "loading") return true;
+    const m = ssTwinMerge(charsRef.current, fallenRef.current); if (!m) return true;
+    if (!m.changed) { if (m.stored || (m.storedC && ssTwinRaw("ss-fallen") == null && !fallenRef.current.length && !m.f.length)) { ssTwinMark(charsRef.current, fallenRef.current); return true; } setCharacters(charsRef.current.slice()); return true; }   /* the other copy landed on top of a save made here: save again */
+    const open = view === "character" && activeCharIdx != null ? (activeIsFallen ? fallenRef.current : charsRef.current)[activeCharIdx] : null;
+    if (open) {
+      const now = m.c.concat(m.f).find(x => x && x.cid === open.cid);
+      if (!now || ssKeyOf(now) !== ssKeyOf(open)) { if (twinBusy()) return false; }
+    }
+    if (m.stored || (ssTwinRaw("ss-fallen") == null && !m.f.length && m.storedC)) { m.rawC = ssTwinRaw("ss-chars"); m.rawF = ssTwinRaw("ss-fallen"); } twinShow(m); return true;   /* otherwise the save step writes the merged lists */
+  };
+  useEffect(() => {
+    let t = null; const go = () => { clearTimeout(t); t = setTimeout(() => { let done = true; try { done = twinPull.current(); } catch (_) {} if (!done) { clearTimeout(t); t = setTimeout(go, 2000); } }, 200); };
+    const on = e => { if (e.key == null || e.key === "ss-chars" || e.key === "ss-fallen") go(); };
+    const vis = () => { if (document.visibilityState === "visible") go(); };
+    window.addEventListener("storage", on); window.addEventListener("ss-twin", go); document.addEventListener("visibilitychange", vis); window.addEventListener("pageshow", vis);
+    return () => { clearTimeout(t); window.removeEventListener("storage", on); window.removeEventListener("ss-twin", go); document.removeEventListener("visibilitychange", vis); window.removeEventListener("pageshow", vis); };
+  }, []);
   /* E3: a scan that finished while the app was closed (or before its character could be saved). */
   useEffect(() => {
     const t = setTimeout(async () => {
@@ -10292,9 +10405,6 @@ function Sheetmancer() {
     }, 2500);
     return () => clearTimeout(t);
   }, []);
-  useEffect(() => {
-    window.__ssLiveFallen = fallenHeroes; if (view !== "loading") store.set("ss-fallen", ssStamp(store.get("ss-fallen"), fallenHeroes));
-  }, [fallenHeroes]);
   useEffect(() => {
     if (view !== "loading") store.set("ss-theme", themeKey);
   }, [themeKey]);
@@ -10403,7 +10513,8 @@ function Sheetmancer() {
     setView("character");
   };
   const handleSaveChar = d => {
-    if (activeIsFallen) setFallenHeroes(p => p.map((c, i) => i === activeCharIdx ? d : c));else setCharacters(p => p.map((c, i) => i === activeCharIdx ? d : c));
+    const at = p => { const k = d && d.cid ? p.findIndex(x => x && x.cid === d.cid) : -1; return k >= 0 ? k : (p[activeCharIdx] && p[activeCharIdx].cid && d && d.cid ? -1 : activeCharIdx); };   /* v108 (K01): always the character it belongs to, never just the row */
+    if (activeIsFallen) setFallenHeroes(p => { const k = at(p); return p.map((c, i) => i === k ? d : c); });else setCharacters(p => { const k = at(p); return p.map((c, i) => i === k ? d : c); });
   };
   /* review r2 D2-1: never delete a Photo Album another remaining character still shows (a kept-both copy shares it). */
   const ssAlbumKey = c => c && ((typeof c.albumOf === "string" && c.albumOf) || c.cid);
@@ -10634,7 +10745,7 @@ function Sheetmancer() {
     addCid: (scanAddIdx != null && characters[scanAddIdx]) ? characters[scanAddIdx].cid : null,
     onComplete: handleExtracted,
     onError: handleProcessError
-  }), view === "character" && activeCharIdx !== null && /*#__PURE__*/React.createElement(SsBoundary, { key: (activeIsFallen ? "f" : "c") + activeCharIdx, onFail: () => { setView("home"); ssShowToast("That character couldn't open on this device. It is still saved. Try Back up all characters from the Help menu.", 7000); } }, /*#__PURE__*/React.createElement(CharacterScreen, {
+  }), view === "character" && activeCharIdx !== null && /*#__PURE__*/React.createElement(SsBoundary, { key: (activeIsFallen ? "f" : "c") + activeCharIdx + (twinTick ? "t" + twinTick : ""), onFail: () => { setView("home"); ssShowToast("That character couldn't open on this device. It is still saved. Try Back up all characters from the Help menu.", 7000); } }, /*#__PURE__*/React.createElement(CharacterScreen, {
     T: T,
     character: activeIsFallen ? fallenHeroes[activeCharIdx] : characters[activeCharIdx],
     justAdded: activeIsFallen ? null : ssAddTag, onJustAddedSeen: () => setSsAddTag(null),   /* v94 (P3-10; r2 D6: ask once) */
@@ -11152,6 +11263,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
   var nw=unionNotes(cn?cc:lc,cn?lc:cc);if(nw&&nw.sessionNotes!==undefined)o.sessionNotes=nw.sessionNotes;
   cf=cf.filter(function(x){return x.f!=="Portrait position";});
   return {c:o,cf:cf};}catch(e){return null;}}
+ window.__ssMerge3=merge3;   /* v108 (K01): also used between two open copies on one device */
  function mergeList(L,C,B,anc,K,nb,kept,AC,AL,BS,conf){
   var out=L.slice(),used={},lh=L.map(charHash),add=[];
   C.forEach(function(c){var ch=charHash(c),m=-1,j;
@@ -12056,7 +12168,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
   window.ssResolveForeign=function(choice){
    if(!foreign||!user||user.uid!==foreign.uid)return;var u=user;
    if(choice==="remove"){
-    try{["ss-chars","ss-fallen","ss-nav",DIRTY_KEY,"ss-ai-ok","ss-pup","ss-field-draft","ss-note-draft","ss-sync-kept","ss-sync-both"].forEach(function(k){localStorage.removeItem(k);});localStorage.setItem(OWNER_KEY,u.uid);}catch(e){}   /* v86: the typing draft and the kept-both note go with the characters */
+    try{["ss-chars","ss-fallen","ss-nav",DIRTY_KEY,"ss-ai-ok","ss-pup","ss-field-draft","ss-note-draft","ss-sync-kept","ss-sync-both"].forEach(function(k){localStorage.removeItem(k);});localStorage.setItem("ss-cleared",String(Date.now()));localStorage.setItem(OWNER_KEY,u.uid);}catch(e){}   /* v86: the typing draft and the kept-both note go with the characters */
     try{ssIdb.del("capture","draft");ssIdb.all("scans").then(function(a){a.forEach(function(x){ssIdb.del("scans",x[0]);});});}catch(e){}
     dropBase();try{ssIdb.del("capture",HOLD_KEY);}catch(e){}foreign=null;reloading=true;setTimeout(function(){location.reload();},300);return;}
    foreignOk[u.uid]=1;foreign=null;
@@ -12072,11 +12184,14 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
   window.ssSignOutAndClear=function(){
    return new Promise(function(res){var done=false,t0=Date.now();
     function finish(){if(done)return;done=true;reloading=true;
-     try{["ss-chars","ss-fallen","ss-nav",DIRTY_KEY,OWNER_KEY,"ss-ai-ok","ss-pup","ss-field-draft","ss-note-draft","ss-sync-kept","ss-sync-both"].forEach(function(k){localStorage.removeItem(k);});}catch(e){}   /* v86: the typing draft and the kept-both note go with the characters */
+     try{["ss-chars","ss-fallen","ss-nav",DIRTY_KEY,OWNER_KEY,"ss-ai-ok","ss-pup","ss-field-draft","ss-note-draft","ss-sync-kept","ss-sync-both"].forEach(function(k){localStorage.removeItem(k);});localStorage.setItem("ss-cleared",String(Date.now()));}catch(e){}   /* v86: the typing draft and the kept-both note go with the characters */
      try{ssIdb.del("capture","draft");ssIdb.all("scans").then(function(a){a.forEach(function(x){ssIdb.del("scans",x[0]);});});}catch(e){}
      dropBase();try{ssIdb.del("capture",HOLD_KEY);}catch(e){}setTimeout(function(){res(true);location.reload();},300);}
+    /* v108 (K04): online with a change still on its way up? Give it up to 5 seconds before signing out. */
+    var mayWait=function(){try{return !!(user&&navigator.onLine&&!deleting&&!deletedUids[user.uid]&&loadedUid===user.uid&&!foreign&&!deviceFull&&!tooBig&&JSON.stringify(gather())!==acked);}catch(e){return false;}};
+    (function flush(){if(mayWait()&&Date.now()-t0<5000){try{push();}catch(e){}setTimeout(flush,200);return;}t0=Date.now();
     try{window.ssSignOut();}catch(e){}
-    (function wait(){if(!user||Date.now()-t0>5000)finish();else setTimeout(wait,100);})();});
+    (function wait(){if(!user||Date.now()-t0>5000)finish();else setTimeout(wait,100);})();})();});
   };
   setInterval(function(){if(user){tryDeferred();var s=JSON.stringify(gather());if(s!==last){if(timer)clearTimeout(timer);timer=setTimeout(push,1200);}}},2000);
   window.addEventListener("pagehide",push);
@@ -12094,7 +12209,18 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
      push-time merge: this device's own edits are kept and merged, never overwritten. */
   var watchUnsub=null,watchUid="",watchRetryT=null,watchBlockUntil=0,watchErr=false;
   function unwatch(){if(watchUnsub){try{watchUnsub();}catch(e){}}watchUnsub=null;watchUid="";}
+  /* v108 (K04): right after this device saves, a late message can still carry the copy it just replaced. Before any cloud copy
+     is brought in, the server is asked once more; only what the server holds NOW counts. */
   function considerCloud(uu,snap){
+   var d0=snap.exists()?snap.data():null,t0=(d0&&typeof d0.sheetsnap_blob==="string")?d0.sheetsnap_blob:null;
+   if(t0==null||t0===ackedCloud||acked==null||(snap.metadata&&(snap.metadata.fromCache||snap.metadata.hasPendingWrites))||typeof fsM.getDocFromServer!=="function"){considerNow(uu,snap);return;}
+   if(pushing||loadedUid!==uu)return;
+   var again=function(ms){setTimeout(function(){if(user&&user.uid===uu&&loadedUid===uu&&!reloading){unwatch();watch();}},ms);};
+   raceOut(fsM.getDocFromServer(ref(uu)),15000,new Error("read-timeout")).then(function(s2){
+    if(!(user&&user.uid===uu)||reloading||loadedUid!==uu)return;
+    if(pushing){again(2500);return;}
+    considerNow(uu,s2);},function(){again(4000);});}
+  function considerNow(uu,snap){
    if(!(user&&user.uid===uu)||reloading||pushing||deleting||deletedUids[uu]||loadedUid!==uu||loadingUid||deviceFull||foreign)return;
    if(snap.metadata&&(snap.metadata.fromCache||snap.metadata.hasPendingWrites))return;
    var base=acked,baseC=ackedCloud;
