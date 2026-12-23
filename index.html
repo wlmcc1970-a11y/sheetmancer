@@ -3,7 +3,7 @@
 <head>
 <style>html{background:#0A0A0C}</style>
 <style>:root{--fb-accent:#8a6a2f;--fb-accent-ink:#ffffff}</style>
-<script>window.SS_BUILD='v110';window.DIGIRUNE_FEEDBACK={app:'Sheetmancer',version:'build '+window.SS_BUILD,endpoint:'https://digirune-feedback.will-6d6.workers.dev/report',siteKey:'0x4AAAAAAFW88K0K9FyRmEzA',fallbackEmail:'will@digirunestudios.com',aiNotice:'I understand my note may be read with help from an AI service (Anthropic).'};</script>
+<script>window.SS_BUILD='v111';window.DIGIRUNE_FEEDBACK={app:'Sheetmancer',version:'build '+window.SS_BUILD,endpoint:'https://digirune-feedback.will-6d6.workers.dev/report',siteKey:'0x4AAAAAAFW88K0K9FyRmEzA',fallbackEmail:'will@digirunestudios.com',aiNotice:'I understand my note may be read with help from an AI service (Anthropic).'};</script>
 <script src="digirune-feedback.js?v=89"></script>
 
 <!-- Sheetmancer (formerly SheetSnap) v1.1.0-chassis — DigiRune Studios. Self-contained PWA: precompiled React (no Babel/CDN), data-URI manifest + icons, offline service worker (sw-v1.js), install prompt, safe-area + back-button. Built 2026-06-06. -->
@@ -2568,6 +2568,7 @@ const Footer = ({
   T
 }) => /*#__PURE__*/React.createElement("div", {
   style: {
+    position: "relative", zIndex: 1,   /* v111: it was painted under the backdrop */
     textAlign: "center",
     padding: "24px 0 calc(env(safe-area-inset-bottom, 0px) + 64px)"
   }
@@ -2594,7 +2595,10 @@ const Footer = ({
     fontWeight: 700,
     marginTop: 2
   }
-}, "DigiRune Studios"), /*#__PURE__*/React.createElement("div", {
+}, (() => { try { return !!(window.webkit && window.webkit.messageHandlers); } catch (_) { return false; } })() ? "DigiRune Studios" : /*#__PURE__*/React.createElement("a", {   /* v111 (K49) */
+  href: "https://digirunestudios.com/?utm_source=sheetmancer&utm_medium=app", target: "_blank", rel: "noopener", translate: "no",
+  style: { color: "inherit", textDecoration: "none", display: "inline-block", minHeight: 44, lineHeight: "44px", padding: "0 14px", margin: "-10px 0" }
+}, "DigiRune Studios")), /*#__PURE__*/React.createElement("div", {
   style: {
     fontSize: 12,
     color: T.textSoft,
@@ -3438,7 +3442,7 @@ function SignOutSheet({ T, email, name, deleted, onClose, onBusy, onErrState, sy
     Promise.resolve().then(() => window.ssDeleteAccount({ onDestructive: () => { if (my === attemptRef.current) setArmed(true); } })).then(() => {
       if (my !== attemptRef.current) return;
       done(false);
-      try { const t = document.getElementById("ssToast"); if (t) { t.onclick = null; t.textContent = wasApple ? "Your account has been deleted. If Sheetmancer still shows in your Apple Account: Settings, your name, Sign in with Apple." : "Your account has been deleted."; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 8000); } } catch (e) {}
+      try { const t = document.getElementById("ssToast"); if (t) { t.onclick = null; t.textContent = window.ssPicturesLeft ? "Your account has been deleted, but some of its pictures may not be removed yet. Please keep the app open for a few minutes, or email Will@DigiRuneStudios.com and we will finish it." : wasApple ? "Your account has been deleted. If Sheetmancer still shows in your Apple Account: Settings, your name, Sign in with Apple." : "Your account has been deleted."; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), window.ssPicturesLeft ? 14000 : 8000); } } catch (e) {}
       onClose();
     }).catch((e) => {
       if (my !== attemptRef.current) return;
@@ -3463,6 +3467,12 @@ function SignOutSheet({ T, email, name, deleted, onClose, onBusy, onErrState, sy
     style: { position: "relative", background: T.surface, border: T.frame || ("2px solid " + T.borderLight), borderRadius: 16, padding: "22px 20px", maxWidth: 340, width: "100%", maxHeight: "100%", overflowY: "auto", boxShadow: T.surfaceShadow, textAlign: "center" }
   }, kids)), document.body);
 
+  if (mode === "aioff") return shell([   /* v111 (K49) */
+    /*#__PURE__*/React.createElement("div", { key: "t", style: { fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: 16, color: T.text } }, "Take back AI permission?"),
+    /*#__PURE__*/React.createElement("div", { key: "b", className: "smx-pretty", style: { color: T.textMuted, fontSize: 13.5, margin: "10px 0 0", lineHeight: 1.55 } }, "An AI service reads the pages you scan, and only when you start a scan. If you take your permission back, we'll ask again before your next scan. Your characters and your Character Scans stay as they are."),
+    /*#__PURE__*/React.createElement("button", { key: "y", onClick: () => { ssTakeBackAiOk(); setMode("main"); ssShowToast("Done. We'll ask again before your next scan.", 5000); }, className: "ss-press", style: { width: "100%", minHeight: 44, padding: "12px", borderRadius: 11, border: "none", background: T.metalGrad, color: T.bg, fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: 14, cursor: "pointer", marginTop: 16 } }, "Take it back"),
+    /*#__PURE__*/React.createElement("button", { key: "c", onClick: () => setMode("main"), className: "ss-press", style: { width: "100%", minHeight: 44, padding: "12px", borderRadius: 11, border: "1px solid " + T.borderLight, background: "none", color: T.text, fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: 14, cursor: "pointer", marginTop: 9 } }, "Keep it")
+  ]);
   if (mode === "signout") {
     const uns = (() => { try { return !!(window.ssUnsynced && window.ssUnsynced()); } catch (_) { return true; } })();
     return shell([
@@ -3531,6 +3541,10 @@ function SignOutSheet({ T, email, name, deleted, onClose, onBusy, onErrState, sy
       style: { width: "100%", minHeight: 44, padding: "12px", borderRadius: 11, border: "1px solid " + T.borderLight, background: "none", color: T.text, fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: 14, cursor: "pointer" }
     }, "Sign out"),
     /*#__PURE__*/React.createElement("div", { key: "r", style: { height: 1, background: T.borderLight, opacity: 0.5, margin: "16px 0 4px" } }),
+    ssAiOk() && /*#__PURE__*/React.createElement("button", {
+      key: "ai", onClick: () => setMode("aioff"),
+      style: { width: "100%", minHeight: 44, padding: "12px", borderRadius: 11, border: "none", background: "none", color: T.textMuted, fontFamily: "system-ui,-apple-system,'Segoe UI',Roboto,sans-serif", fontWeight: 600, fontSize: 12.5, cursor: "pointer", opacity: 0.9 }
+    }, "Take back AI permission"),
     /*#__PURE__*/React.createElement("button", {
       key: "x", onClick: () => setMode("confirm"),
       style: { width: "100%", minHeight: 44, padding: "12px", borderRadius: 11, border: "none", background: "none", color: T.textMuted, fontFamily: "system-ui,-apple-system,'Segoe UI',Roboto,sans-serif", fontWeight: 600, fontSize: 12.5, cursor: "pointer", opacity: 0.9 }
@@ -3571,6 +3585,8 @@ function AiDisclosureSheet({ T, onOk, onNotNow }) {
 }
 function ssAiOk() { try { if (localStorage.getItem("ss-ai-ok") === "1") return true; } catch (_) {} return false; }
 function ssSetAiOk() { try { localStorage.setItem("ss-ai-ok", "1"); } catch (_) {} try { window.ssSaveAiOk && window.ssSaveAiOk(); } catch (_) {} }
+/* v111 (K49): take the AI permission back. It is asked again before the next scan. A scan already running finishes. */
+function ssTakeBackAiOk() { try { localStorage.removeItem("ss-ai-ok"); } catch (_) {} try { window.ssClearAiOk && window.ssClearAiOk(); } catch (_) {} }
 /* Privacy policy and the account-deletion page, shown inside the app (works the same in both store apps). */
 function SsPageSheet({ T, page, onClose }) {
   useSsBack(true, onClose);
@@ -8322,6 +8338,7 @@ function ArrangeIntroModal({ T, onClose, onHelp, lowCount, onCheck }) {
     className: "smx-pretty", style: { fontSize: 14, lineHeight: 1.5, color: T.text }
   }, body));
   return /*#__PURE__*/React.createElement("div", {
+    "data-ss-cover": 1,
     onClick: onClose,
     style: { position: "fixed", inset: 0, background: "rgba(0,0,0,0.72)", zIndex: 100650, display: "flex", alignItems: "center", justifyContent: "center", padding: 20, overflowY: "auto", overscrollBehavior: "contain" }
   }, /*#__PURE__*/React.createElement("div", {
@@ -8511,9 +8528,9 @@ function AlbumPage({ T, charId, signedIn }) {
   const loadingBody = /*#__PURE__*/React.createElement("div", { style: { display: "flex", flexDirection: "column", alignItems: "center", gap: 12, padding: "30px 0" } }, /*#__PURE__*/React.createElement("div", { "aria-hidden": true, style: { width: 34, height: 34, borderRadius: "50%", border: "3px solid " + T.borderLight, borderTopColor: T.accent, animation: "ssSpin 0.9s linear infinite" } }), /*#__PURE__*/React.createElement("div", { style: { fontSize: 13, color: T.textMuted } }, "Loading your album…"));
   const errBody = /*#__PURE__*/React.createElement("div", { style: { textAlign: "center", padding: "24px 0", color: T.textMuted } }, /*#__PURE__*/React.createElement("p", { style: { fontSize: 14, lineHeight: 1.5, margin: "0 0 12px" } }, loadErr === "offline" ? "Your Photo Album needs internet. Any pictures you added are safe in your account, and they'll show here once you're connected." : "Couldn't load your album just now. Any pictures you added are safe in your account."), /*#__PURE__*/React.createElement("button", { onClick: function () { setPhotos(null); load(); }, className: "ss-press", style: { padding: "10px 18px", borderRadius: 10, border: "1px solid " + T.accent, background: T.accentFaint, color: T.accent, fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, cursor: "pointer" } }, "Try again"));
   const signedOutBody = /*#__PURE__*/React.createElement("div", { style: { textAlign: "center", padding: "8px 0" } }, blurb, /*#__PURE__*/React.createElement("p", { style: { fontSize: 13.5, color: T.textMuted, lineHeight: 1.55, margin: "8px auto 16px", maxWidth: 420 } }, "Your album lives in your free account so it can sync across your devices. Sign in to start it."), /*#__PURE__*/React.createElement("button", { onClick: function () { setShowSignIn(true); }, className: "ss-press", style: { padding: "12px 22px", borderRadius: 11, border: "1.5px solid " + T.accent, background: T.accentFaint, color: T.accent, fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: 14, cursor: "pointer" } }, "Sign in"));
-  const lightbox = (lightIdx != null && (photos || [])[lightIdx]) ? ReactDOM.createPortal(/*#__PURE__*/React.createElement("div", { onClick: function () { setLightIdx(null); }, style: { position: "fixed", inset: 0, background: "rgba(0,0,0,0.92)", zIndex: 100700, display: "flex", alignItems: "center", justifyContent: "center", padding: 16 } }, /*#__PURE__*/React.createElement("button", { onClick: function (e) { e.stopPropagation(); setLightIdx(null); }, "aria-label": "Close", style: { position: "absolute", top: "calc(env(safe-area-inset-top,0px) + 12px)", right: 14, width: 40, height: 40, borderRadius: "50%", border: "none", background: "rgba(255,255,255,0.14)", color: "#fff", fontSize: 20, cursor: "pointer" } }, "✕"), /*#__PURE__*/React.createElement("img", { src: (photos[lightIdx]).img, alt: "Album photo", onClick: function (e) { e.stopPropagation(); }, style: { maxWidth: "94vw", maxHeight: "72vh", objectFit: "contain", borderRadius: 8, boxShadow: "0 8px 30px rgba(0,0,0,0.6)" } }), (photos.length > 1) ? /*#__PURE__*/React.createElement("button", { onClick: function (e) { e.stopPropagation(); setLightIdx(function (x) { return (x + photos.length - 1) % photos.length; }); }, "aria-label": "Previous photo", style: { position: "absolute", left: 8, top: "50%", transform: "translateY(-50%)", width: 44, height: 44, borderRadius: "50%", border: "none", background: "rgba(255,255,255,0.14)", color: "#fff", fontSize: 22, cursor: "pointer" } }, "‹") : null, (photos.length > 1) ? /*#__PURE__*/React.createElement("button", { onClick: function (e) { e.stopPropagation(); setLightIdx(function (x) { return (x + 1) % photos.length; }); }, "aria-label": "Next photo", style: { position: "absolute", right: 8, top: "50%", transform: "translateY(-50%)", width: 44, height: 44, borderRadius: "50%", border: "none", background: "rgba(255,255,255,0.14)", color: "#fff", fontSize: 22, cursor: "pointer" } }, "›") : null, /*#__PURE__*/React.createElement("div", { style: { position: "absolute", left: 0, right: 0, bottom: "calc(env(safe-area-inset-bottom,0px) + 18px)", display: "flex", justifyContent: "center", gap: 10 } }, /*#__PURE__*/React.createElement("button", { onClick: async function (e) { e.stopPropagation(); try { var rec = photos[lightIdx]; if (!rec || !rec.img) return; var blob = await (await fetch(rec.img)).blob(); var fname = "sheetmancer-photo-" + (lightIdx + 1) + ".jpg"; var file = null; try { file = new File([blob], fname, { type: blob.type || "image/jpeg" }); } catch (_) {} if (file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: "Sheetmancer photo" }); return; } catch (err) { if (err && err.name === "AbortError") return; } } var url = URL.createObjectURL(blob); var a = document.createElement("a"); a.href = url; a.download = fname; a.click(); setTimeout(function () { URL.revokeObjectURL(url); }, 4000); try { ssShowToast("Photo saved"); } catch (_) {} } catch (_) { try { ssShowToast("Couldn't save the photo, please try again"); } catch (_) {} } }, className: "ss-press", style: { display: "inline-flex", alignItems: "center", gap: 7, padding: "10px 18px", borderRadius: 11, border: "1px solid rgba(255,255,255,0.35)", background: "rgba(255,255,255,0.14)", color: "#fff", fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: 13.5, cursor: "pointer" } }, "Save"), /*#__PURE__*/React.createElement("button", { onClick: function (e) { e.stopPropagation(); askRemove(photos[lightIdx]); }, className: "ss-press", style: { display: "inline-flex", alignItems: "center", gap: 7, padding: "10px 18px", borderRadius: 11, border: "1px solid rgba(255,120,110,0.7)", background: "rgba(208,96,92,0.20)", color: "#ffb4ad", fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: 13.5, cursor: "pointer" } }, /*#__PURE__*/React.createElement(CatIcon, { name: "trash", size: 17, color: "#ffb4ad" }), "Remove photo"))), document.body) : null;
-  const busyOverlay = busy ? ReactDOM.createPortal(/*#__PURE__*/React.createElement("div", { style: { position: "fixed", inset: 0, zIndex: 100750, background: "rgba(0,0,0,0.55)", display: "flex", alignItems: "center", justifyContent: "center", padding: 24 } }, /*#__PURE__*/React.createElement("div", { style: { background: T.surface, border: T.frame || ("2px solid " + T.borderLight), borderRadius: 16, padding: "24px 22px", maxWidth: 300, width: "100%", textAlign: "center", boxShadow: T.surfaceShadow } }, /*#__PURE__*/React.createElement("div", { "aria-hidden": true, style: { width: 44, height: 44, borderRadius: "50%", border: "3px solid " + T.borderLight, borderTopColor: T.accent, animation: "ssSpin 0.9s linear infinite", margin: "0 auto 14px" } }), /*#__PURE__*/React.createElement("div", { role: "status", "aria-live": "polite", style: { fontFamily: "'Cinzel',Georgia,serif", fontSize: 15, fontWeight: 700, color: T.accent } }, "Preparing your photo…"), /*#__PURE__*/React.createElement("div", { style: { fontSize: 12.5, color: T.textSoft, lineHeight: 1.5, marginTop: 6 } }, busyMsg ? (busyMsg + " · ") : "", "Phone photos can take a few seconds each. Please keep this screen open."))), document.body) : null;
-  const addSheet = showAdd ? ReactDOM.createPortal(/*#__PURE__*/React.createElement("div", { onClick: function () { setShowAdd(false); }, style: { position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", zIndex: 100700, display: "flex", alignItems: "flex-end", justifyContent: "center" } }, /*#__PURE__*/React.createElement("div", { onClick: function (e) { e.stopPropagation(); }, style: { background: T.surface, borderTop: "1px solid " + T.borderLight, borderTopLeftRadius: 18, borderTopRightRadius: 18, padding: "18px 18px calc(env(safe-area-inset-bottom,0px) + 18px)", width: "100%", maxWidth: 480, boxShadow: "0 -6px 24px rgba(0,0,0,0.35)" } }, /*#__PURE__*/React.createElement("div", { style: { textAlign: "center", fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: 15, color: T.text, marginBottom: 14 } }, "Add a photo"), /*#__PURE__*/React.createElement("button", { onClick: function () { setShowAdd(false); setTimeout(function () { if (camRef.current) camRef.current.click(); }, 60); }, className: "ss-press", style: sheetBtn }, /*#__PURE__*/React.createElement(CameraIcon, { T: T }), /*#__PURE__*/React.createElement("span", null, "Take a Photo")), /*#__PURE__*/React.createElement("button", { onClick: function () { setShowAdd(false); setTimeout(function () { if (upRef.current) upRef.current.click(); }, 60); }, className: "ss-press", style: sheetBtn }, /*#__PURE__*/React.createElement(UploadIcon, { T: T }), /*#__PURE__*/React.createElement("span", null, "Upload from device")), /*#__PURE__*/React.createElement("button", { onClick: function () { setShowAdd(false); }, style: { width: "100%", padding: "12px", marginTop: 4, borderRadius: 11, border: "1px solid " + T.borderLight, background: "none", color: T.textMuted, fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: 13.5, cursor: "pointer" } }, "Cancel"))), document.body) : null;
+  const lightbox = (lightIdx != null && (photos || [])[lightIdx]) ? ReactDOM.createPortal(/*#__PURE__*/React.createElement("div", { "data-ss-cover": 1, onClick: function () { setLightIdx(null); }, style: { position: "fixed", inset: 0, background: "rgba(0,0,0,0.92)", zIndex: 100700, display: "flex", alignItems: "center", justifyContent: "center", padding: 16 } }, /*#__PURE__*/React.createElement("button", { onClick: function (e) { e.stopPropagation(); setLightIdx(null); }, "aria-label": "Close", style: { position: "absolute", top: "calc(env(safe-area-inset-top,0px) + 12px)", right: 14, width: 40, height: 40, borderRadius: "50%", border: "none", background: "rgba(255,255,255,0.14)", color: "#fff", fontSize: 20, cursor: "pointer" } }, "✕"), /*#__PURE__*/React.createElement("img", { src: (photos[lightIdx]).img, alt: "Album photo", onClick: function (e) { e.stopPropagation(); }, style: { maxWidth: "94vw", maxHeight: "72vh", objectFit: "contain", borderRadius: 8, boxShadow: "0 8px 30px rgba(0,0,0,0.6)" } }), (photos.length > 1) ? /*#__PURE__*/React.createElement("button", { onClick: function (e) { e.stopPropagation(); setLightIdx(function (x) { return (x + photos.length - 1) % photos.length; }); }, "aria-label": "Previous photo", style: { position: "absolute", left: 8, top: "50%", transform: "translateY(-50%)", width: 44, height: 44, borderRadius: "50%", border: "none", background: "rgba(255,255,255,0.14)", color: "#fff", fontSize: 22, cursor: "pointer" } }, "‹") : null, (photos.length > 1) ? /*#__PURE__*/React.createElement("button", { onClick: function (e) { e.stopPropagation(); setLightIdx(function (x) { return (x + 1) % photos.length; }); }, "aria-label": "Next photo", style: { position: "absolute", right: 8, top: "50%", transform: "translateY(-50%)", width: 44, height: 44, borderRadius: "50%", border: "none", background: "rgba(255,255,255,0.14)", color: "#fff", fontSize: 22, cursor: "pointer" } }, "›") : null, /*#__PURE__*/React.createElement("div", { style: { position: "absolute", left: 0, right: 0, bottom: "calc(env(safe-area-inset-bottom,0px) + 18px)", display: "flex", justifyContent: "center", gap: 10 } }, /*#__PURE__*/React.createElement("button", { onClick: async function (e) { e.stopPropagation(); try { var rec = photos[lightIdx]; if (!rec || !rec.img) return; var blob = await (await fetch(rec.img)).blob(); var fname = "sheetmancer-photo-" + (lightIdx + 1) + ".jpg"; var file = null; try { file = new File([blob], fname, { type: blob.type || "image/jpeg" }); } catch (_) {} if (file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: "Sheetmancer photo" }); return; } catch (err) { if (err && err.name === "AbortError") return; } } var url = URL.createObjectURL(blob); var a = document.createElement("a"); a.href = url; a.download = fname; a.click(); setTimeout(function () { URL.revokeObjectURL(url); }, 4000); try { ssShowToast("Photo saved"); } catch (_) {} } catch (_) { try { ssShowToast("Couldn't save the photo, please try again"); } catch (_) {} } }, className: "ss-press", style: { display: "inline-flex", alignItems: "center", gap: 7, padding: "10px 18px", borderRadius: 11, border: "1px solid rgba(255,255,255,0.35)", background: "rgba(255,255,255,0.14)", color: "#fff", fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: 13.5, cursor: "pointer" } }, "Save"), /*#__PURE__*/React.createElement("button", { onClick: function (e) { e.stopPropagation(); askRemove(photos[lightIdx]); }, className: "ss-press", style: { display: "inline-flex", alignItems: "center", gap: 7, padding: "10px 18px", borderRadius: 11, border: "1px solid rgba(255,120,110,0.7)", background: "rgba(208,96,92,0.20)", color: "#ffb4ad", fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: 13.5, cursor: "pointer" } }, /*#__PURE__*/React.createElement(CatIcon, { name: "trash", size: 17, color: "#ffb4ad" }), "Remove photo"))), document.body) : null;
+  const busyOverlay = busy ? ReactDOM.createPortal(/*#__PURE__*/React.createElement("div", { "data-ss-cover": 1, style: { position: "fixed", inset: 0, zIndex: 100750, background: "rgba(0,0,0,0.55)", display: "flex", alignItems: "center", justifyContent: "center", padding: 24 } }, /*#__PURE__*/React.createElement("div", { style: { background: T.surface, border: T.frame || ("2px solid " + T.borderLight), borderRadius: 16, padding: "24px 22px", maxWidth: 300, width: "100%", textAlign: "center", boxShadow: T.surfaceShadow } }, /*#__PURE__*/React.createElement("div", { "aria-hidden": true, style: { width: 44, height: 44, borderRadius: "50%", border: "3px solid " + T.borderLight, borderTopColor: T.accent, animation: "ssSpin 0.9s linear infinite", margin: "0 auto 14px" } }), /*#__PURE__*/React.createElement("div", { role: "status", "aria-live": "polite", style: { fontFamily: "'Cinzel',Georgia,serif", fontSize: 15, fontWeight: 700, color: T.accent } }, "Preparing your photo…"), /*#__PURE__*/React.createElement("div", { style: { fontSize: 12.5, color: T.textSoft, lineHeight: 1.5, marginTop: 6 } }, busyMsg ? (busyMsg + " · ") : "", "Phone photos can take a few seconds each. Please keep this screen open."))), document.body) : null;
+  const addSheet = showAdd ? ReactDOM.createPortal(/*#__PURE__*/React.createElement("div", { "data-ss-cover": 1, onClick: function () { setShowAdd(false); }, style: { position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", zIndex: 100700, display: "flex", alignItems: "flex-end", justifyContent: "center" } }, /*#__PURE__*/React.createElement("div", { onClick: function (e) { e.stopPropagation(); }, style: { background: T.surface, borderTop: "1px solid " + T.borderLight, borderTopLeftRadius: 18, borderTopRightRadius: 18, padding: "18px 18px calc(env(safe-area-inset-bottom,0px) + 18px)", width: "100%", maxWidth: 480, boxShadow: "0 -6px 24px rgba(0,0,0,0.35)" } }, /*#__PURE__*/React.createElement("div", { style: { textAlign: "center", fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: 15, color: T.text, marginBottom: 14 } }, "Add a photo"), /*#__PURE__*/React.createElement("button", { onClick: function () { setShowAdd(false); setTimeout(function () { if (camRef.current) camRef.current.click(); }, 60); }, className: "ss-press", style: sheetBtn }, /*#__PURE__*/React.createElement(CameraIcon, { T: T }), /*#__PURE__*/React.createElement("span", null, "Take a Photo")), /*#__PURE__*/React.createElement("button", { onClick: function () { setShowAdd(false); setTimeout(function () { if (upRef.current) upRef.current.click(); }, 60); }, className: "ss-press", style: sheetBtn }, /*#__PURE__*/React.createElement(UploadIcon, { T: T }), /*#__PURE__*/React.createElement("span", null, "Upload from device")), /*#__PURE__*/React.createElement("button", { onClick: function () { setShowAdd(false); }, style: { width: "100%", padding: "12px", marginTop: 4, borderRadius: 11, border: "1px solid " + T.borderLight, background: "none", color: T.textMuted, fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: 13.5, cursor: "pointer" } }, "Cancel"))), document.body) : null;
   const undoBar = /*#__PURE__*/React.createElement(Toast, { T: T, msg: undoRec ? "Photo removed" : null, onUndo: undoRec ? undoRemove : null });
   const signInModal = showSignIn ? /*#__PURE__*/React.createElement(SignInSheet, { T: T, onClose: function () { setShowSignIn(false); } }) : null;
   const main = !signedIn ? signedOutBody
@@ -12028,24 +12045,34 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
         is swallowed so it can NEVER look like a failed deletion — the outcome is only
         recorded in window.ssLastAlbumPurge. (>300 photos would page; the cap is ~100,
         and any residue stays unreadable, so a single page is enough.) */
+     /* v111 (K13): a list or delete that fails is tried again and never counted as "nothing there". What is left after that keeps being
+        tried in the background while the app stays open (the saved sign-in lasts about an hour), and the player is told. */
      function colPurge(col,stat){
        var base="https://firestore.googleapis.com/v1/projects/"+encodeURIComponent(cfg.projectId)+"/databases/(default)/documents";
        var hdr={Authorization:"Bearer "+savedTok};
-       /* v85 (review M3): names only (mask), every page, deletes 8 at a time. */
-       var names=[],pages=0;window[stat]={found:0,deleted:0,ok:true};
-       function list(tok){
-         return fetch(base+"/users/"+encodeURIComponent(uid)+"/"+col+"?pageSize=300&mask.fieldPaths=ts"+(tok?"&pageToken="+encodeURIComponent(tok):""),{headers:hdr})
-           .then(function(r){return r&&r.ok?r.json():null;})
-           .then(function(j){(((j||{}).documents)||[]).forEach(function(d){if(d&&d.name)names.push(d.name);});pages++;
-             if(j&&j.nextPageToken&&pages<20)return list(j.nextPageToken);});
+       window[stat]={found:0,deleted:0,ok:false};
+       function pass(){
+         /* v85 (review M3): names only (mask), every page, deletes 8 at a time. */
+         var names=[],pages=0,bad=0;
+         function list(tok){
+           return fetch(base+"/users/"+encodeURIComponent(uid)+"/"+col+"?pageSize=300&mask.fieldPaths=ts"+(tok?"&pageToken="+encodeURIComponent(tok):""),{headers:hdr})
+             .then(function(r){if(!r||!r.ok)throw new Error("list-"+(r&&r.status));return r.json();})
+             .then(function(j){((j&&j.documents)||[]).forEach(function(d){if(d&&d.name)names.push(d.name);});pages++;
+               if(j&&j.nextPageToken){if(pages<20)return list(j.nextPageToken);bad++;}});
+         }
+         function del(n){return fetch("https://firestore.googleapis.com/v1/"+n,{method:"DELETE",headers:hdr}).then(function(rr){if(rr&&(rr.ok||rr.status===404))window[stat].deleted++;else bad++;},function(){bad++;});}
+         return list("").then(function(){
+             window[stat].found+=names.length;
+             var i=0;
+             function batch(){if(i>=names.length)return;var part=names.slice(i,i+8);i+=8;return Promise.all(part.map(del)).then(batch);}
+             return batch();
+           }).then(function(){return !bad;},function(err){window[stat].err=String((err&&(err.code||err.message))||err);return false;});
        }
-       function del(n){return fetch("https://firestore.googleapis.com/v1/"+n,{method:"DELETE",headers:hdr}).then(function(rr){if(rr&&rr.ok)window[stat].deleted++;},function(){});}
-       return list("").then(function(){
-           window[stat].found=names.length;
-           var i=0;
-           function batch(){if(i>=names.length)return;var part=names.slice(i,i+8);i+=8;return Promise.all(part.map(del)).then(batch);}
-           return batch();
-         },function(err){window[stat]={found:-1,deleted:0,ok:false,err:String((err&&(err.code||err.message))||err)};});
+       var n=0;
+       function go(){return pass().then(function(ok){if(ok){window[stat].ok=true;return true;}n++;
+         if(n>=3)return false;return new Promise(function(r){setTimeout(r,n*1200);}).then(go);});}
+       function later(k){if(k>12)return;setTimeout(function(){pass().then(function(ok){if(ok)window[stat].ok=true;else later(k+1);});},20000);}
+       return go().then(function(ok){if(!ok)later(1);});
      }
      function albumPurge(){
        try{ if(window.ssAlbumCacheClear) window.ssAlbumCacheClear(); }catch(_){}
@@ -12054,6 +12081,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
      /* v85 (DS-05): the portraits subcollection goes the same way, at the same point, for the same reasons. */
      return raceOut(Promise.all([albumPurge(),colPurge("portraits","ssLastPortraitPurge")]),12000,derr("album-purge-timeout","album purge timed out"))
       .then(function(){},function(){})   /* best-effort: cleanup must never look like a failed deletion */
+      .then(function(){window.ssPicturesLeft=!((window.ssLastAlbumPurge||{}).ok&&(window.ssLastPortraitPurge||{}).ok);})   /* v111 (K13) */
       .then(function(){
        /* STEP 5 - server-side purge. Best effort: the account is already gone, and a
           failure here must never look like a failed deletion to the user. The outcome
@@ -12381,7 +12409,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
      if(!(user&&user.uid===u.uid)){if(loadingUid===u.uid)loadingUid="";syncing=false;broadcast();return;}   /* a late answer for an account no longer signed in changes nothing */
      if(snap.metadata&&snap.metadata.fromCache)throw new Error("from-cache");   /* only a server answer counts as a read */
      var d=snap.exists()?snap.data():null;
-     try{if(d&&d.ai_ok)localStorage.setItem("ss-ai-ok","1");}catch(e){}   /* v78: AI Disclosure answer follows the account (read only; written only when this account's player taps OK) */
+     try{if(aiOffFor(u.uid)){localStorage.removeItem("ss-ai-ok");if(d&&d.ai_ok)sendAiOff(u.uid);else aiOffSet(u.uid,false);}else if(d&&d.ai_ok)localStorage.setItem("ss-ai-ok","1");else if(d&&d.ai_ok===false)localStorage.removeItem("ss-ai-ok");}catch(e){}   /* v111 (K49): taken back on another device: taken back here too */   /* v78: AI Disclosure answer follows the account (read only; written only when this account's player taps OK) */
      var raw=(d&&typeof d.sheetsnap_blob==="string")?d.sheetsnap_blob:null;
      return Promise.all([hydrate(u.uid,raw),loadBase()]).then(function(hb){var cs=hb[0];   /* v85: a failed portrait read fails the whole read (retried); v93: base read first */
       if(loadingUid===u.uid)loadingUid="";
@@ -12414,7 +12442,14 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
      .catch(function(){if(loadingUid===u.uid)loadingUid="";syncing=false;errState=navigator.onLine;broadcast();scheduleRetry(u);});
    } else { if(!u){try{localStorage.removeItem(UID_KEY);}catch(e){}foreign=null;}baseSnap=null;syncing=false;broadcast(); }
   });
-  window.ssSaveAiOk=function(){if(!user||deleting||deletedUids[user.uid])return;try{fsM.setDoc(ref(user.uid),{ai_ok:true,ai_ok_at:Date.now()},{merge:true}).catch(function(){});}catch(e){}};
+  /* v111 (K49): "ss-ai-off" lists the accounts whose permission was taken back here until each account itself says so, so a lost connection or
+     another account on this device never brings the OK back. */
+  function aiOffMap(){try{var o=JSON.parse(localStorage.getItem("ss-ai-off")||"{}");return o&&typeof o==="object"&&!Array.isArray(o)?o:{};}catch(e){return {};}}
+  function aiOffFor(uid){return !!aiOffMap()[uid];}
+  function aiOffSet(uid,on){try{var o=aiOffMap();if(on)o[uid]=1;else delete o[uid];if(Object.keys(o).length)localStorage.setItem("ss-ai-off",JSON.stringify(o));else localStorage.removeItem("ss-ai-off");}catch(e){}}
+  function sendAiOff(uid){return fsM.setDoc(ref(uid),{ai_ok:false,ai_ok_at:Date.now()},{merge:true}).then(function(){aiOffSet(uid,false);},function(){});}
+  window.ssClearAiOk=function(){if(!user||deleting||deletedUids[user.uid])return;var id=user.uid;aiOffSet(id,true);try{sendAiOff(id);}catch(e){}};
+  window.ssSaveAiOk=function(){if(user)aiOffSet(user.uid,false);if(!user||deleting||deletedUids[user.uid])return;try{fsM.setDoc(ref(user.uid),{ai_ok:true,ai_ok_at:Date.now()},{merge:true}).catch(function(){});}catch(e){}};
   /* v78: the player's answer to "characters from another account". */
   window.ssResolveForeign=function(choice){
    if(!foreign||!user||user.uid!==foreign.uid)return;var u=user;
@@ -12476,6 +12511,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
    if(snap.metadata&&(snap.metadata.fromCache||snap.metadata.hasPendingWrites))return;
    var base=acked,baseC=ackedCloud;
    var d=snap.exists()?snap.data():null,cs0=(d&&typeof d.sheetsnap_blob==="string")?d.sheetsnap_blob:null;
+   if(d&&d.ai_ok===false){try{localStorage.removeItem("ss-ai-ok");}catch(_){}}   /* v111 (K49): taken back on another device while this one is open */
    if(watchErr){watchErr=false;if(!tooBig)errState=false;broadcast();}   /* review r4 D6 */
    /* v94 (R3-10): the sync document vanished after this device had read it: a deletion only if the tombstone stands. Read only. */
    if(!d&&base!=null){try{fsM.getDoc(tomb(uu)).then(function(t){if(t.exists()&&user&&user.uid===uu&&!deleting&&!deletedUids[uu]){deletedUids[uu]=1;syncLog("this account was deleted on another device");unwatch();broadcast();}},function(){});}catch(_){}}
@@ -12549,8 +12585,12 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
   function onKey(e) { if (e && e.key === "Escape") snooze(); }
   /* v94 (S16, P3-7) */
   var pendView = false;
-  function okView() { var v = window.__ssView; if (document.querySelector('[aria-modal="true"],.smx-modal')) return false; return v === "home" || v === "character"; }   /* v94 (R2-M8): not over a dialog */
+  function okView() { var v = window.__ssView; if (document.querySelector('[aria-modal="true"],.smx-modal,[data-ss-busy],[data-ss-cover]')) return false; return v === "home" || v === "character"; }   /* v94 (R2-M8): not over a dialog */
   try { window.addEventListener("ss-view", function () { removeCard(); if (pendView && okView()) { pendView = false; setTimeout(function () { window.ssMaybeAskReview(); }, 800)   /* v94 (R3-3): it checks the screen itself and waits again if needed */; } }); } catch (_) {}
+  /* v111 (K49): a box can close without a change of screen: look again every 2 s, for 2 minutes at most */
+  var watchT = null;
+  function watchView() { if (watchT) return; var n = 0; watchT = setInterval(function () { if (!pendView || ++n > 60) { clearInterval(watchT); watchT = null; return; } if (okView()) { clearInterval(watchT); watchT = null; pendView = false; window.ssMaybeAskReview(); } }, 2000); }
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible" && pendView) watchView(); });
   function removeCard() {
     var el = document.getElementById("ssReviewCard");
     if (el && el.parentNode) el.parentNode.removeChild(el);
@@ -12598,6 +12638,8 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
       var n = lget("ss-scanCount") || 0;
       if (n < 2) return;                 /* wait for the 2nd successful scan */
       if (!navigator.onLine) return;     /* skip offline */
+      if (document.visibilityState === "hidden") { pendView = true; return; }
+      if (!okView() && (iosReviewHandler() || (!isIOSShell() && isMobileish()))) { pendView = true; watchView(); return; }   /* v111 (K49): on iPhone too, never over a box or a scan screen */
       var h = iosReviewHandler();
       if (h) {                           /* iOS: Apple's native overlay */
         try { h.postMessage({}); } catch (_) {}
