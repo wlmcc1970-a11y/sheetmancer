@@ -3,7 +3,7 @@
 <head>
 <style>html{background:#0A0A0C}</style>
 <style>:root{--fb-accent:#8a6a2f;--fb-accent-ink:#ffffff}</style>
-<script>window.SS_BUILD='v112';window.DIGIRUNE_FEEDBACK={app:'Sheetmancer',version:'build '+window.SS_BUILD,endpoint:'https://digirune-feedback.will-6d6.workers.dev/report',siteKey:'0x4AAAAAAFW88K0K9FyRmEzA',fallbackEmail:'will@digirunestudios.com',aiNotice:'I understand my note may be read with help from an AI service (Anthropic).'};</script>
+<script>window.SS_BUILD='v113';window.DIGIRUNE_FEEDBACK={app:'Sheetmancer',version:'build '+window.SS_BUILD,endpoint:'https://digirune-feedback.will-6d6.workers.dev/report',siteKey:'0x4AAAAAAFW88K0K9FyRmEzA',fallbackEmail:'will@digirunestudios.com',aiNotice:'I understand my note may be read with help from an AI service (Anthropic).'};</script>
 <script src="digirune-feedback.js?v=89"></script>
 
 <!-- Sheetmancer (formerly SheetSnap) v1.1.0-chassis — DigiRune Studios. Self-contained PWA: precompiled React (no Babel/CDN), data-URI manifest + icons, offline service worker (sw-v1.js), install prompt, safe-area + back-button. Built 2026-06-06. -->
@@ -10544,9 +10544,11 @@ const ssShelf = (function () {
   const lists = () => { const o = { cid: Object.create(null), key: Object.create(null), ok: true }; try { ["ss-chars", "ss-fallen"].forEach(k => { const a = JSON.parse(localStorage.getItem(k) || "[]"); if (Array.isArray(a)) a.forEach(c => { if (c && typeof c === "object") { if (c.cid) o.cid[c.cid] = 1; const kk = keyOf(c); if (kk) o.key[kk] = 1; } }); }); } catch (_) { o.ok = false; } return o; };
   const marks = () => { const a = LS(SS_SHD); return Array.isArray(a) ? a.filter(m => m && typeof m.cid === "string" && typeof m.uid === "string") : []; };
   const markSave = a => LW(SS_SHD, a.length ? a.slice(-100) : null);
+  /* v113: what is on this device's shelf right now. Home counts at least these, so an account list that was asked for before a deletion can never hide it */
+  let kept = [];
   let localKeys = Object.create(null), cloudKeys = Object.create(null), waiting = 0, cloudFor = "";
   const tell = () => { try { window.dispatchEvent(new Event("ss-shelf")); } catch (_) {} };
-  const note = a => { localKeys = Object.create(null); waiting = 0; const u = cur(), L = lists(); a.forEach(e => { localKeys[keyOf(e.ch)] = 1; localKeys[e.cid] = 1; if (u && (e.uid === u || (e.uid === "" && joined(u))) && !e.up && !L.cid[e.cid]) waiting++; }); };
+  const note = a => { localKeys = Object.create(null); waiting = 0; const u = cur(), L = lists(), was = count(); kept = L.ok ? a.filter(e => !L.cid[e.cid]).map(e => ({ uid: e.uid, cid: e.cid })) : kept; if (count() !== was) setTimeout(tell, 0); a.forEach(e => { localKeys[keyOf(e.ch)] = 1; localKeys[e.cid] = 1; if (u && (e.uid === u || (e.uid === "" && joined(u))) && !e.up && !L.cid[e.cid]) waiting++; }); };
   /* the characters on this device belong to this account */
   const joined = u => { try { return !!u && localStorage.getItem("ss-owner-uid") === u; } catch (_) { return false; } };
   /* the character and its pictures are still kept here: a cleanup of its Photo Album must wait */
@@ -10564,7 +10566,7 @@ const ssShelf = (function () {
     if (!ok && uid && cur() === uid && navigator.onLine !== false && window.ssShelfPut) { const r = await Promise.race([window.ssShelfPut(e), late(10000)]); ok = !!(r && r.ok); }   /* nothing can be kept on this device: straight to the account */
     if (ok) { localKeys[keyOf(e.ch)] = 1; localKeys[cid] = 1; if (cur() === uid) waiting++; const m = LS(SS_SHM); LW(SS_SHM, { uid: uid, at: m && m.uid === uid ? m.at || 0 : 0, n: (m && m.uid === uid ? m.n | 0 : 0) + 1 }); tell(); setTimeout(flush, 1200); }
     return ok; };
-  const count = () => { const m = LS(SS_SHM); return m && m.uid === me() ? m.n | 0 : 0; };
+  const count = () => { const m = LS(SS_SHM), u = me(), mk = kept.length ? marks() : []; return Math.max(m && m.uid === u ? m.n | 0 : 0, kept.filter(x => (x.uid === u || x.uid === "") && !mk.some(y => y.cid === x.cid)).length); };
   /* device -> account. An entry that cannot go up yet stays here and is tried again, less and less often. */
   let busy = false, fails = 0, next = 0; const refused = Object.create(null);
   /* deleted while signed out, and the characters of this device have since joined this account: so do these */
@@ -10631,7 +10633,7 @@ const ssShelf = (function () {
       await edit(a => a.map(e => (e.seen ? e : Object.assign({}, e, { seen: t }))).filter(e => t - e.seen <= LIM));
       await view(); } catch (_) {} finally { sweeping = false; } };
   /* keep(e) says which entries stay on this device (signing out, another account, account deleted) */
-  const clear = keep => { LW(SS_SHD, null); LW(SS_SHM, null); localKeys = Object.create(null); cloudKeys = Object.create(null); cloudFor = ""; waiting = 0; return edit(a => a.filter(keep)); };
+  const clear = keep => { LW(SS_SHD, null); LW(SS_SHM, null); kept = []; localKeys = Object.create(null); cloudKeys = Object.create(null); cloudFor = ""; waiting = 0; return edit(a => a.filter(keep)); };
   let tried = 0; const boot = () => { const u = cur(); if (Date.now() - tried < 300000 && tried) return; if (!u || !window.ssShelfList || !(window.ssAuth && window.ssAuth.status === "Synced")) return; const m = LS(SS_SHM); if (m && m.uid === u && Date.now() - (m.at || 0) < 6 * 3600000 && Date.now() >= (m.at || 0)) return; tried = Date.now(); sweep(); };
   read().then(a => { note(a); if (!cur() && !me()) { const L = lists(), n = a.filter(e => e.uid === "" && !L.cid[e.cid]).length; if (n !== count()) { LW(SS_SHM, { uid: "", at: 0, n: n }); tell(); } } });
   let bt = null; window.addEventListener("ss-auth", () => { if (bt) return; bt = setTimeout(() => { bt = null; flush(); settle(); boot(); }, 2500); });
