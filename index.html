@@ -3,7 +3,7 @@
 <head>
 <style>html{background:#0A0A0C}</style>
 <style>:root{--fb-accent:#8a6a2f;--fb-accent-ink:#ffffff}</style>
-<script>window.SS_BUILD='v109';window.DIGIRUNE_FEEDBACK={app:'Sheetmancer',version:'build '+window.SS_BUILD,endpoint:'https://digirune-feedback.will-6d6.workers.dev/report',siteKey:'0x4AAAAAAFW88K0K9FyRmEzA',fallbackEmail:'will@digirunestudios.com',aiNotice:'I understand my note may be read with help from an AI service (Anthropic).'};</script>
+<script>window.SS_BUILD='v110';window.DIGIRUNE_FEEDBACK={app:'Sheetmancer',version:'build '+window.SS_BUILD,endpoint:'https://digirune-feedback.will-6d6.workers.dev/report',siteKey:'0x4AAAAAAFW88K0K9FyRmEzA',fallbackEmail:'will@digirunestudios.com',aiNotice:'I understand my note may be read with help from an AI service (Anthropic).'};</script>
 <script src="digirune-feedback.js?v=89"></script>
 
 <!-- Sheetmancer (formerly SheetSnap) v1.1.0-chassis — DigiRune Studios. Self-contained PWA: precompiled React (no Babel/CDN), data-URI manifest + icons, offline service worker (sw-v1.js), install prompt, safe-area + back-button. Built 2026-06-06. -->
@@ -1764,6 +1764,14 @@ const ssIdb = (function () {
   return {
     get: async (store, k) => { const v = await tx(store, "readonly", s => s.get(k)); return v != null ? v : (mem[store].has(k) ? mem[store].get(k) : null); },
     put: async (store, k, v) => { mem[store].set(k, v); const ok = await tx(store, "readwrite", s => s.put(v, k)); return ok != null; },
+    /* v110: read, change and write back in one step, so two writers never undo each other (fn returns the new value, or null to remove it) */
+    update: async (store, k, fn) => { const d = await db(); const m = () => { const v = fn(mem[store].has(k) ? mem[store].get(k) : null); if (v == null) mem[store].delete(k); else mem[store].set(k, v); return v; };
+      if (!d) { m(); return true; }
+      return new Promise(res => { try { const t = d.transaction(store, "readwrite"), s = t.objectStore(store), g = s.get(k); let nv = null;
+        g.onsuccess = () => { try { nv = fn(g.result != null ? g.result : null); if (nv == null) s.delete(k); else s.put(nv, k); } catch (_) { try { t.abort(); } catch (_e) {} } };
+        t.oncomplete = () => { if (nv == null) mem[store].delete(k); else mem[store].set(k, nv); res(true); }; t.onerror = t.onabort = () => res(false); } catch (_) { res(false); } }); },
+    /* v110: what is stored right now; the copy in memory only when this device has no storage at all */
+    now: async (store, k) => { const d = await db(); if (!d) return mem[store].has(k) ? mem[store].get(k) : null; return tx(store, "readonly", s => s.get(k)); },
     del: async (store, k) => { mem[store].delete(k); await tx(store, "readwrite", s => s.delete(k)); },
     all: async (store) => { const d = await db(); const out = []; mem[store].forEach((v, k) => out.push([k, v])); if (!d) return out; return new Promise((res) => { try { const t = d.transaction(store, "readonly"); const s = t.objectStore(store); const rq = s.openCursor(); const seen = {}; out.forEach(([k]) => { seen[k] = 1; }); rq.onsuccess = () => { const c = rq.result; if (c) { if (!seen[c.key]) out.push([c.key, c.value]); c.continue(); } }; t.oncomplete = () => res(out); t.onerror = () => res(out); } catch (_) { res(out); } }); }
   };
@@ -1933,6 +1941,47 @@ function useSsBack(open, onClose) {
     };
   }, [open]);
 }
+/* v110 (K07): what is typed in a one-box editor (name, table box, table editor) or in the new journal note is kept on this device
+   until it is saved or thrown away on purpose. One entry for boxes; notes are kept per character. Both leave with the account. */
+const SS_BD = "ss-box-draft", SS_NN = "ss-newnote-draft", SS_BOX_DAYS = 7 * 86400000, SS_NN_DAYS = 30 * 86400000;
+let ssBoxCid = null;   /* the character on screen (never the sample) */
+const ssBoxAll = () => { try { const o = JSON.parse(localStorage.getItem(SS_BD) || "{}"); return o && typeof o === "object" && !Array.isArray(o) ? o : {}; } catch (_) { return {}; } };
+const ssBoxStore = o => { const now = Date.now(), ks = Object.keys(o).filter(k => o[k] && typeof o[k].text === "string" && now - (o[k].at || 0) < SS_BOX_DAYS).sort((a, b) => (o[b].at || 0) - (o[a].at || 0)).slice(0, 20), n = {}; ks.forEach(k => { n[k] = o[k]; });
+  if (ks.length) localStorage.setItem(SS_BD, JSON.stringify(n)); else localStorage.removeItem(SS_BD); };
+const ssBoxRead = (k, base) => { const d = ssBoxCid ? ssBoxAll()[ssBoxCid + "|" + k] : null; return d && d.base === base && Date.now() - (d.at || 0) < SS_BOX_DAYS && typeof d.text === "string" ? d.text : null; };
+const ssDraftOk = cid => { try { const q = JSON.stringify(String(cid)); return ["ss-chars", "ss-fallen"].some(k => (localStorage.getItem(k) || "").indexOf(q) >= 0); } catch (_) { return false; } };   /* never write typing back after its character left this device (sign-out) */
+const ssBoxWrite = (cid, k, base, text) => { if (!cid || !ssDraftOk(cid)) return false; try { const o = ssBoxAll(); o[cid + "|" + k] = { cid: cid, base: base, text: text, at: Date.now() }; ssBoxStore(o); return true; } catch (_) { return false; } };
+const ssBoxDrop = (cid, k) => { try { const o = ssBoxAll(); if (o[cid + "|" + k]) { delete o[cid + "|" + k]; ssBoxStore(o); } } catch (_) {} };
+/* typing kept for a character that is no longer on this device goes too (after Undo has run out, and once at start) */
+const ssDraftPurge = only => { const dead = (cid, at) => !ssDraftOk(cid) && (only ? cid === only : Date.now() - (at || 0) > 86400000); try { if (localStorage.getItem("ss-chars") == null && localStorage.getItem("ss-fallen") == null) return;
+  const o = ssBoxAll(); let ch = false; Object.keys(o).forEach(k => { if (!o[k] || dead(o[k].cid, o[k].at)) { delete o[k]; ch = true; } }); if (ch) ssBoxStore(o);
+  const nn = ssNewNotes(); ch = false; Object.keys(nn).forEach(k => { if (dead(k, nn[k] && nn[k].at)) { delete nn[k]; ch = true; } }); if (ch) { if (Object.keys(nn).length) localStorage.setItem(SS_NN, JSON.stringify(nn)); else localStorage.removeItem(SS_NN); }
+  ["ss-field-draft", "ss-note-draft"].forEach(k => { const d = JSON.parse(localStorage.getItem(k) || "null"); if (d && d.cid && dead(d.cid, d.at)) localStorage.removeItem(k); }); } catch (_) {} };
+setTimeout(() => ssDraftPurge(), 9000);
+/* a table row is recognised by what is in it (not by its number), so kept typing never turns up in another row: its first other filled box when
+   no other row has the same there, else everything else in the row; two rows that look the same get no id, and Back then saves instead */
+const ssRowIds = rows => { const R = (Array.isArray(rows) ? rows : []).map(a => (Array.isArray(a) ? a : []).map(v => v == null ? "" : String(v)));
+  return R.map((a, r) => c => { const i = a.findIndex((v, k) => k !== c && v.trim()); if (i >= 0 && !R.some((b, q) => q !== r && (b[i] || "") === a[i])) return "u" + ssHashStr(i + "=" + a[i]);
+    const all = b => { const o = b.slice(); while (o.length <= c) o.push(""); o[c] = ""; while (o.length && !o[o.length - 1].trim()) o.pop(); return JSON.stringify(o); }, me = all(a);
+    return R.some((b, q) => q !== r && all(b) === me) ? null : "f" + ssHashStr(me); }); };
+const ssNewNotes = () => { try { const o = JSON.parse(localStorage.getItem(SS_NN) || "{}"); return o && typeof o === "object" && !Array.isArray(o) ? o : {}; } catch (_) { return {}; } };
+const ssNewNoteGet = cid => { const e = cid ? ssNewNotes()[cid] : null; return e && typeof e.t === "string" && Date.now() - (e.at || 0) < SS_NN_DAYS ? e.t : ""; };
+const ssNewNotePut = (cid, t) => { if (!cid) return; try { const o = ssNewNotes(), had = !!o[cid]; if (String(t || "").trim() && ssDraftOk(cid)) o[cid] = { t: t, at: Date.now() }; else if (!had) return; else delete o[cid];
+  Object.keys(o).forEach(k => { if (!o[k] || Date.now() - (o[k].at || 0) >= SS_NN_DAYS) delete o[k]; });
+  if (Object.keys(o).length) localStorage.setItem(SS_NN, JSON.stringify(o)); else localStorage.removeItem(SS_NN); } catch (_) {} };
+/* keeps a draft of an open editor: written 0.4 s after typing stops, and at once when the app is hidden or closed or the editor goes away */
+function useSsBoxDraft(open, k, base, text) {
+  const live = useRef(null); const cid = useRef(null); if (open && cid.current == null) cid.current = ssBoxCid; if (!open) cid.current = null;
+  live.current = open && k && cid.current ? { cid: cid.current, k: k, base: base, text: text } : null;
+  const flush = () => { const x = live.current; if (!x) return false; if (x.text === x.base) { ssBoxDrop(x.cid, x.k); return false; } return ssBoxWrite(x.cid, x.k, x.base, x.text); };
+  const flushRef = useRef(flush); flushRef.current = flush;
+  useEffect(() => { if (!open) return; const t = setTimeout(() => flushRef.current(), 400); return () => clearTimeout(t); }, [open, text]);
+  useEffect(() => { if (!open) return; const h = () => { if (document.visibilityState === "hidden") flushRef.current(); }, ph = () => flushRef.current();
+    document.addEventListener("visibilitychange", h); window.addEventListener("pagehide", ph);
+    return () => { document.removeEventListener("visibilitychange", h); window.removeEventListener("pagehide", ph); }; }, [open]);
+  return { flush: flush, drop: () => { const x = live.current; live.current = null; if (x) ssBoxDrop(x.cid, x.k); } };
+}
+const SS_KEPT = "Not saved yet. Open it again to pick up where you left off.";
 window.ssHandleSheetPop = function () {
   if (window.__ssIgnorePops > 0) { window.__ssIgnorePops--; return true; }
   const e = ssSheetStack.pop(); if (e) { e.popped = true; e.close(); return true; }
@@ -2046,23 +2095,36 @@ function ssDownload(blob, fname) {
 async function ssBackupAll(opts) {
   const chars = (Array.isArray(window.__ssLiveChars) && window.__ssLiveChars) || store.get("ss-chars") || [], fallen = (Array.isArray(window.__ssLiveFallen) && window.__ssLiveFallen) || store.get("ss-fallen") || [];
   const out = { sheetmancerBackup: 2, exportedAt: new Date().toISOString(), characters: chars, fallen: fallen, theme: store.get("ss-theme") || null, album: [] };
+  let miss = 0; const nCh = chars.length + fallen.length;   /* v110 (K06): albums that could not be read are said out loud */
+  const said = shared => { const np = out.album.length, c1 = nCh + (nCh === 1 ? " character" : " characters");
+    if (miss) ssShowToast("Your backup holds " + c1 + (np ? " and " + np + (np === 1 ? " picture" : " pictures") : "") + ". " + (np ? "Some Photo Album pictures are" : "Photo Album pictures are") + " not in it, because they need internet. Make another backup when you're connected.", 12000);
+    else ssShowToast((shared ? "Backup ready: " : "Backup saved: ") + c1 + (np ? " and " + np + (np === 1 ? " picture" : " pictures") : "") + ".", 5000); };
+  let hasAcct = false; try { hasAcct = !!localStorage.getItem("ss-sync-uid"); } catch (_) {}
+  if (!(opts && opts.skipAlbum) && hasAcct && !(window.ssAuth && window.ssAuth.signedIn && window.ssAlbumList)) miss = nCh ? 1 : 0;   /* the account has not loaded yet */
   if (!(opts && opts.skipAlbum) && window.ssAuth && window.ssAuth.signedIn && window.ssAlbumList) {
     const seenAlb = Object.create(null);   /* review r2 D2-1: a shared album is backed up once, under its owner */
     for (const c of chars.concat(fallen)) {
       if (!c || !c.cid) continue;
       const ak = (typeof c.albumOf === "string" && c.albumOf) || c.cid;   /* review r3 D-1: keyed by album, not by character */
       if (seenAlb[ak]) continue; seenAlb[ak] = 1;
-      try { const r = await window.ssAlbumList(ak); const ph = (r && (r.photos || r.items || (Array.isArray(r) ? r : null))) || []; ph.forEach(function (x) { if (x && x.img) out.album.push({ charId: ak, img: x.img, w: x.w || 0, h: x.h || 0, ts: x.ts || 0 }); }); } catch (_) {}
+      if (navigator.onLine === false) { miss++; const cp = window.ssAlbumCacheGet && window.ssAlbumCacheGet(ak); (cp || []).forEach(function (x) { if (x && x.img) out.album.push({ charId: ak, img: x.img, w: x.w || 0, h: x.h || 0, ts: x.ts || 0 }); }); continue; }
+      try { const r = await window.ssAlbumList(ak); if (!r || !r.ok) miss++; const ph = (r && (r.photos || r.items || (Array.isArray(r) ? r : null))) || []; ph.forEach(function (x) { if (x && x.img) out.album.push({ charId: ak, img: x.img, w: x.w || 0, h: x.h || 0, ts: x.ts || 0 }); }); } catch (_) { miss++; }
     }
   }
+  if (!(opts && opts.skipAlbum)) { try {   /* v110: pictures of a restored backup that are still waiting to reach the account */
+    const hl = await ssIdb.now("capture", "albumhold"), own = Object.create(null), got = Object.create(null);
+    chars.concat(fallen).forEach(c => { if (c && c.cid) own[(typeof c.albumOf === "string" && c.albumOf) || c.cid] = 1; }); out.album.forEach(x => { got[x.charId + "|" + x.img] = 1; });
+    (Array.isArray(hl) ? hl : []).forEach(x => { if (x && x.img && own[x.charId] && !got[x.charId + "|" + x.img]) { got[x.charId + "|" + x.img] = 1; out.album.push({ charId: x.charId, img: x.img, w: x.w || 0, h: x.h || 0, ts: x.ts || 0 }); } });
+  } catch (_) {} }
+  if (miss) out.albumIncomplete = true;
   const d = new Date(), pad = n => String(n).padStart(2, "0");
   const fname = "Sheetmancer-backup-" + d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + ".json";
   const blob = new Blob([JSON.stringify(out)], { type: "application/json" });
   try {
     const file = new File([blob], fname, { type: "application/json" });
-    if (navigator.canShare && navigator.canShare({ files: [file] }) && /PWAShell|Android/i.test(navigator.userAgent || "")) { await navigator.share({ files: [file], title: "Sheetmancer backup" }); return { ok: true, n: chars.length + fallen.length, shared: true }; }
+    if (navigator.canShare && navigator.canShare({ files: [file] }) && /PWAShell|Android/i.test(navigator.userAgent || "")) { await navigator.share({ files: [file], title: "Sheetmancer backup" }); said(true); return { ok: true, n: chars.length + fallen.length, shared: true }; }
   } catch (e) { if (e && e.name === "AbortError") return { ok: false, cancelled: true }; }
-  ssDownload(blob, fname);
+  ssDownload(blob, fname); said(false);
   return { ok: true, n: chars.length + fallen.length };
 }
 
@@ -2884,7 +2946,8 @@ function EditableValue({
   forceEdit,
   onClose,
   noTranslate,
-  title
+  title,
+  dk
 }) {
   const [ed, setEd] = useState(false);
   const [d, setD] = useState(value);
@@ -2914,21 +2977,37 @@ function EditableValue({
     if (ed && r.current) r.current.focus();
   }, [ed]);
   const ssUnreadV = /^\(couldn't read this\)$/.test(String(value == null ? "" : value));
+  const bv = ssUnreadV ? "" : String(value == null ? "" : value);
+  const baseRef = useRef(bv);   /* v110 (K07): the text this editor opened with */
+  if (!ed) baseRef.current = bv;
+  const edRef = useRef(false);
   useEffect(() => {
+    if (edRef.current && String(d == null ? "" : d) !== baseRef.current) return;   /* v110: never replace what is being typed */
     setD(ssUnreadV ? "" : value);   /* UX-08: an unreadable value opens as an empty box, not the placeholder text */
+    if (edRef.current) baseRef.current = bv;
   }, [value]);
+  React.useLayoutEffect(() => { edRef.current = ed; if (!ed) return; baseRef.current = bv; const t = dk ? ssBoxRead(dk, bv) : null; if (t != null) setD(t); }, [ed]);
+  const box = useSsBoxDraft(ed, dk, baseRef.current, String(d == null ? "" : d));
+  const keepBox = () => {   /* Android Back: keep the typing, stay on the page */
+    if (String(d == null ? "" : d) === baseRef.current) { cancelEdit(); return; }
+    if (!dk || !box.flush()) { commit(); return; }   /* no draft possible here (sample, storage full): Back saves */
+    ssShowToast(SS_KEPT, 6000); setD(ssUnreadV ? "" : value); setEd(false); if (onClose) onClose();
+  };
+  useSsBack(ed, () => keepBox());
   useEffect(() => {
     if (forceEdit) setEd(true);
   }, [forceEdit]);
   const commit = () => {
+    box.drop();
     onChange(d);
     setEd(false);
     if (onClose) onClose();
   };
   const str = String(value == null ? "" : value);
   const longText = str.length > 90 || str.indexOf("\n") >= 0;
-  const cancelEdit = () => { setD(value); setEd(false); if (onClose) onClose(); };
+  const cancelEdit = () => { box.drop(); setD(ssUnreadV ? "" : value); setEd(false); if (onClose) onClose(); };
   if (ed) return ReactDOM.createPortal(/*#__PURE__*/React.createElement("div", {
+    "data-ss-busy": "field",
     style: { position: "fixed", top: 0, left: 0, right: 0, bottom: 0, zIndex: 100500, background: T.bg, display: "flex", flexDirection: "column", paddingTop: "calc(env(safe-area-inset-top, 0px) + 10px)", paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 10px)" }
   }, /*#__PURE__*/React.createElement("div", {
     style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, padding: "4px 14px 10px", borderBottom: `1px solid ${T.borderLight}` }
@@ -6574,6 +6653,7 @@ function VerifyModal({
     onChange: v => onEdit(it, v),
     T: T,
     title: it.label,
+    dk: "v:" + it.key,
     forceEdit: editKey === it.key,
     onClose: () => setEditKey(null),
     style: {
@@ -7170,7 +7250,13 @@ function TableEditModal(props) {
       cols: (Array.isArray(props.columns) ? props.columns : []).map(function (c) { return c == null ? "" : String(c); }),
       rows: (Array.isArray(props.rows) ? props.rows : []).map(function (r) { return Array.isArray(r) ? r.map(function (c) { return c == null ? "" : String(c); }) : []; }) };
   };
-  var stt = useState(mk);
+  var base0 = useRef(null); if (base0.current == null) base0.current = JSON.stringify(mk());
+  var bdk = "T:" + props.fid;
+  var stt = useState(function () { var t = ssBoxRead(bdk, base0.current); if (t) { try { var o = JSON.parse(t); if (o && Array.isArray(o.cols) && Array.isArray(o.rows)) return o; } catch (_) {} } return mk(); });   /* v110 (K07) */
+  var dirtyT = JSON.stringify(stt[0]);
+  var box = useSsBoxDraft(true, bdk, base0.current, dirtyT);
+  var askSt = useState(false);
+  useSsBack(true, function () { if (dirtyT === base0.current) { props.onClose(); return; } if (box.flush()) ssShowToast(SS_KEPT, 6000); else { save(); return; } props.onClose(); });
   var d = stt[0], setD = stt[1];
   var nCol = d.cols.length;
   for (var i = 0; i < d.rows.length; i++) if (d.rows[i].length > nCol) nCol = d.rows[i].length;
@@ -7209,12 +7295,19 @@ function TableEditModal(props) {
     })(br);
   }
   var save = function () {
+    box.drop();
     props.onSave(d.title, d.cols.slice(0, nCol), d.rows.map(function (row) { return pad(row, nCol).slice(0, nCol); }));
     props.onClose();
   };
-  return ReactDOM.createPortal(h("div", { style: { position: "fixed", top: 0, left: 0, right: 0, bottom: "var(--ss-kb, 0px)", zIndex: 100460, background: T.bg, display: "flex", flexDirection: "column", paddingTop: "calc(env(safe-area-inset-top, 0px) + 10px)", paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 10px)" } },
+  return ReactDOM.createPortal(h("div", { "data-ss-busy": "field", style: { position: "fixed", top: 0, left: 0, right: 0, bottom: "var(--ss-kb, 0px)", zIndex: 100460, background: T.bg, display: "flex", flexDirection: "column", paddingTop: "calc(env(safe-area-inset-top, 0px) + 10px)", paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 10px)" } },
     h("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, padding: "4px 14px 10px", borderBottom: "1px solid " + T.borderLight, flex: "none" } },
-      h("button", { onClick: props.onClose, className: "ss-press", style: { minHeight: 44, padding: "8px 15px", background: "none", border: "1px solid " + T.borderLight, borderRadius: 10, cursor: "pointer", fontSize: 14, color: T.textSoft, fontFamily: "'Cinzel',Georgia,serif", flexShrink: 0 } }, "Cancel"),
+      askSt[0] ? h("div", { role: "alertdialog", "aria-modal": "true", "aria-label": "Discard your changes?", style: { position: "absolute", left: 12, right: 12, top: "calc(env(safe-area-inset-top, 0px) + 64px)", zIndex: 5, background: T.surface, border: T.frame || ("2px solid " + T.borderLight), borderRadius: 14, padding: "16px 16px 14px", boxShadow: "0 10px 30px rgba(0,0,0,0.45)" } },
+        h("div", { style: { fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: 16, color: T.accent, marginBottom: 6 } }, "Discard your changes?"),
+        h("div", { style: { fontSize: 14, color: T.textSoft, lineHeight: 1.5, marginBottom: 14 } }, "What you changed in this table hasn't been saved."),
+        h("div", { style: { display: "flex", gap: 10 } },
+          h("button", { onClick: function () { askSt[1](false); }, autoFocus: true, className: "ss-press", style: { flex: 1, minHeight: 44, padding: 10, background: T.metalGrad, border: "none", borderRadius: 10, cursor: "pointer", color: T.bg, fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: 14 } }, "Keep editing"),
+          h("button", { onClick: function () { box.drop(); props.onClose(); }, className: "ss-press", style: { flex: 1, minHeight: 44, padding: 10, background: "none", border: "1px solid " + T.borderLight, borderRadius: 10, cursor: "pointer", color: T.textSoft, fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: 14 } }, "Discard"))) : null,
+      h("button", { onClick: function () { if (dirtyT !== base0.current) askSt[1](true); else { box.drop(); props.onClose(); } }, className: "ss-press", style: { minHeight: 44, padding: "8px 15px", background: "none", border: "1px solid " + T.borderLight, borderRadius: 10, cursor: "pointer", fontSize: 14, color: T.textSoft, fontFamily: "'Cinzel',Georgia,serif", flexShrink: 0 } }, "Cancel"),
       h("span", { style: { fontSize: 14, fontWeight: 700, color: T.accent, fontFamily: "'Cinzel',Georgia,serif", letterSpacing: 1 } }, "Edit Table"),
       h("button", { onClick: save, className: "ss-press", style: { minHeight: 44, padding: "8px 20px", background: T.metalGrad, border: "none", borderRadius: 10, cursor: "pointer", fontSize: 14, fontWeight: 700, color: T.bg, fontFamily: "'Cinzel',Georgia,serif", flexShrink: 0 } }, "✓ Save")
     ),
@@ -7281,13 +7374,14 @@ function TableField(props) {
   }, [nCol, rows.length]);
   var baseCell = { padding: 0, borderRight:   /* v94 (R4-08): the cell text itself is the 44 px tap target */ "1px solid " + T.borderLight, borderBottom: "1px solid " + T.borderLight, verticalAlign: "top", minWidth: 60, maxWidth: 240 };
   var stick = { position: "sticky", left: 0, zIndex: 1, background: T.surface };
+  var rowIds = ssRowIds(rows);   /* v110 (K07) */
   var headCells = [];
   for (var hcx = 0; hcx < nCol; hcx++) {
     (function (c) {
       var first = c === 0;
       var st = Object.assign({}, baseCell, { borderBottom: "2px solid " + T.accent }, first ? Object.assign({}, stick, { zIndex: 2 }) : {});
       headCells.push(h("th", { key: "h" + c, style: st }, h("div", { style: { display: "flex", alignItems: "center", gap: 4 } },
-        h("div", { style: { flex: 1, minWidth: 0 } }, h(EditableValue, { value: ssCellShow(cols[c]), onChange: function (v) { setCol(c, v); }, T: T, placeholder: "–", noTranslate: true, style: { fontSize: 12, fontWeight: 700, letterSpacing: 0.5, textTransform: "uppercase", color: T.label, borderBottom: "none", display: "block", minHeight: 44, padding: "13px 9px", boxSizing: "border-box", fontFamily: "'Cinzel',Georgia,serif" } })),
+        h("div", { style: { flex: 1, minWidth: 0 } }, h(EditableValue, { dk: "h:" + f.id + ":" + c + "/" + nCol, value: ssCellShow(cols[c]), onChange: function (v) { setCol(c, v); }, T: T, placeholder: "–", noTranslate: true, style: { fontSize: 12, fontWeight: 700, letterSpacing: 0.5, textTransform: "uppercase", color: T.label, borderBottom: "none", display: "block", minHeight: 44, padding: "13px 9px", boxSizing: "border-box", fontFamily: "'Cinzel',Georgia,serif" } })),
         null /* inline delete-column × removed (accidental taps, no confirm/undo) — delete columns via ⋮ → Edit */
       )));
     })(hcx);
@@ -7302,7 +7396,7 @@ function TableField(props) {
         (function (c) {
           var first = c === 0;
           var st = Object.assign({}, baseCell, first ? stick : {});
-          cells.push(h("td", { key: "c" + r + "_" + c, style: st }, h(EditableValue, { value: ssCellShow(rowArr[c]), onChange: function (v) { setCell(r, c, v); }, T: T, placeholder: "–", noTranslate: true, style: { fontSize: 14, color: T.text, borderBottom: "none", display: "block", minHeight: 44, padding: "12px 9px", boxSizing: "border-box", fontFamily: "'EB Garamond',Georgia,serif", fontVariantNumeric: "lining-nums tabular-nums", fontWeight: first ? 700 : 600 } })));
+          cells.push(h("td", { key: "c" + r + "_" + c, style: st }, h(EditableValue, { dk: rowIds[r] && rowIds[r](c) ? "c:" + f.id + ":" + ssHashStr(String(cols[c] || "") + c) + ":" + rowIds[r](c) : undefined, value: ssCellShow(rowArr[c]), onChange: function (v) { setCell(r, c, v); }, T: T, placeholder: "–", noTranslate: true, style: { fontSize: 14, color: T.text, borderBottom: "none", display: "block", minHeight: 44, padding: "12px 9px", boxSizing: "border-box", fontFamily: "'EB Garamond',Georgia,serif", fontVariantNumeric: "lining-nums tabular-nums", fontWeight: first ? 700 : 600 } })));
         })(bcx);
       }
       /* trailing delete-row × cell removed — rows are deleted via ⋮ → Edit (cancelable, with Undo) */
@@ -7313,7 +7407,7 @@ function TableField(props) {
   var ctrlBtn = { background: "none", border: "1px dashed " + T.borderLight, borderRadius: 8, color: T.textMuted, cursor: "pointer", fontSize: 12, fontWeight: 700, letterSpacing: 0.5, textTransform: "uppercase", padding: "7px 14px", minHeight: 44, fontFamily: "'Cinzel',Georgia,serif" };
   return h("div", { id: props.elId, className: props.hl ? "ss-jump" : undefined, style: { padding: "14px 2px 16px", borderBottom: "1px solid " + T.borderLight } },
     h("div", { style: { display: "flex", alignItems: "center", gap: 8, marginBottom: 8 } },
-      h("div", { style: { flex: 1, minWidth: 0 } }, h(EditableValue, { value: f.title == null ? "" : f.title, onChange: function (v) { updateField(si, fi, "title", v); }, T: T, placeholder: "Table", noTranslate: true, style: { fontSize: 13, fontWeight: 700, letterSpacing: 1, textTransform: "uppercase", color: T.accent, borderBottom: "none", fontFamily: "'Cinzel',Georgia,serif" } })),
+      h("div", { style: { flex: 1, minWidth: 0 } }, h(EditableValue, { dk: "t:" + f.id, value: f.title == null ? "" : f.title, onChange: function (v) { updateField(si, fi, "title", v); }, T: T, placeholder: "Table", noTranslate: true, style: { fontSize: 13, fontWeight: 700, letterSpacing: 1, textTransform: "uppercase", color: T.accent, borderBottom: "none", fontFamily: "'Cinzel',Georgia,serif" } })),
       h(FieldMenu, { T: T, k: "t" + si + "_" + fi, menuKey: props.menuKey, setMenuKey: props.setMenuKey, onEdit: function () { setEditing(true); }, onMoveUp: function () { moveField(si, fi, -1); }, onMoveDown: function () { moveField(si, fi, 1); }, onMoveToSection: (sectionsLen > 1 && setMoveItem) ? (function () { setMoveItem({ si: si, fi: fi }); }) : null, moveToLabel: "Move to section…", onDelete: function () { delField(si, fi); }, deleteLabel: "Delete table", canUp: props.canUp, canDown: props.canDown })
     ),
     h("div", { style: { position: "relative" } },
@@ -7328,7 +7422,7 @@ function TableField(props) {
       h("button", { onClick: addRow, className: "ss-press", style: ctrlBtn }, "+ Add row"),
       h("button", { onClick: addCol, className: "ss-press", style: ctrlBtn }, "+ Add column")
     ),
-    editing ? h(TableEditModal, { T: T, title: f.title, columns: cols, rows: rows, onSave: function (t, c, r) { updateField(si, fi, "title", t); updateField(si, fi, "columns", c); updateField(si, fi, "rows", r); }, onClose: function () { setEditing(false); } }) : null
+    editing ? h(TableEditModal, { T: T, fid: f.id, title: f.title, columns: cols, rows: rows, onSave: function (t, c, r) { updateField(si, fi, "title", t); updateField(si, fi, "columns", c); updateField(si, fi, "rows", r); }, onClose: function () { setEditing(false); } }) : null
   );
 }
 
@@ -8163,10 +8257,12 @@ function Toast({
   T,
   msg,
   onUndo,
-  undoLabel
+  undoLabel,
+  busy
 }) {
   if (!msg) return null;
   return /*#__PURE__*/React.createElement("div", {
+    "data-ss-busy": busy ? "undo" : undefined,   /* v110: a sync refresh waits while Undo is offered */
     role: "status",
     "aria-live": "polite",
     "aria-atomic": "true",
@@ -8296,14 +8392,16 @@ function AlbumPage({ T, charId, signedIn }) {
   }, []);
   const load = function () {
     if (!signedIn || !charId || !window.ssAlbumList) { setPhotos([]); setLoadErr(false); return; }
-    setLoadErr(false);
+    setLoadErr(navigator.onLine === false ? "offline" : false);
     window.ssAlbumList(charId).then(function (res) {
       if (!mounted.current) return;
       if (res && res.ok) { const gone = ssPendDelIds(); setPhotos((res.photos || []).filter(function (x) { return !gone[x.id]; })); ssPendDelDrain(); }   /* v95 (item 108) */
       else if (res && res.reason === "signin") setPhotos([]);
-      else { setPhotos([]); setLoadErr(true); }
-    }, function () { if (mounted.current) { setPhotos([]); setLoadErr(true); } });
+      else setLoadErr(res && res.reason === "offline" ? "offline" : true);   /* v110 (K06): what was already loaded stays on screen */
+    }, function () { if (mounted.current) setLoadErr(true); });
   };
+  const loadRef = useRef(load); loadRef.current = load;
+  useEffect(function () { var on = function () { setTimeout(function () { if (mounted.current) loadRef.current(); }, 1200); }; window.addEventListener("online", on); return function () { window.removeEventListener("online", on); }; }, []);
   useEffect(function () {
     var cached = (signedIn && window.ssAlbumCacheGet) ? window.ssAlbumCacheGet(charId) : null;
     if (cached != null) { var _gone = ssPendDelIds(); cached = cached.filter(function (x) { return x && !_gone[x.id]; }); }   /* v95 (item 108) */
@@ -8323,6 +8421,7 @@ function AlbumPage({ T, charId, signedIn }) {
     var files = Array.prototype.slice.call(fileList || []).filter(function (f) { return f && ((f.type && f.type.indexOf("image/") === 0) || isHeicFile(f)); });
     if (!files.length) return;
     if (!signedIn) { setShowSignIn(true); return; }
+    if (navigator.onLine === false) { ssShowToast("Adding a photo needs internet. Please try again when you're connected.", 6000); return; }   /* v110 (K06) */
     var have = (photos || []).length, room = CAP_CHAR - have;
     if (room <= 0) { ssShowToast("This album's full. Remove a photo to add another."); return; }
     try {
@@ -8339,10 +8438,11 @@ function AlbumPage({ T, charId, signedIn }) {
       try { jpeg = await fileToScanJpeg(toAdd[i], MAXDIM, QUALITY); }
       catch (err) { ssShowToast("Couldn't prepare that photo. If it's an iPhone HEIC image, save it as JPEG (or pick a screenshot) and try again."); continue; }
       var d = await imgDims(jpeg), res2;
-      try { res2 = await window.ssAlbumAdd(charId, { img: jpeg, w: d.w, h: d.h }); }
+      try { res2 = await Promise.race([window.ssAlbumAdd(charId, { img: jpeg, w: d.w, h: d.h }), new Promise(function (ok) { setTimeout(function () { ok({ ok: false, reason: "slow" }); }, 25000); })]); }   /* v110 (K06): never "Preparing" for ever */
       catch (e) { res2 = { ok: false }; }
       if (res2 && res2.ok && res2.photo) added.push(res2.photo);
       else if (res2 && res2.reason === "signin") { ssShowToast("Please sign in to save photos."); break; }
+      else if (res2 && res2.reason === "slow") { ssShowToast("Your connection is very slow. Your photo may still arrive. If it isn't in the album in a few minutes, add it again.", 9000); break; }
       else ssShowToast("That photo didn't save. Please try again.");
     }
     if (mounted.current) {
@@ -8409,7 +8509,7 @@ function AlbumPage({ T, charId, signedIn }) {
   const grid = /*#__PURE__*/React.createElement("div", { style: { display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8 } }, (photos || []).map(function (ph, i) { return /*#__PURE__*/React.createElement("button", { key: ph.id, onClick: function () { setLightIdx(i); }, className: "ss-press", "aria-label": "View photo", style: { position: "relative", padding: 0, border: "1px solid " + T.borderLight, borderRadius: 10, overflow: "hidden", cursor: "pointer", aspectRatio: "1 / 1", background: T.accentFaint, backgroundImage: "url(" + ph.img + ")", backgroundSize: "cover", backgroundPosition: "center", boxShadow: T.cardShadow } }); }));
   const countLine = /*#__PURE__*/React.createElement("div", { style: { textAlign: "center", fontSize: 12, color: T.textMuted, letterSpacing: 0.5 } }, (photos || []).length + " / " + CAP_CHAR + " photos");
   const loadingBody = /*#__PURE__*/React.createElement("div", { style: { display: "flex", flexDirection: "column", alignItems: "center", gap: 12, padding: "30px 0" } }, /*#__PURE__*/React.createElement("div", { "aria-hidden": true, style: { width: 34, height: 34, borderRadius: "50%", border: "3px solid " + T.borderLight, borderTopColor: T.accent, animation: "ssSpin 0.9s linear infinite" } }), /*#__PURE__*/React.createElement("div", { style: { fontSize: 13, color: T.textMuted } }, "Loading your album…"));
-  const errBody = /*#__PURE__*/React.createElement("div", { style: { textAlign: "center", padding: "24px 0", color: T.textMuted } }, /*#__PURE__*/React.createElement("p", { style: { fontSize: 14, lineHeight: 1.5, margin: "0 0 12px" } }, "Couldn't load your album just now."), /*#__PURE__*/React.createElement("button", { onClick: function () { setPhotos(null); load(); }, className: "ss-press", style: { padding: "10px 18px", borderRadius: 10, border: "1px solid " + T.accent, background: T.accentFaint, color: T.accent, fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, cursor: "pointer" } }, "Try again"));
+  const errBody = /*#__PURE__*/React.createElement("div", { style: { textAlign: "center", padding: "24px 0", color: T.textMuted } }, /*#__PURE__*/React.createElement("p", { style: { fontSize: 14, lineHeight: 1.5, margin: "0 0 12px" } }, loadErr === "offline" ? "Your Photo Album needs internet. Any pictures you added are safe in your account, and they'll show here once you're connected." : "Couldn't load your album just now. Any pictures you added are safe in your account."), /*#__PURE__*/React.createElement("button", { onClick: function () { setPhotos(null); load(); }, className: "ss-press", style: { padding: "10px 18px", borderRadius: 10, border: "1px solid " + T.accent, background: T.accentFaint, color: T.accent, fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, cursor: "pointer" } }, "Try again"));
   const signedOutBody = /*#__PURE__*/React.createElement("div", { style: { textAlign: "center", padding: "8px 0" } }, blurb, /*#__PURE__*/React.createElement("p", { style: { fontSize: 13.5, color: T.textMuted, lineHeight: 1.55, margin: "8px auto 16px", maxWidth: 420 } }, "Your album lives in your free account so it can sync across your devices. Sign in to start it."), /*#__PURE__*/React.createElement("button", { onClick: function () { setShowSignIn(true); }, className: "ss-press", style: { padding: "12px 22px", borderRadius: 11, border: "1.5px solid " + T.accent, background: T.accentFaint, color: T.accent, fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: 14, cursor: "pointer" } }, "Sign in"));
   const lightbox = (lightIdx != null && (photos || [])[lightIdx]) ? ReactDOM.createPortal(/*#__PURE__*/React.createElement("div", { onClick: function () { setLightIdx(null); }, style: { position: "fixed", inset: 0, background: "rgba(0,0,0,0.92)", zIndex: 100700, display: "flex", alignItems: "center", justifyContent: "center", padding: 16 } }, /*#__PURE__*/React.createElement("button", { onClick: function (e) { e.stopPropagation(); setLightIdx(null); }, "aria-label": "Close", style: { position: "absolute", top: "calc(env(safe-area-inset-top,0px) + 12px)", right: 14, width: 40, height: 40, borderRadius: "50%", border: "none", background: "rgba(255,255,255,0.14)", color: "#fff", fontSize: 20, cursor: "pointer" } }, "✕"), /*#__PURE__*/React.createElement("img", { src: (photos[lightIdx]).img, alt: "Album photo", onClick: function (e) { e.stopPropagation(); }, style: { maxWidth: "94vw", maxHeight: "72vh", objectFit: "contain", borderRadius: 8, boxShadow: "0 8px 30px rgba(0,0,0,0.6)" } }), (photos.length > 1) ? /*#__PURE__*/React.createElement("button", { onClick: function (e) { e.stopPropagation(); setLightIdx(function (x) { return (x + photos.length - 1) % photos.length; }); }, "aria-label": "Previous photo", style: { position: "absolute", left: 8, top: "50%", transform: "translateY(-50%)", width: 44, height: 44, borderRadius: "50%", border: "none", background: "rgba(255,255,255,0.14)", color: "#fff", fontSize: 22, cursor: "pointer" } }, "‹") : null, (photos.length > 1) ? /*#__PURE__*/React.createElement("button", { onClick: function (e) { e.stopPropagation(); setLightIdx(function (x) { return (x + 1) % photos.length; }); }, "aria-label": "Next photo", style: { position: "absolute", right: 8, top: "50%", transform: "translateY(-50%)", width: 44, height: 44, borderRadius: "50%", border: "none", background: "rgba(255,255,255,0.14)", color: "#fff", fontSize: 22, cursor: "pointer" } }, "›") : null, /*#__PURE__*/React.createElement("div", { style: { position: "absolute", left: 0, right: 0, bottom: "calc(env(safe-area-inset-bottom,0px) + 18px)", display: "flex", justifyContent: "center", gap: 10 } }, /*#__PURE__*/React.createElement("button", { onClick: async function (e) { e.stopPropagation(); try { var rec = photos[lightIdx]; if (!rec || !rec.img) return; var blob = await (await fetch(rec.img)).blob(); var fname = "sheetmancer-photo-" + (lightIdx + 1) + ".jpg"; var file = null; try { file = new File([blob], fname, { type: blob.type || "image/jpeg" }); } catch (_) {} if (file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: "Sheetmancer photo" }); return; } catch (err) { if (err && err.name === "AbortError") return; } } var url = URL.createObjectURL(blob); var a = document.createElement("a"); a.href = url; a.download = fname; a.click(); setTimeout(function () { URL.revokeObjectURL(url); }, 4000); try { ssShowToast("Photo saved"); } catch (_) {} } catch (_) { try { ssShowToast("Couldn't save the photo, please try again"); } catch (_) {} } }, className: "ss-press", style: { display: "inline-flex", alignItems: "center", gap: 7, padding: "10px 18px", borderRadius: 11, border: "1px solid rgba(255,255,255,0.35)", background: "rgba(255,255,255,0.14)", color: "#fff", fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: 13.5, cursor: "pointer" } }, "Save"), /*#__PURE__*/React.createElement("button", { onClick: function (e) { e.stopPropagation(); askRemove(photos[lightIdx]); }, className: "ss-press", style: { display: "inline-flex", alignItems: "center", gap: 7, padding: "10px 18px", borderRadius: 11, border: "1px solid rgba(255,120,110,0.7)", background: "rgba(208,96,92,0.20)", color: "#ffb4ad", fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: 13.5, cursor: "pointer" } }, /*#__PURE__*/React.createElement(CatIcon, { name: "trash", size: 17, color: "#ffb4ad" }), "Remove photo"))), document.body) : null;
   const busyOverlay = busy ? ReactDOM.createPortal(/*#__PURE__*/React.createElement("div", { style: { position: "fixed", inset: 0, zIndex: 100750, background: "rgba(0,0,0,0.55)", display: "flex", alignItems: "center", justifyContent: "center", padding: 24 } }, /*#__PURE__*/React.createElement("div", { style: { background: T.surface, border: T.frame || ("2px solid " + T.borderLight), borderRadius: 16, padding: "24px 22px", maxWidth: 300, width: "100%", textAlign: "center", boxShadow: T.surfaceShadow } }, /*#__PURE__*/React.createElement("div", { "aria-hidden": true, style: { width: 44, height: 44, borderRadius: "50%", border: "3px solid " + T.borderLight, borderTopColor: T.accent, animation: "ssSpin 0.9s linear infinite", margin: "0 auto 14px" } }), /*#__PURE__*/React.createElement("div", { role: "status", "aria-live": "polite", style: { fontFamily: "'Cinzel',Georgia,serif", fontSize: 15, fontWeight: 700, color: T.accent } }, "Preparing your photo…"), /*#__PURE__*/React.createElement("div", { style: { fontSize: 12.5, color: T.textSoft, lineHeight: 1.5, marginTop: 6 } }, busyMsg ? (busyMsg + " · ") : "", "Phone photos can take a few seconds each. Please keep this screen open."))), document.body) : null;
@@ -8417,11 +8517,11 @@ function AlbumPage({ T, charId, signedIn }) {
   const undoBar = /*#__PURE__*/React.createElement(Toast, { T: T, msg: undoRec ? "Photo removed" : null, onUndo: undoRec ? undoRemove : null });
   const signInModal = showSignIn ? /*#__PURE__*/React.createElement(SignInSheet, { T: T, onClose: function () { setShowSignIn(false); } }) : null;
   const main = !signedIn ? signedOutBody
+    : (photos === null || !photos.length) && loadErr ? errBody
     : photos === null ? loadingBody
-    : loadErr ? errBody
     : ((photos || []).length === 0
         ? /*#__PURE__*/React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 12 } }, blurb, addBtn)
-        : /*#__PURE__*/React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 12 } }, grid, countLine, addBtn, atCap ? /*#__PURE__*/React.createElement("div", { style: { textAlign: "center", fontSize: 12, color: T.textMuted, fontStyle: "italic" } }, "Album full. Remove a photo to add another.") : null));
+        : /*#__PURE__*/React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 12 } }, grid, loadErr ? /*#__PURE__*/React.createElement("div", { style: { textAlign: "center", fontSize: 14, color: T.textSoft, lineHeight: 1.5 } }, loadErr === "offline" ? "No connection right now. These are the pictures already loaded." : "Couldn't refresh the album just now. These are the pictures already loaded.") : null, countLine, addBtn, atCap ? /*#__PURE__*/React.createElement("div", { style: { textAlign: "center", fontSize: 12, color: T.textMuted, fontStyle: "italic" } }, "Album full. Remove a photo to add another.") : null));
   return /*#__PURE__*/React.createElement("div", { style: { padding: "22px 18px 120px", display: "flex", flexDirection: "column", gap: 14 } }, header, inputs, main, lightbox, busyOverlay, addSheet, undoBar, signInModal);
 }
 /* v94 (P2-13): the first whole character of a name (an emoji, a flag, an accented letter), never half of one. */
@@ -8519,7 +8619,13 @@ function CharacterScreen({
   useEffect(function () { if (!data.cid) setData(function (p) { return p.cid ? p : Object.assign({}, p, { cid: cidRef.current }); }); }, []);
   const _ssAlbumAuth = useSsAuth();
   const signedIn = !!(_ssAlbumAuth && _ssAlbumAuth.signedIn);
-  const [noteInput, setNoteInput] = useState("");
+  const nnCid = data && data.cid && !data.isSample ? data.cid : null; ssBoxCid = nnCid;
+  const [noteInput, setNoteInput] = useState(() => ssNewNoteGet(nnCid));   /* v110 (K07): a new note not added yet is still here next time */
+  const nnRef = useRef(null); nnRef.current = { c: nnCid, t: noteInput };
+  useEffect(() => { const t = setTimeout(() => ssNewNotePut(nnCid, noteInput), 400); return () => clearTimeout(t); }, [noteInput, nnCid]);
+  useEffect(() => { const w = () => { const x = nnRef.current; if (x) ssNewNotePut(x.c, x.t); }, h = () => { if (document.visibilityState === "hidden") w(); };
+    document.addEventListener("visibilitychange", h); window.addEventListener("pagehide", w);
+    return () => { document.removeEventListener("visibilitychange", h); window.removeEventListener("pagehide", w); w(); }; }, []);
   const [noteEdit, setNoteEdit] = useState(null);   /* v94 (P1-12): { id, text } of the entry being changed */
   const noteRef = useRef(null);
   const [editing, setEditing] = useState(false);
@@ -8812,7 +8918,7 @@ function CharacterScreen({
         }]
       };
     });
-    setNoteInput("");
+    setNoteInput(""); ssNewNotePut(nnCid, "");
   };
   /* v94 (P1-12): change a journal entry. Same paths as other edits (snap for Undo, setData saves and syncs).
      "edited" tells sync which copy of an entry is newer when two devices disagree.
@@ -9128,7 +9234,7 @@ function CharacterScreen({
     const nSec = members.length;
     const nFld = members.reduce((a, i) => a + ((data.sections[i] && data.sections[i].fields.filter(f => f.type !== "header" && f.type !== "table").length) || 0), 0);
     setMenuKey(null);
-    askConfirm("Delete category?", "Are you sure? The “" + label + "” category (" + nSec + " section" + (nSec === 1 ? "" : "s") + " and " + nFld + " field" + (nFld === 1 ? "" : "s") + ") will be permanently deleted.", () => { removeSections(members); showToast('"' + label + '" deleted', true); });
+    askConfirm("Delete category?", "Are you sure? The “" + label + "” category (" + nSec + " section" + (nSec === 1 ? "" : "s") + " and " + nFld + " field" + (nFld === 1 ? "" : "s") + ") will be deleted.", () => { removeSections(members); showToast('"' + label + '" deleted', true); });
   };
   const moveCategory = (cat, dir) => {
     setMenuKey(null);
@@ -9649,6 +9755,7 @@ function CharacterScreen({
       gap: 6
     }
   }, /*#__PURE__*/React.createElement(EditableValue, {
+    dk: "name",
     value: data.name,
     onChange: updateName,
     noTranslate: true,
@@ -9677,6 +9784,7 @@ function CharacterScreen({
       gap: 6
     }
   }, /*#__PURE__*/React.createElement(EditableValue, {
+    dk: "system",
     value: data.system,
     onChange: updateSystem,
     T: T,
@@ -10347,22 +10455,25 @@ const ssAlbumGc = () => {
   ssGcBusy = true;
   (async () => { const done = {};
     for (const e of q0) {
-      if (Date.now() - (e.at || 0) > 30 * 86400000) { done[e.cid + "|" + e.uid] = 1; continue; }   /* too old: given up */
+      if (Date.now() - (e.at || 0) > 30 * 86400000) { done[e.cid + "|" + e.uid + "|" + e.at] = 1; continue; }   /* too old: given up */
       if (e.uid !== uid) continue;
-      if (live[e.cid]) continue;   /* a character with this album is on this device (not saved yet, or back again): wait */
+      if (e.due && Date.now() < e.due && e.due - Date.now() < 3600000) continue;   /* v110 (K05): Undo is still offered */
+      if (live[e.cid]) { if (Date.now() - (e.at || 0) > 60000) done[e.cid + "|" + e.uid + "|" + e.at] = 1; continue; }   /* a character with this album is on this device: not saved yet (wait), or back again (v110: forget the cleanup) */
       try { const r = await window.ssAlbumList(e.cid); if (!r || !r.ok) continue; const ph = r.photos || []; let bad = 0;
-        for (const x of ph) { try { const d = await window.ssAlbumDelete(x.id); if (!d || !d.ok) bad++; } catch (_) { bad++; } }
-        if (!bad) done[e.cid + "|" + e.uid] = 1; } catch (_) {}
+        for (const x of ph) { if (!ssGcRead().some(y => y.cid === e.cid && y.uid === e.uid)) { bad++; break; } try { const d = await window.ssAlbumDelete(x.id); if (!d || !d.ok) bad++; } catch (_) { bad++; } }
+        if (!bad) done[e.cid + "|" + e.uid + "|" + e.at] = 1; } catch (_) {}
     }
-    ssGcWrite(ssGcRead().filter(x => !done[x.cid + "|" + x.uid]));
+    ssGcWrite(ssGcRead().filter(x => !done[x.cid + "|" + x.uid + "|" + x.at]));
   })().finally(() => { ssGcBusy = false; });
 };
-const ssGcQueue = key => { let uid = window.ssAlbumUid ? window.ssAlbumUid() : null; if (!uid) { try { uid = localStorage.getItem("ss-sync-uid") || null; } catch (_) {} }   /* review r1 M8: before Firebase has loaded */ if (!key || !uid) return; const q = ssGcRead(); if (!q.some(x => x.cid === key && x.uid === uid)) { q.push({ cid: key, uid: uid, at: Date.now() }); ssGcWrite(q); } setTimeout(ssAlbumGc, 300); };
+const SS_DEL_UNDO = 10000;
+const ssGcCancel = key => { if (!key) return; const q = ssGcRead(), b = q.filter(x => x.cid !== key); if (b.length !== q.length) ssGcWrite(b); };   /* v110 (K05): the character is back, its pictures stay */
+const ssGcQueue = (key, wait) => { let uid = window.ssAlbumUid ? window.ssAlbumUid() : null; if (!uid) { try { uid = localStorage.getItem("ss-sync-uid") || null; } catch (_) {} }   /* review r1 M8: before Firebase has loaded */ if (!key || !uid) return; const q = ssGcRead().filter(x => !(x.cid === key && x.uid === uid)); q.push({ cid: key, uid: uid, at: Date.now(), due: Date.now() + (wait || 0) }); ssGcWrite(q); setTimeout(ssAlbumGc, (wait || 0) + 300); };   /* v110: an older entry never keeps its old time */
 /* v93 (S6, review r1 M8): album pictures from a signed-out restore wait here even before Firebase has loaded (same key and
    shape the sync code drains after sign-in). */
-const ssHoldAlbumLocal = list => Promise.resolve(ssIdb.get("capture", "albumhold")).then(old => { const a = Array.isArray(old) ? old : [], seen = {}; a.forEach(x => { seen[x.charId + "|" + x.img] = 1; });
+const ssHoldAlbumLocal = list => ssIdb.update("capture", "albumhold", old => { const a = Array.isArray(old) ? old.slice() : [], seen = {}; a.forEach(x => { seen[x.charId + "|" + x.img] = 1; });
   (list || []).forEach(x => { if (x && x.charId && typeof x.img === "string" && !seen[x.charId + "|" + x.img]) { seen[x.charId + "|" + x.img] = 1; a.push({ charId: String(x.charId), img: x.img, w: x.w | 0, h: x.h | 0, ts: x.ts || Date.now() }); } });
-  return ssIdb.put("capture", "albumhold", a.slice(0, 300)); }).catch(() => false);
+  return a.length ? a.slice(0, 300) : null; }).catch(() => false);
 setInterval(() => { try { if (localStorage.getItem(SS_GC)) ssAlbumGc(); } catch (_) {} }, 30000);
 window.addEventListener("online", () => setTimeout(ssAlbumGc, 3000));
 setTimeout(ssAlbumGc, 8000);
@@ -10624,9 +10735,20 @@ function Sheetmancer() {
   /* review r2 D2-1: never delete a Photo Album another remaining character still shows (a kept-both copy shares it). */
   const ssAlbumKey = c => c && ((typeof c.albumOf === "string" && c.albumOf) || c.cid);
   const ssAlbumShared = c => { const k = ssAlbumKey(c); return !!k && charsRef.current.concat(fallenRef.current).some(x => x && x !== c && !(x.cid && c.cid && x.cid === c.cid) && ssAlbumKey(x) === k); };
-  const ssDropAlbum = c => { if (ssAlbumShared(c)) return; ssGcQueue(ssAlbumKey(c)); };   /* v93 (R3-08): queued and retried */
+  const ssDropAlbum = c => { if (ssAlbumShared(c)) return; ssGcQueue(ssAlbumKey(c), SS_DEL_UNDO + 5000); };   /* v110 (K05): not before Undo has run out */
+  /* v110 (K05): a deleted character can be put back for 10 seconds, in the same place, with its Photo Album. */
+  const delAsk = c => { const nm = c.name || "this character", on = !!(window.ssAuth && window.ssAuth.signedIn);
+    return "\u201c" + nm + "\u201d" + (ssAlbumShared(c) ? " will be deleted" : " and its Photo Album pictures will be deleted") + (on ? " from your account and all your devices" : "") + "." + (ssAlbumShared(c) ? " Its Photo Album pictures stay with the other copy." : "") + " You'll have a few seconds to undo it."; };
+  const delDone = (c, fallen, at) => { const k = ssAlbumKey(c); setTimeout(() => ssDraftPurge(c.cid), SS_DEL_UNDO + 6000);
+    setUndoNote({ msg: "\u201c" + (c.name || "Your character") + "\u201d was deleted.", label: "Undo delete", undo: () => {
+      ssGcCancel(k);
+      if (charsRef.current.concat(fallenRef.current).some(x => ssSame(x, c))) return;   /* already back */
+      const put = p => { if (p.some(x => ssSame(x, c))) return p; const n = p.slice(); n.splice(Math.max(0, Math.min(at, n.length)), 0, c); return n; };
+      if (fallen) setFallenHeroes(put); else setCharacters(put);
+      setTimeout(() => ssShowToast("\u201c" + (c.name || "Your character") + "\u201d is back.", 4000), 50); setTimeout(() => { try { window.ssDrainHeld && window.ssDrainHeld(); } catch (_) {} }, 2500);
+    } }); };   /* v93 (R3-08): queued and retried */
   const ssSame = (a, b) => a === b || !!(a && b && a.cid && a.cid === b.cid);
-  const handleDeleteChar = idx => { const c = charsRef.current[idx]; if (!c) return; const nm = c.name || "this character"; askAppConfirm("Delete character?", "Are you sure? All content for “" + nm + "”" + (ssAlbumShared(c) ? " will be permanently deleted. Its Photo Album pictures stay with the other copy." : ", including its Photo Album pictures, will be permanently deleted."), () => { if (!charsRef.current.some(x => ssSame(x, c))) return; ssDropAlbum(c); setCharacters(p => p.filter(x => !ssSame(x, c))); }); };
+  const handleDeleteChar = idx => { const c0 = charsRef.current[idx]; if (!c0) return; askAppConfirm("Delete character?", delAsk(c0), () => { const at = charsRef.current.findIndex(x => ssSame(x, c0)); if (at < 0) return; const c = charsRef.current[at]; ssDropAlbum(c); setCharacters(p => p.filter(x => !ssSame(x, c))); delDone(c, false, at); }); };
   /* v86 (P1-01, R3-01): move one character between the lists. Both lists are saved together first; nothing
      changes on screen unless both saved. Returns the moved character, or null. */
   const ssMoveChar = (c, toFallen, at) => {
@@ -10657,7 +10779,7 @@ function Sheetmancer() {
     const r = ssMoveChar(c, false); if (!r) return;
     setUndoNote({ msg: (c.name || "Your character") + " is back in Your Characters.", undo: null });
   };
-  const handleDeleteFallen = idx => { const c = fallenRef.current[idx]; if (!c) return; const nm = c.name || "this character"; askAppConfirm("Delete character?", "Are you sure? “" + nm + "”" + (ssAlbumShared(c) ? " will be permanently deleted from Fallen Heroes. Its Photo Album pictures stay with the other copy." : " and its Photo Album pictures will be permanently deleted from Fallen Heroes."), () => { if (!fallenRef.current.some(x => ssSame(x, c))) return; ssDropAlbum(c); setFallenHeroes(p => p.filter(x => !ssSame(x, c))); }); };
+  const handleDeleteFallen = idx => { const c0 = fallenRef.current[idx]; if (!c0) return; askAppConfirm("Delete character?", delAsk(c0), () => { const at = fallenRef.current.findIndex(x => ssSame(x, c0)); if (at < 0) return; const c = fallenRef.current[at]; ssDropAlbum(c); setFallenHeroes(p => p.filter(x => !ssSame(x, c))); delDone(c, true, at); }); };
   const handleImport = charData => {
     const used = Object.create(null);
     setImportAsk(null);
@@ -10702,6 +10824,10 @@ function Sheetmancer() {
           const albKeys = Object.create(null); nc.concat(nf).forEach(c => { if (c && typeof c.albumOf === "string" && c.albumOf) albKeys[c.albumOf] = 1; });
           const hereAlb = Object.create(null); here.forEach(c => { if (c && typeof c.albumOf === "string" && c.albumOf) hereAlb[c.albumOf] = 1; });   /* review r2 D1: a shared album kept by a copy already here */   /* review r1 F2: a shared album kept by a copy */
           (async () => { const have = Object.create(null); let n2 = 0;
+            /* v110 (K06): the pictures first wait safely on this device, then go to the account one by one: a lost signal or a closed app no longer loses them */
+            if (window.ssHoldAlbum && window.ssDrainHeld) { const hl = alb.filter(okImg).map(a => ({ charId: cidMap[a.charId] || (albKeys[a.charId] ? a.charId : null) || skipTo[a.charId] || (hereAlb[a.charId] ? a.charId : ""), img: a.img, w: a.w || 0, h: a.h || 0, ts: a.ts || Date.now() })).filter(a => a.charId);
+              if (!hl.length) return; let okH = false; try { okH = await window.ssHoldAlbum(hl); } catch (_) {}
+              if (okH) { if (navigator.onLine === false) setTimeout(() => ssShowToast("Photo Album pictures from the backup will be added when you're connected.", 7000), 5200); setTimeout(() => window.ssDrainHeld(), 2000); return; } }
             for (const a of alb) { if (!okImg(a)) continue; const added = cidMap[a.charId] || (albKeys[a.charId] ? a.charId : null), to = added || skipTo[a.charId] || (hereAlb[a.charId] ? a.charId : null); if (!to) continue;
               if (!added) { if (!have[to] && window.ssAlbumList) { try { const r = await window.ssAlbumList(to); have[to] = (r && r.ok && Array.isArray(r.photos)) ? r.photos.map(p => String(p.img)) : null; } catch (_) { have[to] = null; } }
                 if (!have[to] || have[to].indexOf(String(a.img)) >= 0) continue; have[to].push(String(a.img)); }   /* already there (or the album could not be read): not sent again */
@@ -10767,7 +10893,7 @@ function Sheetmancer() {
   })), appConfirm && /*#__PURE__*/React.createElement(ConfirmDialog, {
     T: T, title: appConfirm.title, message: appConfirm.message, confirmLabel: appConfirm.confirmLabel, onConfirm: appConfirm.run, onClose: () => setAppConfirm(null)
   }), undoNote && view === "home" && !appConfirm && /*#__PURE__*/React.createElement(Toast, {
-    T: T, msg: undoNote.msg, undoLabel: "Undo retire", onUndo: undoNote.undo ? () => { const u = undoNote; setUndoNote(null); if (viewRef.current === "home") u.undo(); } : null
+    T: T, msg: undoNote.msg, undoLabel: undoNote.label || "Undo retire", busy: !!undoNote.undo, onUndo: undoNote.undo ? () => { const u = undoNote; setUndoNote(null); if (viewRef.current === "home") u.undo(); } : null
   }), importAsk && /*#__PURE__*/React.createElement(SsNoticeSheet, {   /* v93 (S1) */
     T: T, title: importAsk.diff.length === 1 ? (importAsk.add || importAsk.same ? "One of these is already here" : "Already on this device") : (importAsk.add || importAsk.same ? "Some of these are already here" : "These are already on this device"), busyKey: "import",
     body: (importAsk.diff.length === 1 ? "\u201c" + importAsk.diff[0] + "\u201d is already on this device, but the backup has a different version." : importAsk.diff.length + " characters in this backup (" + importAsk.diff.slice(0, 3).join(", ") + (importAsk.diff.length > 3 ? " and more" : "") + ") are already on this device, but the backup has different versions.") + " Your current " + (importAsk.diff.length === 1 ? "version stays" : "versions stay") + " as " + (importAsk.diff.length === 1 ? "it is" : "they are") + ". Add the backup " + (importAsk.diff.length === 1 ? "version as an extra character" : "versions as extra characters") + " too?" + (importAsk.add ? (importAsk.add === 1 ? " The one character" : " The " + importAsk.add + " characters") + " not on this device will be added either way." : ""),
@@ -12031,6 +12157,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
     return fsM.getDocs(fsM.query(albumCol(uid),fsM.where("charId","==",String(charId)))).then(function(snap){
      var out=[]; snap.forEach(function(d){var v=d.data()||{}; out.push({id:d.id,charId:v.charId,img:v.img,w:v.w,h:v.h,ts:v.ts||0});});
      out.sort(function(a,b){return (a.ts||0)-(b.ts||0);});
+     if(snap.metadata&&snap.metadata.fromCache)return {ok:false,reason:"offline",photos:out};   /* v110 (K06): no answer from the account: never read as "no pictures" */
      return {ok:true,photos:out};
     },function(e){return {ok:false,reason:"error",err:String((e&&(e.code||e.message))||e)};});
    }catch(e){return Promise.resolve({ok:false,reason:"error",err:String(e)});}
@@ -12070,20 +12197,36 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
   /* v93 (S6, R3-05): album pictures from a backup restored while signed out. */
   var HOLD_KEY="albumhold",draining=false;
   window.ssHoldAlbum=function(list){if(!Array.isArray(list)||!list.length)return Promise.resolve(false);
-   return Promise.resolve(ssIdb.get("capture",HOLD_KEY)).then(function(old){var a=Array.isArray(old)?old:[];var seen={};a.forEach(function(x){seen[x.charId+"|"+x.img]=1;});
+   return ssIdb.update("capture",HOLD_KEY,function(old){var a=Array.isArray(old)?old.slice():[];var seen={};a.forEach(function(x){seen[x.charId+"|"+x.img]=1;});
     list.forEach(function(x){if(x&&x.charId&&typeof x.img==="string"&&!seen[x.charId+"|"+x.img]){seen[x.charId+"|"+x.img]=1;a.push({charId:String(x.charId),img:x.img,w:x.w|0,h:x.h|0,ts:x.ts||Date.now()});}});
-    return ssIdb.put("capture",HOLD_KEY,a.slice(0,300));}).catch(function(){return false;});};
+    return a.length?a.slice(0,300):null;}).catch(function(){return false;});};
+  /* v110 (K06): one picture at a time, always from the list as it is NOW; each finished picture leaves the list in one step, so a second
+     restore, a second open copy or a closed app loses and doubles nothing. One refused picture no longer blocks the ones behind it: not valid or
+     too large is dropped at once; any other refusal waits and is given up after 5 refusals on different days. A lost connection changes nothing. */
   function drainHeld(uid){if(draining||!user||user.uid!==uid||loadedUid!==uid||deleting||deletedUids[uid])return;draining=true;
-   Promise.resolve(ssIdb.get("capture",HOLD_KEY)).then(function(a){if(!Array.isArray(a)||!a.length)return;
-    var here={};try{var o=gather();["ss-chars","ss-fallen"].forEach(function(k){var l=o[k]!=null?JSON.parse(o[k]):[];if(Array.isArray(l))l.forEach(function(c){if(c&&c.cid)here[c.cid]=1;if(c&&typeof c.albumOf==="string"&&c.albumOf)here[c.albumOf]=1;});});}catch(e){return;}
-    var left=a.slice(),have={},n=0;
-    function next(){if(!user||user.uid!==uid)return Promise.resolve();if(!left.length)return Promise.resolve();var x=left[0];
-     if(!here[x.charId]){left.shift();return next();}   /* that character is no longer on this device: the picture is dropped */
+   var run=function(){return drainRun(uid);},p;
+   try{p=(navigator.locks&&navigator.locks.request)?navigator.locks.request("ss-album-drain",{ifAvailable:true},function(l){return l?run():null;}):run();}catch(e){p=run();}
+   Promise.resolve(p).then(function(){draining=false;},function(){draining=false;});}
+  function drainRun(uid){var have={},n=0,lost=0,skip={};
+   function idOf(x){return x.charId+"|"+x.img;}
+   function edit(x,fn){var id=idOf(x);return ssIdb.update("capture",HOLD_KEY,function(a){a=Array.isArray(a)?a.slice():[];for(var i=0;i<a.length;i++)if(a[i]&&idOf(a[i])===id){var y=fn?fn(a[i]):null;if(y)a[i]=y;else a.splice(i,1);break;}return a.length?a:null;}).then(function(done){if(!done)skip[id]=1;return done;});}   /* list not writable: go on, never the same picture again in this run (the account check prevents doubles next time) */
+   function next(){if(!user||user.uid!==uid||deleting)return Promise.resolve();
+    return Promise.resolve(ssIdb.now("capture",HOLD_KEY)).then(function(a){a=Array.isArray(a)?a:[];var x=null;for(var i=0;i<a.length;i++)if(a[i]&&!skip[idOf(a[i])]){x=a[i];break;}if(!x)return;
+     var here={};var o=gather();["ss-chars","ss-fallen"].forEach(function(k){var l=o[k]!=null?JSON.parse(o[k]):[];if(Array.isArray(l))l.forEach(function(c){if(c&&c.cid)here[c.cid]=1;if(c&&typeof c.albumOf==="string"&&c.albumOf)here[c.albumOf]=1;});});
+     if(!here[x.charId]){if(ssGcRead().some(function(q){return q.cid===x.charId;})){skip[idOf(x)]=1;return next();}return edit(x).then(next);}   /* deleted, but Undo or the cleanup is still open: keep; otherwise that character is gone and so is the picture */
      var get=have[x.charId]?Promise.resolve(have[x.charId]):window.ssAlbumList(x.charId).then(function(r){if(!r||!r.ok)throw new Error("album-read");have[x.charId]=(r.photos||[]).map(function(p){return String(p.img);});return have[x.charId];});
-     return get.then(function(h){if(h.indexOf(x.img)>=0){left.shift();return ssIdb.put("capture",HOLD_KEY,left).then(next);}
-      return window.ssAlbumAdd(x.charId,x).then(function(r){if(!r||!r.ok)throw new Error("album-write");h.push(x.img);n++;left.shift();return ssIdb.put("capture",HOLD_KEY,left).then(next);});});}
-    return next().then(function(){if(!left.length)return ssIdb.del("capture",HOLD_KEY);});
-   }).then(function(){draining=false;},function(){draining=false;}).then(function(){});}
+     return get.then(function(h){if(!user||user.uid!==uid)return;if(h.indexOf(x.img)>=0)return edit(x).then(next);
+      return window.ssAlbumAdd(x.charId,x).then(function(r){
+       if(r&&r.ok){h.push(x.img);n++;return edit(x).then(next);}
+       var er=String((r&&r.err)||"");
+       if(/invalid-argument|longer than|too large|exceeds/i.test(er)){lost++;return edit(x).then(next);}
+       if(/permission-denied|failed-precondition/i.test(er)){skip[idOf(x)]=1;var day=Math.floor(Date.now()/86400000);return edit(x,function(y){if(y.badDay===day)return y;var z=Object.assign({},y,{bad:(y.bad|0)+1,badDay:day});if(z.bad>=5){lost++;return null;}return z;}).then(next);}
+       throw new Error("album-write");});});});}
+   return next().then(function(){tell(n,lost);},function(){tell(n,lost);});}
+  function tell(n,lost){if(!n&&!lost)return;var p=function(k){return k+(k===1?" Photo Album picture":" Photo Album pictures");};
+   try{ssShowToast((n?p(n)+" restored.":"")+(lost?(n?" ":"")+p(lost)+" could not be added.":""),lost?9000:4500);}catch(e){}}
+  window.ssDrainHeld=function(){try{if(user)drainHeld(user.uid);}catch(e){}};
+  window.addEventListener("online",function(){setTimeout(window.ssDrainHeld,4000);});
   function retryLoad(){if(retryT){clearTimeout(retryT);retryT=null;}
    if(!user||loadedUid===user.uid||loadingUid===user.uid)return;var u=user;
    if(deleting){scheduleRetry(u);return;}
@@ -12276,7 +12419,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
   window.ssResolveForeign=function(choice){
    if(!foreign||!user||user.uid!==foreign.uid)return;var u=user;
    if(choice==="remove"){
-    try{["ss-chars","ss-fallen","ss-nav",DIRTY_KEY,"ss-ai-ok","ss-pup","ss-field-draft","ss-note-draft","ss-sync-kept","ss-sync-both"].forEach(function(k){localStorage.removeItem(k);});localStorage.setItem("ss-cleared",String(Date.now()));localStorage.setItem(OWNER_KEY,u.uid);}catch(e){}   /* v86: the typing draft and the kept-both note go with the characters */
+    try{["ss-chars","ss-fallen","ss-nav",DIRTY_KEY,"ss-ai-ok","ss-pup","ss-field-draft","ss-note-draft","ss-box-draft","ss-newnote-draft","ss-sync-kept","ss-sync-both"].forEach(function(k){localStorage.removeItem(k);});localStorage.setItem("ss-cleared",String(Date.now()));localStorage.setItem(OWNER_KEY,u.uid);}catch(e){}   /* v86: the typing draft and the kept-both note go with the characters */
     try{ssIdb.del("capture","draft");ssIdb.all("scans").then(function(a){a.forEach(function(x){ssIdb.del("scans",x[0]);});});}catch(e){}
     dropBase();try{ssIdb.del("capture",HOLD_KEY);}catch(e){}foreign=null;reloading=true;setTimeout(function(){location.reload();},300);return;}
    foreignOk[u.uid]=1;foreign=null;
@@ -12292,7 +12435,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
   window.ssSignOutAndClear=function(){
    return new Promise(function(res){var done=false,t0=Date.now();
     function finish(){if(done)return;done=true;reloading=true;
-     try{["ss-chars","ss-fallen","ss-nav",DIRTY_KEY,OWNER_KEY,"ss-ai-ok","ss-pup","ss-field-draft","ss-note-draft","ss-sync-kept","ss-sync-both"].forEach(function(k){localStorage.removeItem(k);});localStorage.setItem("ss-cleared",String(Date.now()));}catch(e){}   /* v86: the typing draft and the kept-both note go with the characters */
+     try{["ss-chars","ss-fallen","ss-nav",DIRTY_KEY,OWNER_KEY,"ss-ai-ok","ss-pup","ss-field-draft","ss-note-draft","ss-box-draft","ss-newnote-draft","ss-sync-kept","ss-sync-both"].forEach(function(k){localStorage.removeItem(k);});localStorage.setItem("ss-cleared",String(Date.now()));}catch(e){}   /* v86: the typing draft and the kept-both note go with the characters */
      try{ssIdb.del("capture","draft");ssIdb.all("scans").then(function(a){a.forEach(function(x){ssIdb.del("scans",x[0]);});});}catch(e){}
      dropBase();try{ssIdb.del("capture",HOLD_KEY);}catch(e){}setTimeout(function(){res(true);location.reload();},300);}
     /* v108 (K04): online with a change still on its way up? Give it up to 5 seconds before signing out. */
