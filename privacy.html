@@ -30,7 +30,7 @@
 <header>
   <div class="kicker">DigiRune Studios</div>
   <h1>Sheetmancer Privacy Policy</h1>
-  <div class="eff">Effective date: June 6, 2026 &middot; Last updated: December 22, 2026</div>
+  <div class="eff">Effective date: June 6, 2026 &middot; Last updated: December 23, 2026</div>
 </header>
 
 <div class="supp">
@@ -78,13 +78,18 @@ stored in your cloud account as its own picture, linked to your characters. When
 character, the earlier portrait picture is not removed from the cloud right away: it stays in your account, private
 to you, until you delete your account.</p>
 <p><strong>Photo Album.</strong> Pictures you add to a character's Photo Album are stored in your cloud account
-(Google Firestore) so they appear on all your devices. They are deleted when you delete them, when you delete
-that character while signed in, or when you delete your account. After a character is deleted, its pictures are
-removed the next time that device is online, signed in to the same account and in sync; if that hasn't happened
-within 30 days (for example while backup is paused), or if the character was deleted while signed out, they stay until
-you delete your account.
+(Google Firestore) so they appear on all your devices. They are deleted when you delete them, when a deleted
+character leaves Recently deleted (see below), or when you delete your account. If a character was deleted while
+signed out, its pictures stay until you delete your account.
 When the app keeps two copies of one character (after a sync it could not settle on its own), the two copies either
 share one Photo Album (its pictures are deleted only when the last copy is deleted) or each keep their own.</p>
+<p><strong>Recently deleted.</strong> When you delete a character, the app keeps it, with its Photo Album, for 30 days so
+you can bring it back: in your cloud account if you are signed in, or only on that device if you are not. You can also
+choose Delete now to remove it for good right away. After the 30 days it is removed for good the next time you use the
+app online and signed in to the same account (or, for a character kept only on a device, the next time you use the app
+there online). Signing out removes deleted characters from that device; those in your account stay in your account. A portrait
+stored as its own picture (see Portraits in larger accounts) stays private in your account until you delete your account.
+Deleting your account removes them too.</p>
 <p><strong>Your settings.</strong> Your account also keeps a note that you accepted the in-app AI disclosure, so
 you are not asked again on every device. To take that OK back, open Account in the app and choose Take back AI permission: the note is changed to no, on all
 your devices, and you are asked again before your next scan. Your pages are never sent to the AI service unless you start a scan.</p>
@@ -184,7 +189,7 @@ in Section 1) and a small deletion record; these hold no character data.</p>
 <h2>6. Your choices &amp; rights</h2>
 <ul>
   <li><strong>Delete a character</strong> at any time from within the app; the change syncs to your other
-  devices.</li>
+  devices. It stays in Recently deleted for 30 days unless you choose Delete now.</li>
   <li><strong>Delete your account and all your data</strong> from inside the app. This permanently
   removes your characters and account record from our cloud storage. If you no longer have the app installed,
   you can <a href="./delete-account.html">request deletion here</a> instead; no reinstall is needed.</li>

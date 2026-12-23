@@ -3,7 +3,7 @@
 <head>
 <style>html{background:#0A0A0C}</style>
 <style>:root{--fb-accent:#8a6a2f;--fb-accent-ink:#ffffff}</style>
-<script>window.SS_BUILD='v111';window.DIGIRUNE_FEEDBACK={app:'Sheetmancer',version:'build '+window.SS_BUILD,endpoint:'https://digirune-feedback.will-6d6.workers.dev/report',siteKey:'0x4AAAAAAFW88K0K9FyRmEzA',fallbackEmail:'will@digirunestudios.com',aiNotice:'I understand my note may be read with help from an AI service (Anthropic).'};</script>
+<script>window.SS_BUILD='v112';window.DIGIRUNE_FEEDBACK={app:'Sheetmancer',version:'build '+window.SS_BUILD,endpoint:'https://digirune-feedback.will-6d6.workers.dev/report',siteKey:'0x4AAAAAAFW88K0K9FyRmEzA',fallbackEmail:'will@digirunestudios.com',aiNotice:'I understand my note may be read with help from an AI service (Anthropic).'};</script>
 <script src="digirune-feedback.js?v=89"></script>
 
 <!-- Sheetmancer (formerly SheetSnap) v1.1.0-chassis — DigiRune Studios. Self-contained PWA: precompiled React (no Babel/CDN), data-URI manifest + icons, offline service worker (sw-v1.js), install prompt, safe-area + back-button. Built 2026-06-06. -->
@@ -1772,6 +1772,7 @@ const ssIdb = (function () {
         t.oncomplete = () => { if (nv == null) mem[store].delete(k); else mem[store].set(k, nv); res(true); }; t.onerror = t.onabort = () => res(false); } catch (_) { res(false); } }); },
     /* v110: what is stored right now; the copy in memory only when this device has no storage at all */
     now: async (store, k) => { const d = await db(); if (!d) return mem[store].has(k) ? mem[store].get(k) : null; return tx(store, "readonly", s => s.get(k)); },
+    real: async () => !!(await db()),   /* v112: false = nothing survives a restart on this device */
     del: async (store, k) => { mem[store].delete(k); await tx(store, "readwrite", s => s.delete(k)); },
     all: async (store) => { const d = await db(); const out = []; mem[store].forEach((v, k) => out.push([k, v])); if (!d) return out; return new Promise((res) => { try { const t = d.transaction(store, "readonly"); const s = t.objectStore(store); const rq = s.openCursor(); const seen = {}; out.forEach(([k]) => { seen[k] = 1; }); rq.onsuccess = () => { const c = rq.result; if (c) { if (!seen[c.key]) out.push([c.key, c.value]); c.continue(); } }; t.oncomplete = () => res(out); t.onerror = () => res(out); } catch (_) { res(out); } }); }
   };
@@ -3425,7 +3426,7 @@ function ssNoDash(m) { return String(m == null ? "" : m).replace(/\s*\u2014\s*([
 /* v94 (R3-10): the account was deleted (possibly on another device). Plain sign-out: the characters stay on this device. */
 const SS_GONE_BODY = "This account was deleted, possibly from another device. Characters on this device stay on this device.";
 const SS_GONE_NEXT = "Sign out to keep using Sheetmancer without an account, or sign in with a different account.";
-function ssGoneSignOut() { try { window.ssSignOut && window.ssSignOut(); } catch (_) {} ssShowToast("Signed out. Your characters are still on this device.", 5000); }
+function ssGoneSignOut() { try { const u = window.ssAlbumUid && window.ssAlbumUid(); if (u) { localStorage.setItem("ss-shelf-dead", u); window.ssShelfClear(e => e.uid !== u); } } catch (_) {} try { window.ssSignOut && window.ssSignOut(); } catch (_) {} ssShowToast("Signed out. Your characters are still on this device.", 5000); }
 function SignOutSheet({ T, email, name, deleted, onClose, onBusy, onErrState, syncErr }) {
   useSsBack(true, () => { if (busy) return; onClose(); });   /* Back never interrupts a deletion in progress */
   const [mode, setMode] = useState("main");
@@ -3442,7 +3443,7 @@ function SignOutSheet({ T, email, name, deleted, onClose, onBusy, onErrState, sy
     Promise.resolve().then(() => window.ssDeleteAccount({ onDestructive: () => { if (my === attemptRef.current) setArmed(true); } })).then(() => {
       if (my !== attemptRef.current) return;
       done(false);
-      try { const t = document.getElementById("ssToast"); if (t) { t.onclick = null; t.textContent = window.ssPicturesLeft ? "Your account has been deleted, but some of its pictures may not be removed yet. Please keep the app open for a few minutes, or email Will@DigiRuneStudios.com and we will finish it." : wasApple ? "Your account has been deleted. If Sheetmancer still shows in your Apple Account: Settings, your name, Sign in with Apple." : "Your account has been deleted."; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), window.ssPicturesLeft ? 14000 : 8000); } } catch (e) {}
+      try { const t = document.getElementById("ssToast"); if (t) { t.onclick = null; t.textContent = window.ssPicturesLeft ? "Your account has been deleted, but some of its pictures or deleted characters may not be removed yet. Please keep the app open for a few minutes, or email Will@DigiRuneStudios.com and we will finish it." : wasApple ? "Your account has been deleted. If Sheetmancer still shows in your Apple Account: Settings, your name, Sign in with Apple." : "Your account has been deleted."; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), window.ssPicturesLeft ? 14000 : 8000); } } catch (e) {}
       onClose();
     }).catch((e) => {
       if (my !== attemptRef.current) return;
@@ -3541,6 +3542,10 @@ function SignOutSheet({ T, email, name, deleted, onClose, onBusy, onErrState, sy
       style: { width: "100%", minHeight: 44, padding: "12px", borderRadius: 11, border: "1px solid " + T.borderLight, background: "none", color: T.text, fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: 14, cursor: "pointer" }
     }, "Sign out"),
     /*#__PURE__*/React.createElement("div", { key: "r", style: { height: 1, background: T.borderLight, opacity: 0.5, margin: "16px 0 4px" } }),
+    /*#__PURE__*/React.createElement("button", {
+      key: "rd", onClick: () => { onClose(); setTimeout(() => window.dispatchEvent(new Event("ss-open-shelf")), 60); },   /* v112 (K05) */
+      style: { width: "100%", minHeight: 44, padding: "12px", borderRadius: 11, border: "none", background: "none", color: T.textMuted, fontFamily: "system-ui,-apple-system,'Segoe UI',Roboto,sans-serif", fontWeight: 600, fontSize: 12.5, cursor: "pointer", opacity: 0.9 }
+    }, "Recently deleted characters"),
     ssAiOk() && /*#__PURE__*/React.createElement("button", {
       key: "ai", onClick: () => setMode("aioff"),
       style: { width: "100%", minHeight: 44, padding: "12px", borderRadius: 11, border: "none", background: "none", color: T.textMuted, fontFamily: "system-ui,-apple-system,'Segoe UI',Roboto,sans-serif", fontWeight: 600, fontSize: 12.5, cursor: "pointer", opacity: 0.9 }
@@ -3569,6 +3574,34 @@ function SsNoticeSheet({ T, title, body, primary, onPrimary, secondary, onSecond
   body && /*#__PURE__*/React.createElement("div", { className: "smx-pretty", style: { color: T.text, fontSize: 14.5, margin: "10px 0 0", lineHeight: 1.55 } }, body),
   children,
   btn(primary, onPrimary, "primary", "p"), btn(secondary, onSecondary, "s", "s"), btn(quaternary, onQuaternary, "q", "q"), btn(tertiary, onTertiary, "t", "t"))), document.body);
+}
+/* v112 (K05): the Recently deleted sheet. */
+function ShelfSheet({ T, onRestore, onClose }) {
+  const [v, setV] = useState(null), [ask, setAsk] = useState(null), [busy, setBusy] = useState(null), [err, setErr] = useState("");
+  const on = useRef(true); useEffect(() => { on.current = true; return () => { on.current = false; }; }, []);
+  const load = () => ssShelf.view().then(r => { if (on.current) setV(r); return r; }, () => { if (on.current) setV({ items: [], cloud: "off" }); });
+  useEffect(() => { load(); }, []);
+  const lbl = { fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: 13, minHeight: 44, padding: "8px 14px", borderRadius: 11, cursor: "pointer" };
+  const when = it => { const d = Math.max(0, Math.floor((Date.now() - it.at) / 86400000)), l = Math.max(1, Math.min(30, 30 - d)); return (d === 0 ? "Deleted today" : d === 1 ? "Deleted yesterday" : "Deleted " + d + " days ago") + " \u00b7 " + (l === 1 ? "last day" : l + " days left"); };
+  const back = it => { if (busy) return; setErr(""); setBusy(it.cid); Promise.resolve(onRestore(it)).then(m => { if (!on.current) return; setBusy(null); if (m) { setErr(m); return; } onClose(); }, () => { if (on.current) { setBusy(null); setErr("That didn't work just now. Nothing was lost. Please try again."); } }); };
+  const kill = it => { if (busy) return; setErr(""); setBusy(it.cid); ssShelf.wipe(it).then(r => { if (r === "changed") return load().then(() => { if (on.current) { setBusy(null); setAsk(null); setErr("Something changed on another device, so nothing was deleted. Close this and look again in a moment."); } }); if (r !== "ok") { if (on.current) { setBusy(null); setAsk(null); setErr(r === "offline" ? "Deleting for good needs internet. Please try again when you're connected." : r === "wait" ? "Your account is still syncing. Please try again in a moment." : "That didn't work just now. Please try again."); } return; } return load().then(() => { if (on.current) { setBusy(null); setAsk(null); } }); }).catch(() => { if (on.current) { setBusy(null); setAsk(null); setErr("That didn't work just now. Please try again."); } }); };
+  const n = v ? v.items.length : 0;
+  return /*#__PURE__*/React.createElement(SsNoticeSheet, { T: T, title: "Recently deleted", busyKey: "shelf", onBack: onClose, secondary: "Close", onSecondary: onClose,
+    body: "Deleted characters stay here for 30 days, with their Photo Album. After that they are gone for good." },
+    !v && /*#__PURE__*/React.createElement("div", { role: "status", style: { color: T.textMuted, fontSize: 14, margin: "18px 0 4px" } }, "Looking\u2026"),
+    v && v.cloud === "off" && /*#__PURE__*/React.createElement("div", { role: "status", className: "smx-pretty", style: { color: T.yellow, fontSize: 13.5, margin: "12px 0 0", lineHeight: 1.5 } }, "We can't reach your account right now, so characters deleted on your other devices may be missing here."),
+    v && !n && v.cloud !== "off" && /*#__PURE__*/React.createElement("div", { className: "smx-pretty", style: { color: T.textMuted, fontSize: 14, margin: "18px 0 4px" } }, "Nothing here right now."),
+    v && v.items.map(it => /*#__PURE__*/React.createElement("div", { key: it.uid + "|" + it.cid, style: { textAlign: "left", border: "1px solid " + T.border, borderRadius: 12, padding: "11px 12px 10px", marginTop: 12 } },
+      /*#__PURE__*/React.createElement("div", { translate: "no", style: { color: T.text, fontWeight: 700, fontSize: 15.5, overflowWrap: "anywhere" } }, it.name || "Unnamed Character"),
+      /*#__PURE__*/React.createElement("div", { style: { color: T.textMuted, fontSize: 13, marginTop: 3 } }, when(it) + (it.fallen ? " \u00b7 Fallen Hero" : "")),
+      ask === it.cid && /*#__PURE__*/React.createElement("div", { role: "alert", className: "smx-pretty", style: { color: T.text, fontSize: 13.5, marginTop: 8, lineHeight: 1.5 } }, "Delete for good? This can't be undone."),
+      /*#__PURE__*/React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 8, marginTop: 9 } },
+        ask === it.cid
+          ? [/*#__PURE__*/React.createElement("button", { key: "y", disabled: !!busy, className: "ss-press", onClick: () => kill(it), style: Object.assign({}, lbl, { flex: "1 1 auto", border: "none", background: "#B4483F", color: "#fff" }) }, busy === it.cid ? "Deleting\u2026" : "Delete for good"),
+             /*#__PURE__*/React.createElement("button", { key: "n", disabled: !!busy, className: "ss-press", onClick: () => setAsk(null), style: Object.assign({}, lbl, { flex: "1 1 auto", border: "1px solid " + T.borderLight, background: "none", color: T.text }) }, "Keep it")]
+          : [/*#__PURE__*/React.createElement("button", { key: "r", disabled: !!busy, className: "ss-press", "aria-label": "Restore " + (it.name || "character"), onClick: () => back(it), style: Object.assign({}, lbl, { flex: "1 1 auto", border: "none", background: T.metalGrad, color: T.bg }) }, busy === it.cid ? "Restoring\u2026" : "Restore"),
+             /*#__PURE__*/React.createElement("button", { key: "d", disabled: !!busy, className: "ss-press", "aria-label": "Delete " + (it.name || "character") + " now", onClick: () => { setErr(""); setAsk(it.cid); }, style: Object.assign({}, lbl, { border: "1px solid " + T.borderLight, background: "none", color: T.textMuted }) }, "Delete now")]))),
+    err && /*#__PURE__*/React.createElement("div", { role: "alert", className: "smx-pretty", style: { color: "#D0605C", fontSize: 13.5, margin: "12px 0 0", lineHeight: 1.5 } }, err));
 }
 /* ST-01 (Apple 5.1.2(i)) - Will's approved wording, 2026-10-26; v83 (Will 2026-10-27): names the service (Anthropic), per Apple reviewer finding R2-4. Shown once before the first scan. */
 function AiDisclosureSheet({ T, onOk, onNotNow }) {
@@ -4070,6 +4103,8 @@ function HomeScreen({
   onOpenChar = ssSettled(onOpenChar); onOpenFallen = ssSettled(onOpenFallen); onDeleteChar = ssSettled(onDeleteChar);
   onArchiveChar = ssSettled(onArchiveChar); onRestoreChar = ssSettled(onRestoreChar); onDeleteFallen = ssSettled(onDeleteFallen);
   if (onAddScan) onAddScan = ssSettled(onAddScan);
+  const [shelfN, setShelfN] = useState(() => ssShelf.count());   /* v112 (K05) */
+  useEffect(() => { const h = () => setShelfN(ssShelf.count()); h(); window.addEventListener("ss-shelf", h); window.addEventListener("ss-auth", h); return () => { window.removeEventListener("ss-shelf", h); window.removeEventListener("ss-auth", h); }; }, []);
   const [showHelp, setShowHelp] = useState(false);
   useSsBack(!!showHelp, () => setShowHelp(false));
   const [helpPage, setHelpPage] = useState(null);
@@ -4282,6 +4317,7 @@ function HomeScreen({
       /*#__PURE__*/React.createElement("div", null, hb(T, "Share"), ": Export / Share inside a character makes a polished PDF."),
       /*#__PURE__*/React.createElement("div", null, hb(T, "Back up"), ": Back up all characters (below) saves every character in one file. Import from Backup on Home brings them back on any device, free."),
       /*#__PURE__*/React.createElement("div", null, hb(T, "Fallen Heroes"), ": Retire moves a character to Fallen Heroes on Home. Restore brings it back."),
+      /*#__PURE__*/React.createElement("div", null, hb(T, "Recently deleted"), ": A deleted character stays here for 30 days, at the bottom of Home and in Account. Restore brings it back with its Photo Album."),
       /*#__PURE__*/React.createElement("div", null, hb(T, "Offline"), ": Your characters work without a signal and sync when you're back online. Updates install by themselves the next time you open the app."),
       /*#__PURE__*/React.createElement("div", null, hb(T, "Your account"), ": Tap Account at the top to back up, sign out or delete your account. Signing out removes your characters from that device; they stay in your account."),
       /*#__PURE__*/React.createElement("div", null, hb(T, "No ads, no subscription"), ": Your data stays yours.")),
@@ -4808,7 +4844,11 @@ function HomeScreen({
     title: "Delete character",
     className: "smx-cact",
     style: { background: "none", border: "none", borderLeft: `1px solid ${T.border}`, color: T.textMuted }
-  }, /*#__PURE__*/React.createElement("span", { "aria-hidden": "true", style: { fontSize: 14, lineHeight: 1 } }, "\u2715"), "Delete")))))), null)), /*#__PURE__*/React.createElement(Footer, {    T: T
+  }, /*#__PURE__*/React.createElement("span", { "aria-hidden": "true", style: { fontSize: 14, lineHeight: 1 } }, "\u2715"), "Delete")))))), null), shelfN > 0 && /*#__PURE__*/React.createElement("button", {   /* v112 (K05) */
+    onClick: () => window.dispatchEvent(new Event("ss-open-shelf")), className: "smx-fallen-toggle", "aria-label": "Recently deleted, " + shelfN,
+    style: { display: "flex", alignItems: "center", gap: 8, background: "none", border: "none", cursor: "pointer", padding: "8px 0", width: "100%", marginTop: 4 }
+  }, /*#__PURE__*/React.createElement("span", { style: { fontSize: 14, color: T.textMuted, letterSpacing: 2.5, fontFamily: "'Cinzel',Georgia,serif" } }, "RECENTLY DELETED"),
+    /*#__PURE__*/React.createElement("span", { style: { fontSize: 12, color: T.textMuted } }, "(", shelfN, ") \u25b8"))), /*#__PURE__*/React.createElement(Footer, {    T: T
   }));
 }
 
@@ -10475,6 +10515,7 @@ const ssAlbumGc = () => {
       if (Date.now() - (e.at || 0) > 30 * 86400000) { done[e.cid + "|" + e.uid + "|" + e.at] = 1; continue; }   /* too old: given up */
       if (e.uid !== uid) continue;
       if (e.due && Date.now() < e.due && e.due - Date.now() < 3600000) continue;   /* v110 (K05): Undo is still offered */
+      if (ssShelf.has(e.cid)) continue;   /* v112 (K05): kept in Recently deleted */
       if (live[e.cid]) { if (Date.now() - (e.at || 0) > 60000) done[e.cid + "|" + e.uid + "|" + e.at] = 1; continue; }   /* a character with this album is on this device: not saved yet (wait), or back again (v110: forget the cleanup) */
       try { const r = await window.ssAlbumList(e.cid); if (!r || !r.ok) continue; const ph = r.photos || []; let bad = 0;
         for (const x of ph) { if (!ssGcRead().some(y => y.cid === e.cid && y.uid === e.uid)) { bad++; break; } try { const d = await window.ssAlbumDelete(x.id); if (!d || !d.ok) bad++; } catch (_) { bad++; } }
@@ -10486,6 +10527,120 @@ const ssAlbumGc = () => {
 const SS_DEL_UNDO = 10000;
 const ssGcCancel = key => { if (!key) return; const q = ssGcRead(), b = q.filter(x => x.cid !== key); if (b.length !== q.length) ssGcWrite(b); };   /* v110 (K05): the character is back, its pictures stay */
 const ssGcQueue = (key, wait) => { let uid = window.ssAlbumUid ? window.ssAlbumUid() : null; if (!uid) { try { uid = localStorage.getItem("ss-sync-uid") || null; } catch (_) {} }   /* review r1 M8: before Firebase has loaded */ if (!key || !uid) return; const q = ssGcRead().filter(x => !(x.cid === key && x.uid === uid)); q.push({ cid: key, uid: uid, at: Date.now(), due: Date.now() + (wait || 0) }); ssGcWrite(q); setTimeout(ssAlbumGc, (wait || 0) + 300); };   /* v110: an older entry never keeps its old time */
+/* v112 (K05, K06): Recently deleted. A deleted character is written here first (this device), then to the player's own account
+   (users/<uid>/deleted), and only then leaves the lists. It can be put back for 30 days, with its Photo Album, from any device.
+   Entries made while signed out (uid "") stay on this device. Nothing here is ever removed because a list looks different:
+   only Restore, Delete now, the 30 days, signing out or deleting the account remove an entry. */
+const SS_SHELF_MS = 30 * 86400000, SS_SHELF_GRACE = 86400000, SS_SHD = "ss-shelf-done", SS_SHM = "ss-shelf-meta";
+const ssShelf = (function () {
+  const K = "shelf", LS = k => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (_) { return null; } };
+  const LW = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
+  const cur = () => (window.ssAlbumUid ? window.ssAlbumUid() : null);
+  const me = () => { const u = cur(); if (u) return u; try { const o = localStorage.getItem("ss-owner-uid") || ""; return o && o !== localStorage.getItem("ss-shelf-dead") ? o : ""; } catch (_) { return ""; } };   /* ss-shelf-dead: that account was deleted */
+  const keyOf = c => (c && ((typeof c.albumOf === "string" && c.albumOf) || c.cid)) || "";
+  const okE = e => e && typeof e === "object" && typeof e.cid === "string" && e.cid && typeof e.uid === "string" && typeof e.at === "number" && e.ch && typeof e.ch === "object";
+  const read = () => Promise.resolve(ssIdb.now("capture", K)).then(a => (Array.isArray(a) ? a.filter(okE) : []), () => []);
+  const edit = fn => Promise.resolve(ssIdb.update("capture", K, a => { const n = fn(Array.isArray(a) ? a.filter(okE) : []); return n.length ? n : null; })).then(r => r === true, () => false);
+  const lists = () => { const o = { cid: Object.create(null), key: Object.create(null), ok: true }; try { ["ss-chars", "ss-fallen"].forEach(k => { const a = JSON.parse(localStorage.getItem(k) || "[]"); if (Array.isArray(a)) a.forEach(c => { if (c && typeof c === "object") { if (c.cid) o.cid[c.cid] = 1; const kk = keyOf(c); if (kk) o.key[kk] = 1; } }); }); } catch (_) { o.ok = false; } return o; };
+  const marks = () => { const a = LS(SS_SHD); return Array.isArray(a) ? a.filter(m => m && typeof m.cid === "string" && typeof m.uid === "string") : []; };
+  const markSave = a => LW(SS_SHD, a.length ? a.slice(-100) : null);
+  let localKeys = Object.create(null), cloudKeys = Object.create(null), waiting = 0, cloudFor = "";
+  const tell = () => { try { window.dispatchEvent(new Event("ss-shelf")); } catch (_) {} };
+  const note = a => { localKeys = Object.create(null); waiting = 0; const u = cur(), L = lists(); a.forEach(e => { localKeys[keyOf(e.ch)] = 1; localKeys[e.cid] = 1; if (u && (e.uid === u || (e.uid === "" && joined(u))) && !e.up && !L.cid[e.cid]) waiting++; }); };
+  /* the characters on this device belong to this account */
+  const joined = u => { try { return !!u && localStorage.getItem("ss-owner-uid") === u; } catch (_) { return false; } };
+  /* the character and its pictures are still kept here: a cleanup of its Photo Album must wait */
+  const has = key => !!(localKeys[key] || (cloudFor === cur() && cloudKeys[key]));
+  const add = async (c, fallen) => {
+    const cid = c.cid ? String(c.cid) : "d" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), uid = me();
+    let ch = c.cid ? c : Object.assign({}, c, { cid: cid });
+    try { const p = JSON.parse(localStorage.getItem(fallen ? "ss-fallen" : "ss-chars") || "[]").find(x => x && x.cid === cid); if (p && p.upd != null && p.upd !== ch.upd) ch = Object.assign({}, ch, { upd: p.upd }); } catch (_) {}   /* when it was last changed: the newer copy wins in the account */
+    const e = { uid: uid, cid: cid, name: String(c.name || "").slice(0, 200), fallen: !!fallen, at: Date.now(), ch: ch, up: false };
+    /* this very copy is the account's living one: it goes on the shelf even if an older entry there says it is newer */
+    try { e.live = !!(uid && cur() === uid && navigator.onLine !== false && window.ssAuth && window.ssAuth.status === "Synced" && window.ssShelfSaved && window.ssShelfSaved(cid)); } catch (_) {}
+    markSave(marks().filter(m => m.cid !== cid));   /* deleted again after an earlier Restore: that one's cleanup is off */
+    const late = ms => new Promise(r => setTimeout(() => r(false), ms));
+    let ok = await Promise.race([ssIdb.real().then(y => (y ? edit(a => a.filter(x => !(x.cid === cid && (x.uid === uid || x.uid === ""))).concat(e)) : false)), late(4000)]);
+    if (!ok && uid && cur() === uid && navigator.onLine !== false && window.ssShelfPut) { const r = await Promise.race([window.ssShelfPut(e), late(10000)]); ok = !!(r && r.ok); }   /* nothing can be kept on this device: straight to the account */
+    if (ok) { localKeys[keyOf(e.ch)] = 1; localKeys[cid] = 1; if (cur() === uid) waiting++; const m = LS(SS_SHM); LW(SS_SHM, { uid: uid, at: m && m.uid === uid ? m.at || 0 : 0, n: (m && m.uid === uid ? m.n | 0 : 0) + 1 }); tell(); setTimeout(flush, 1200); }
+    return ok; };
+  const count = () => { const m = LS(SS_SHM); return m && m.uid === me() ? m.n | 0 : 0; };
+  /* device -> account. An entry that cannot go up yet stays here and is tried again, less and less often. */
+  let busy = false, fails = 0, next = 0; const refused = Object.create(null);
+  /* deleted while signed out, and the characters of this device have since joined this account: so do these */
+  const adopt = async u => { if (!joined(u) || !(window.ssAuth && window.ssAuth.status === "Synced")) return; const a = await read(); if (!a.some(e => e.uid === "")) return;
+    await edit(b => { const mine = Object.create(null); b.forEach(e => { if (e.uid === u) mine[e.cid] = 1; }); return b.filter(e => !(e.uid === "" && mine[e.cid])).map(e => (e.uid === "" ? Object.assign({}, e, { uid: u }) : e)); }); markSave(marks().map(m => (m.uid === "" ? Object.assign({}, m, { uid: u }) : m))); };
+  const flush = async force => {
+    if (busy || !window.ssShelfPut || navigator.onLine === false) return; const uid = cur(); if (!uid || (!force && Date.now() < next)) return; busy = true;
+    try { await adopt(uid); const a = await read(), L = lists(), mk = marks(); note(a);
+      for (const e of a) { if (e.uid !== uid || e.up || L.cid[e.cid] || !L.ok || mk.some(m => m.cid === e.cid)) continue; if (cur() !== uid) break; const rk = e.cid + "|" + e.at; if (refused[rk] && Date.now() < refused[rk]) continue;
+        const r = await window.ssShelfPut(e); if (r && !r.ok && /permission-denied|invalid-argument|maximum allowed size|exceeds|too large|longer than/i.test(String(r.err || ""))) { refused[rk] = Date.now() + 1800000; continue; }   /* this one was refused: it stays here, the others go on */
+        if (!r || !r.ok) { fails++; next = Date.now() + Math.min(3600000, 20000 * Math.pow(2, Math.min(fails, 8))); break; } fails = 0;
+        let there = false; await edit(b => b.map(x => { if (x.cid !== e.cid || x.uid !== uid) return x; there = true; return x.at === e.at ? Object.assign({}, x, { up: true }) : x; }));
+        if (!there && cur() === uid) await window.ssShelfDrop(e.cid, null, +(e.ch.upd || 0));   /* put back while it was on its way up */
+      } note(await read()); } catch (_) {} finally { busy = false; } };
+  /* a write that landed after we stopped waiting for it: if the entry was put back or removed meanwhile, take it out again */
+  const landed = async (cid, u, upd) => { try { const a = await read(); if (cur() !== u) return; if (a.some(e => e.cid === cid && e.uid === u)) { flush(true); return; } await window.ssShelfDrop(cid, null, upd); } catch (_) {} };
+  /* everything that can be put back now: { items, cloud: "ok" | "off" | "none" } */
+  const view = async () => {
+    const uid = me(), u = cur(), before = await read(); let cloud = "none", items = before.filter(e => e.uid === uid || e.uid === "").map(e => ({ cid: e.cid, uid: e.uid, name: e.name, fallen: e.fallen, at: e.at, ch: e.ch, up: !!e.up, cat: null }));
+    if (u) { const r = window.ssShelfList ? await window.ssShelfList() : null; if (cur() !== u) return { items: [], cloud: "off" };
+      if (r && r.ok) { cloud = "ok"; cloudFor = u; cloudKeys = Object.create(null); const by = Object.create(null); r.items.forEach(x => { by[x.cid] = x; cloudKeys[x.cid] = 1; if (x.key) cloudKeys[x.key] = 1; });
+        const gone = before.filter(e => e.uid === u && e.up && !by[e.cid]).map(e => e.cid + "|" + e.at);   /* put back or removed on another device */
+        if (gone.length) await edit(a => a.filter(e => !(e.uid === u && e.up && gone.indexOf(e.cid + "|" + e.at) >= 0)));
+        items = items.filter(e => !(e.uid === u && (e.up || false)));
+        r.items.forEach(x => { if (!items.some(e => e.cid === x.cid && e.uid === u)) items.push({ cid: x.cid, uid: u, name: x.name, fallen: x.fallen, at: x.at, ch: x.ch, up: true, cat: x.pend ? null : x.at }); });
+      } else cloud = "off"; } else if (uid) cloud = "off";   /* the account is not reachable yet */
+    const L = lists(); items = items.filter(e => !L.cid[e.cid]).sort((a, b) => b.at - a.at); note(await read());
+    const m = LS(SS_SHM); LW(SS_SHM, { uid: uid, at: cloud === "ok" ? Date.now() : (m && m.uid === uid ? m.at || 0 : 0), n: cloud === "off" ? Math.max(items.length, m && m.uid === uid ? m.n | 0 : 0) : items.length }); tell();
+    return { items: items, cloud: cloud }; };
+  /* the character is back in the lists: the entry goes only after the lists are saved here and, with an account, there too */
+  const restored = async it => { if (it.uid === "" && cur()) { const a = await read(); if (!a.some(e => e.cid === it.cid && e.uid === "") && a.some(e => e.cid === it.cid && e.uid === cur())) it = Object.assign({}, it, { uid: cur() }); } markSave(marks().filter(m => m.cid !== it.cid).concat({ cid: it.cid, uid: it.uid, at: it.cat || null, t: Date.now() })); const m = LS(SS_SHM); if (m && m.uid === me()) LW(SS_SHM, Object.assign({}, m, { n: Math.max(0, (m.n | 0) - 1) })); tell(); setTimeout(settle, 5000);
+    if (it.cat == null) { const l = (await read()).find(e => e.cid === it.cid && e.uid === it.uid); if (l) markSave(marks().map(m => (m.cid === it.cid ? Object.assign({}, m, { upd: +(l.ch.upd || 0) }) : m))); } };
+  let settling = false;
+  const settle = async () => { if (settling) return; const mk = marks(); if (!mk.length) return; settling = true;
+    try { for (const m of mk) { const L = lists(); if (!L.ok) break; if (!marks().some(x => x.cid === m.cid && x.t === m.t)) continue;
+        if (!L.cid[m.cid]) { if (Date.now() - m.t > 86400000) markSave(marks().filter(x => x.t !== m.t || x.cid !== m.cid)); continue; }
+        if (Date.now() - m.t < 4000) continue;
+        if (m.uid) { if (cur() !== m.uid || navigator.onLine === false || !window.ssShelfDrop || !window.ssShelfSaved || !window.ssShelfSaved(m.cid)) continue; const r = await window.ssShelfDrop(m.cid, m.at, m.upd); if (!r || !r.ok) continue; }
+        if (!marks().some(x => x.cid === m.cid && x.t === m.t)) continue;   /* deleted again meanwhile */
+        if (await edit(a => a.filter(e => !(e.cid === m.cid && e.uid === m.uid)))) markSave(marks().filter(x => x.t !== m.t || x.cid !== m.cid)); }
+      note(await read()); } catch (_) {} finally { settling = false; } };
+  /* for good: pictures first, then the entry, so an interrupted run is simply finished later. Returns "ok", "offline" or "error". */
+  const wipe = async it => {
+    if (it.uid) { const u = it.uid; if (cur() !== u || navigator.onLine === false || !window.ssShelfDrop || !window.ssAlbumList || !window.ssShelfAlive) return "offline";
+      /* the sheet may be old: look again at what the account holds right now */
+      const key = keyOf(it.ch), L = lists(), r = await window.ssShelfList(), al = r && r.ok ? await window.ssShelfAlive() : null; if (!r || !r.ok || !al) return "offline"; if (!L.ok || cur() !== u) return "error";
+      const now = r.items.find(x => x.cid === it.cid);
+      if (L.cid[it.cid] || (it.up && !now) || (now && it.cat && now.at !== it.cat)) return "changed";
+      if (al.cid[it.cid]) return al.same ? "changed" : "wait";   /* alive in the account: put back elsewhere, or our own delete is still on its way */
+      const loc = await read(), shared = L.key[key] || al.key[key] || r.items.some(x => x.cid !== it.cid && x.key === key) || loc.some(e => e.uid === u && e.cid !== it.cid && !e.up && keyOf(e.ch) === key);
+      const d = await window.ssShelfDrop(it.cid, now ? now.at : null); if (!d || !d.ok) return "error"; if (d.changed || (now && d.none)) return "changed";   /* only one device can take it out */
+      if (key && !shared) ssGcQueue(key, 0);   /* written down at once: whatever happens next, the pictures are cleaned up */
+      await edit(a => a.filter(e => !(e.cid === it.cid && e.uid === u))); note(await read()); delete cloudKeys[it.cid]; if (!shared) delete cloudKeys[key];
+      if (key && !shared) { try { const p = await window.ssAlbumList(key); let bad = !p || !p.ok; if (!bad) for (const x of p.photos || []) { const q = await window.ssAlbumDelete(x.id); if (!q || !q.ok) bad = true; } if (!bad) ssGcCancel(key); } catch (_) {} }   /* anything left is finished by the cleanup queue */
+      return "ok"; }
+    let had = false; const ok = await edit(a => a.filter(e => { const m = e.cid === it.cid && e.uid === it.uid; if (m) had = true; return !m; })); if (ok && !had) return "changed";   /* it has just joined the account */ note(await read()); return ok ? "ok" : "error"; };
+  /* The 30 days are counted with the website's clock, never this device's: a wrong clock must not throw a character away. */
+  const siteNow = async () => { try { const r = await fetch("/manifest.json?t=" + Date.now(), { method: "HEAD", cache: "no-store" }); const t = r && r.ok ? Date.parse(r.headers.get("date") || "") : NaN; return isFinite(t) ? t : null; } catch (_) { return null; } };
+  let sweeping = false;
+  const sweep = async () => { if (sweeping || navigator.onLine === false) return; sweeping = true;
+    try { const LIM = SS_SHELF_MS + SS_SHELF_GRACE, loc = await read(), v = cur() ? await view() : null; if (!loc.length && !(v && v.items.length)) return; const t = await siteNow(); if (!t) return;
+      if (v && v.cloud === "ok" && window.ssAuth && window.ssAuth.status === "Synced") for (const it of v.items) if (it.uid && it.cat && t - it.cat > LIM) await wipe(it);
+      /* an entry kept on this device counts from the first time the website's clock was seen */
+      await edit(a => a.map(e => (e.seen ? e : Object.assign({}, e, { seen: t }))).filter(e => t - e.seen <= LIM));
+      await view(); } catch (_) {} finally { sweeping = false; } };
+  /* keep(e) says which entries stay on this device (signing out, another account, account deleted) */
+  const clear = keep => { LW(SS_SHD, null); LW(SS_SHM, null); localKeys = Object.create(null); cloudKeys = Object.create(null); cloudFor = ""; waiting = 0; return edit(a => a.filter(keep)); };
+  let tried = 0; const boot = () => { const u = cur(); if (Date.now() - tried < 300000 && tried) return; if (!u || !window.ssShelfList || !(window.ssAuth && window.ssAuth.status === "Synced")) return; const m = LS(SS_SHM); if (m && m.uid === u && Date.now() - (m.at || 0) < 6 * 3600000 && Date.now() >= (m.at || 0)) return; tried = Date.now(); sweep(); };
+  read().then(a => { note(a); if (!cur() && !me()) { const L = lists(), n = a.filter(e => e.uid === "" && !L.cid[e.cid]).length; if (n !== count()) { LW(SS_SHM, { uid: "", at: 0, n: n }); tell(); } } });
+  let bt = null; window.addEventListener("ss-auth", () => { if (bt) return; bt = setTimeout(() => { bt = null; flush(); settle(); boot(); }, 2500); });
+  window.addEventListener("online", () => setTimeout(() => { flush(true); settle(); }, 3000));
+  setInterval(() => { if (waiting) flush(); if (localStorage.getItem(SS_SHD)) settle(); }, 15000);
+  setTimeout(() => { if (!cur()) sweep(); }, 20000);
+  window.ssShelfClear = clear; window.ssShelfWaiting = () => waiting; window.ssShelfFlush = () => flush(true); window.ssShelfLanded = landed;
+  return { owner: me, add: add, count: count, view: view, restored: restored, wipe: wipe, has: has, sweep: sweep, flush: flush };
+})();
 /* v93 (S6, review r1 M8): album pictures from a signed-out restore wait here even before Firebase has loaded (same key and
    shape the sync code drains after sign-in). */
 const ssHoldAlbumLocal = list => ssIdb.update("capture", "albumhold", old => { const a = Array.isArray(old) ? old.slice() : [], seen = {}; a.forEach(x => { seen[x.charId + "|" + x.img] = 1; });
@@ -10755,17 +10910,38 @@ function Sheetmancer() {
   const ssDropAlbum = c => { if (ssAlbumShared(c)) return; ssGcQueue(ssAlbumKey(c), SS_DEL_UNDO + 5000); };   /* v110 (K05): not before Undo has run out */
   /* v110 (K05): a deleted character can be put back for 10 seconds, in the same place, with its Photo Album. */
   const delAsk = c => { const nm = c.name || "this character", on = !!(window.ssAuth && window.ssAuth.signedIn);
-    return "\u201c" + nm + "\u201d" + (ssAlbumShared(c) ? " will be deleted" : " and its Photo Album pictures will be deleted") + (on ? " from your account and all your devices" : "") + "." + (ssAlbumShared(c) ? " Its Photo Album pictures stay with the other copy." : "") + " You'll have a few seconds to undo it."; };
-  const delDone = (c, fallen, at) => { const k = ssAlbumKey(c); setTimeout(() => ssDraftPurge(c.cid), SS_DEL_UNDO + 6000);
-    setUndoNote({ msg: "\u201c" + (c.name || "Your character") + "\u201d was deleted.", label: "Undo delete", undo: () => {
-      ssGcCancel(k);
+    return "\u201c" + nm + "\u201d will move to Recently deleted" + (on ? " and leave all your devices. You can bring it back, with its Photo Album, for 30 days." : ". You can bring it back on this device for 30 days."); };
+  const delDone = (c, fallen, at, kept) => { const k = ssAlbumKey(c); setTimeout(() => ssDraftPurge(c.cid), SS_DEL_UNDO + 6000);
+    setUndoNote({ msg: "\u201c" + (c.name || "Your character") + "\u201d " + (kept ? "moved to Recently deleted." : "was deleted. It could not be kept in Recently deleted on this device."), label: "Undo delete", undo: () => {
+      ssGcCancel(k); if (kept && c.cid) ssShelf.restored({ cid: String(c.cid), uid: kept.uid, cat: null });
       if (charsRef.current.concat(fallenRef.current).some(x => ssSame(x, c))) return;   /* already back */
       const put = p => { if (p.some(x => ssSame(x, c))) return p; const n = p.slice(); n.splice(Math.max(0, Math.min(at, n.length)), 0, c); return n; };
       if (fallen) setFallenHeroes(put); else setCharacters(put);
       setTimeout(() => ssShowToast("\u201c" + (c.name || "Your character") + "\u201d is back.", 4000), 50); setTimeout(() => { try { window.ssDrainHeld && window.ssDrainHeld(); } catch (_) {} }, 2500);
     } }); };   /* v93 (R3-08): queued and retried */
   const ssSame = (a, b) => a === b || !!(a && b && a.cid && a.cid === b.cid);
-  const handleDeleteChar = idx => { const c0 = charsRef.current[idx]; if (!c0) return; askAppConfirm("Delete character?", delAsk(c0), () => { const at = charsRef.current.findIndex(x => ssSame(x, c0)); if (at < 0) return; const c = charsRef.current[at]; ssDropAlbum(c); setCharacters(p => p.filter(x => !ssSame(x, c))); delDone(c, false, at); }); };
+  /* v112 (K05): kept in Recently deleted first; only then does it leave the list */
+  const delRun = (c0, fallen) => { const ref = fallen ? fallenRef : charsRef, set = fallen ? setFallenHeroes : setCharacters;
+    if (!ref.current.some(x => ssSame(x, c0))) return; const c = ref.current.find(x => ssSame(x, c0)), uid = ssShelf.owner();
+    ssShelf.add(c, fallen).then(kept => { const at = ref.current.findIndex(x => ssSame(x, c)); if (at < 0) return; if (!kept) ssDropAlbum(c); set(p => p.filter(x => !ssSame(x, c))); delDone(c, fallen, at, kept ? { uid: uid } : null); }); };
+  const handleDeleteChar = idx => { const c0 = charsRef.current[idx]; if (!c0) return; askAppConfirm("Delete character?", delAsk(c0), () => delRun(c0, false)); };
+  const [shelfOpen, setShelfOpen] = useState(false);
+  useEffect(() => { const h = () => setShelfOpen(true); window.addEventListener("ss-open-shelf", h); return () => window.removeEventListener("ss-open-shelf", h); }, []);
+  /* resolves to a message when it did not work, or to nothing */
+  const handleShelfRestore = async it => {
+    const live = () => charsRef.current.concat(fallenRef.current), nm = "\u201c" + (it.name || "Your character") + "\u201d";
+    if (store._full) return "This device is out of space, so " + nm + " can't be brought back yet. It is safe here.";
+    let c = it.ch; try { if (window.ssShelfPic) c = await window.ssShelfPic(c); } catch (_) { return "We couldn't load the portrait. Please check your internet and try again."; }
+    if (live().some(x => x && x.cid === it.cid)) { ssShelf.restored(it); ssShowToast(nm + " is already back.", 4000); return; }
+    c = ssSanitizeChar(c, Object.create(null)); if (!c || c.cid !== it.cid) return "This character could not be read. Please tap Send feedback in Help so we can look at it.";
+    if (it.fallen && c.archivedAt == null) c = Object.assign({}, c, { archivedAt: new Date(it.at).toISOString() });
+    if (!it.fallen && c.archivedAt != null) { c = Object.assign({}, c); delete c.archivedAt; }
+    const nc = it.fallen ? charsRef.current : charsRef.current.concat(c), nf = it.fallen ? fallenRef.current.concat(c) : fallenRef.current;
+    if (!ssSaveLists(nc, nf)) return "This device is out of space, so " + nm + " can't be brought back yet. It is safe here.";
+    charsRef.current = nc; fallenRef.current = nf; setCharacters(nc); setFallenHeroes(nf);
+    ssGcCancel(ssAlbumKey(c)); ssShelf.restored(it); setUndoNote(null);
+    setTimeout(() => ssShowToast(nm + (it.fallen ? " is back in Fallen Heroes." : " is back in Your Characters."), 4500), 50); setTimeout(() => { try { window.ssDrainHeld && window.ssDrainHeld(); } catch (_) {} }, 2500);
+  };
   /* v86 (P1-01, R3-01): move one character between the lists. Both lists are saved together first; nothing
      changes on screen unless both saved. Returns the moved character, or null. */
   const ssMoveChar = (c, toFallen, at) => {
@@ -10796,7 +10972,7 @@ function Sheetmancer() {
     const r = ssMoveChar(c, false); if (!r) return;
     setUndoNote({ msg: (c.name || "Your character") + " is back in Your Characters.", undo: null });
   };
-  const handleDeleteFallen = idx => { const c0 = fallenRef.current[idx]; if (!c0) return; askAppConfirm("Delete character?", delAsk(c0), () => { const at = fallenRef.current.findIndex(x => ssSame(x, c0)); if (at < 0) return; const c = fallenRef.current[at]; ssDropAlbum(c); setFallenHeroes(p => p.filter(x => !ssSame(x, c))); delDone(c, true, at); }); };
+  const handleDeleteFallen = idx => { const c0 = fallenRef.current[idx]; if (!c0) return; askAppConfirm("Delete character?", delAsk(c0), () => delRun(c0, true)); };
   const handleImport = charData => {
     const used = Object.create(null);
     setImportAsk(null);
@@ -10897,6 +11073,7 @@ function Sheetmancer() {
     T: T, title: "Your scan finished", busyKey: "recover",
     body: "We finished reading your pages while the app was closed. Your character is ready, and nothing extra was charged.",
     primary: "Open my character", onPrimary: openRecovered, secondary: "Later", onSecondary: () => setRecovered(null), onBack: () => setRecovered(null)
+  }), shelfOpen && /*#__PURE__*/React.createElement(ShelfSheet, { T: T, onRestore: handleShelfRestore, onClose: () => setShelfOpen(false)
   }), aiAsk && /*#__PURE__*/React.createElement(AiDisclosureSheet, {
     T: T, onOk: () => { const a = aiAsk; ssSetAiOk(); setAiAsk(null); goCapture(a.idx); }, onNotNow: () => setAiAsk(null)
   }), view === "sample" && /*#__PURE__*/React.createElement("div", {
@@ -11839,7 +12016,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
     function settle(fn){if(settled)return;settled=true;fn();}     /* releases the CALLER only */
     function succeed(){
      stop();
-     user=null;last="";lastSyncedAt=0;errState=false;syncing=false;pending=false;dropBase();try{ssIdb.del("capture",HOLD_KEY);}catch(e){}
+     user=null;last="";lastSyncedAt=0;errState=false;syncing=false;pending=false;dropBase();try{ssIdb.del("capture",HOLD_KEY);}catch(e){}try{window.ssShelfClear(function(e){return e.uid!==uid;});localStorage.setItem("ss-shelf-dead",uid);}catch(e){}
      if(timer){clearTimeout(timer);timer=null;}
      try{sessionStorage.removeItem("ss-sync-reloaded");}catch(e){}
      settle(function(){broadcast();resolve();});
@@ -12079,9 +12256,9 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
        return colPurge("album","ssLastAlbumPurge");
      }
      /* v85 (DS-05): the portraits subcollection goes the same way, at the same point, for the same reasons. */
-     return raceOut(Promise.all([albumPurge(),colPurge("portraits","ssLastPortraitPurge")]),12000,derr("album-purge-timeout","album purge timed out"))
+     return raceOut(Promise.all([albumPurge(),colPurge("portraits","ssLastPortraitPurge"),colPurge("deleted","ssLastShelfPurge")]),12000,derr("album-purge-timeout","album purge timed out"))
       .then(function(){},function(){})   /* best-effort: cleanup must never look like a failed deletion */
-      .then(function(){window.ssPicturesLeft=!((window.ssLastAlbumPurge||{}).ok&&(window.ssLastPortraitPurge||{}).ok);})   /* v111 (K13) */
+      .then(function(){window.ssPicturesLeft=!((window.ssLastAlbumPurge||{}).ok&&(window.ssLastPortraitPurge||{}).ok&&(window.ssLastShelfPurge||{}).ok);})   /* v111 (K13) */
       .then(function(){
        /* STEP 5 - server-side purge. Best effort: the account is already gone, and a
           failure here must never look like a failed deletion to the user. The outcome
@@ -12222,6 +12399,39 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
    try{return fsM.getDocFromServer(albumDoc(uid,String(photoId))).then(function(d){return {ok:true,exists:!!(d&&d.exists())};},function(){return {ok:false};});}
    catch(e){return Promise.resolve({ok:false});}
   };
+  /* v112 (K05): Recently deleted, users/<uid>/deleted/<id>, one document per character. The time is the server's own. A character too large
+     for one document sends its portrait up on its own, as the sync does. */
+  function shDoc(uid,cid){return fsM.doc(db,"users",uid,"deleted","c_"+String(cid).replace(/[^A-Za-z0-9_-]/g,"_").slice(0,80)+"_"+hashStr(String(cid)));}
+  function shErr(e){return {ok:false,err:String((e&&(e.code||e.message))||e)};}
+  function shUid(){var u=albumUid();return u&&!deleting&&!deletedUids[u]?u:null;}
+  window.ssShelfPut=function(e){var uid=shUid();if(!uid||e.uid!==uid)return Promise.resolve({ok:false,err:"signin"});
+   try{var c=e.ch,need={},t=JSON.stringify(c);
+    if(utf8Len(t)>900000&&typeof c.avatarImg==="string"&&PIMG_RE.test(c.avatarImg)){var r=portraitRef(c.avatarImg);need[r]=c.avatarImg;t=JSON.stringify(swapKey(c,"avatarImg","avatarRef",r));}
+    /* the newer copy of the same character wins: a device that was away must not put its old one over it */
+    var d=shDoc(uid,e.cid),mine=+(c.upd||0),over=false;
+    var w=uploadPortraits(uid,need).then(function(){return fsM.runTransaction(db,function(tx){return tx.get(d).then(function(s){if(s.exists()){var o=null;try{o=JSON.parse((s.data()||{}).ch);}catch(x){}if(o&&!(e.live&&Math.abs(Date.now()-e.at)<10000)&&+(o.upd||0)>mine){var k=s.data();tx.set(d,{cid:k.cid,name:String(k.name||""),fallen:!!k.fallen,at:fsM.serverTimestamp(),ch:k.ch});return;}}   /* the newer copy stays, and its 30 days start again */
+      tx.set(d,{cid:e.cid,name:String(e.name||""),fallen:!!e.fallen,at:fsM.serverTimestamp(),ch:t});});});});
+    w.then(function(){if(over)window.ssShelfLanded(e.cid,uid,mine);},function(){});
+    return raceOut(w,30000,new Error("shelf-timeout")).then(function(){return {ok:true};},function(x){over=true;return shErr(x);});
+   }catch(x){return Promise.resolve(shErr(x));}};
+  window.ssShelfList=function(){var uid=shUid();if(!uid)return Promise.resolve({ok:false,err:"signin"});
+   try{return raceOut(fsM.getDocs(fsM.collection(db,"users",uid,"deleted")),20000,new Error("shelf-timeout")).then(function(snap){
+     if(snap.metadata&&snap.metadata.fromCache)return {ok:false,err:"offline"};
+     var out=[];snap.forEach(function(d){try{var v=d.data()||{},c=JSON.parse(v.ch);if(!c||typeof c!=="object"||!v.cid||c.cid!==v.cid)return;out.push({cid:v.cid,name:String(v.name||""),fallen:!!v.fallen,at:v.at&&v.at.toMillis?v.at.toMillis():Date.now(),pend:!(v.at&&v.at.toMillis),key:(typeof c.albumOf==="string"&&c.albumOf)||c.cid,ch:c});}catch(e){}});
+     return {ok:true,items:out};},shErr);}catch(x){return Promise.resolve(shErr(x));}};
+  /* at: remove only the entry that was looked at; a newer deletion of the same character stays */
+  /* upd (when at is not known): a newer copy put there by another device stays too */
+  window.ssShelfDrop=function(cid,at,upd){var uid=shUid();if(!uid)return Promise.resolve({ok:false,err:"signin"});var d=shDoc(uid,cid);
+   try{return raceOut(fsM.runTransaction(db,function(tx){return tx.get(d).then(function(s){if(!s.exists())return {ok:true,none:true};var v=s.data()||{},t=v.at&&v.at.toMillis?v.at.toMillis():null;if(at!=null&&t!==at)return {ok:true,changed:true};if(at==null&&upd!=null){var o=null;try{o=JSON.parse(v.ch);}catch(x){}if(o&&+(o.upd||0)>+upd)return {ok:true,changed:true};}tx.delete(d);return {ok:true};});}),20000,new Error("shelf-timeout")).then(function(r){return r;},shErr);}catch(x){return Promise.resolve(shErr(x));}};
+  /* what is alive in the account right now, from the server: ids and album keys; same = this device has nothing left to send */
+  window.ssShelfAlive=function(){var uid=shUid();if(!uid)return Promise.resolve(null);
+   try{return raceOut(fsM.getDocFromServer(ref(uid)),20000,new Error("shelf-timeout")).then(function(s){var o={cid:Object.create(null),key:Object.create(null),same:loadedUid!==uid||(!pushing&&!errState&&acked!=null&&JSON.stringify(gather())===acked)},b=((s.exists()&&s.data())||{}).sheetsnap_blob;
+     if(typeof b==="string"){var p=JSON.parse(b);["ss-chars","ss-fallen"].forEach(function(k){var l=p[k]!=null?JSON.parse(p[k]):[];(Array.isArray(l)?l:[]).forEach(function(c){if(c&&c.cid){o.cid[c.cid]=1;o.key[(typeof c.albumOf==="string"&&c.albumOf)||c.cid]=1;}});});}return o;}).catch(function(){return null;});}catch(x){return Promise.resolve(null);}};
+  window.ssShelfPic=function(c){if(!c||typeof c.avatarRef!=="string"||c.avatarImg!=null)return Promise.resolve(c);var uid=shUid(),r=c.avatarRef;function none(){var o=Object.assign({},c);delete o.avatarRef;return o;}
+   if(!uid)return Promise.reject(new Error("signin"));if(!PREF_RE.test(r))return Promise.resolve(none());var k=uid+"|"+r;
+   return (pCache[k]?Promise.resolve():fetchPortrait(uid,r)).then(function(){return pCache[k]?swapKey(c,"avatarRef","avatarImg",pCache[k]):none();});};
+  /* the account holds exactly what is on this device, this character included */
+  window.ssShelfSaved=function(cid){try{return !!(user&&loadedUid===user.uid&&!errState&&!pushing&&acked!=null&&JSON.stringify(gather())===acked&&acked.indexOf(JSON.stringify(JSON.stringify(String(cid))).slice(1,-1))>=0);}catch(e){return false;}};
   /* v93 (S6, R3-05): album pictures from a backup restored while signed out. */
   var HOLD_KEY="albumhold",draining=false;
   window.ssHoldAlbum=function(list){if(!Array.isArray(list)||!list.length)return Promise.resolve(false);
@@ -12241,7 +12451,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
    function next(){if(!user||user.uid!==uid||deleting)return Promise.resolve();
     return Promise.resolve(ssIdb.now("capture",HOLD_KEY)).then(function(a){a=Array.isArray(a)?a:[];var x=null;for(var i=0;i<a.length;i++)if(a[i]&&!skip[idOf(a[i])]){x=a[i];break;}if(!x)return;
      var here={};var o=gather();["ss-chars","ss-fallen"].forEach(function(k){var l=o[k]!=null?JSON.parse(o[k]):[];if(Array.isArray(l))l.forEach(function(c){if(c&&c.cid)here[c.cid]=1;if(c&&typeof c.albumOf==="string"&&c.albumOf)here[c.albumOf]=1;});});
-     if(!here[x.charId]){if(ssGcRead().some(function(q){return q.cid===x.charId;})){skip[idOf(x)]=1;return next();}return edit(x).then(next);}   /* deleted, but Undo or the cleanup is still open: keep; otherwise that character is gone and so is the picture */
+     if(!here[x.charId]){if(ssShelf.has(x.charId)||ssGcRead().some(function(q){return q.cid===x.charId;})){skip[idOf(x)]=1;return next();}return edit(x).then(next);}   /* deleted, but Undo or the cleanup is still open: keep; otherwise that character is gone and so is the picture */
      var get=have[x.charId]?Promise.resolve(have[x.charId]):window.ssAlbumList(x.charId).then(function(r){if(!r||!r.ok)throw new Error("album-read");have[x.charId]=(r.photos||[]).map(function(p){return String(p.img);});return have[x.charId];});
      return get.then(function(h){if(!user||user.uid!==uid)return;if(h.indexOf(x.img)>=0)return edit(x).then(next);
       return window.ssAlbumAdd(x.charId,x).then(function(r){
@@ -12456,7 +12666,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
    if(choice==="remove"){
     try{["ss-chars","ss-fallen","ss-nav",DIRTY_KEY,"ss-ai-ok","ss-pup","ss-field-draft","ss-note-draft","ss-box-draft","ss-newnote-draft","ss-sync-kept","ss-sync-both"].forEach(function(k){localStorage.removeItem(k);});localStorage.setItem("ss-cleared",String(Date.now()));localStorage.setItem(OWNER_KEY,u.uid);}catch(e){}   /* v86: the typing draft and the kept-both note go with the characters */
     try{ssIdb.del("capture","draft");ssIdb.all("scans").then(function(a){a.forEach(function(x){ssIdb.del("scans",x[0]);});});}catch(e){}
-    dropBase();try{ssIdb.del("capture",HOLD_KEY);}catch(e){}foreign=null;reloading=true;setTimeout(function(){location.reload();},300);return;}
+    dropBase();try{ssIdb.del("capture",HOLD_KEY);}catch(e){}try{window.ssShelfClear(function(e){return e.uid===u.uid;});}catch(e){}foreign=null;reloading=true;setTimeout(function(){location.reload();},300);return;}
    foreignOk[u.uid]=1;foreign=null;
    try{localStorage.setItem(DIRTY_KEY,JSON.stringify({uid:u.uid,at:Date.now(),pre:true,emptied:false,b:[]}));localStorage.setItem(OWNER_KEY,u.uid);}catch(e){}   /* both versions considered: newer wins, journals combined */
    try{baseSnap=JSON.stringify(gather());}catch(e){baseSnap=null;}
@@ -12466,16 +12676,16 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
   };
   /* v78 (SEC-07, Will 2026-10-09): signing out on a shared device removes that account's characters
      from this device. The app offers a backup first; unsynced changes are called out before this runs. */
-  window.ssUnsynced=function(){try{var r=readDirty();return !!(r&&user&&r.uid===user.uid)||!!errState||tooBig||!navigator.onLine;}catch(e){return true;}};
+  window.ssUnsynced=function(){try{var r=readDirty();return !!(r&&user&&r.uid===user.uid)||!!errState||tooBig||!navigator.onLine||!!(window.ssShelfWaiting&&window.ssShelfWaiting());}catch(e){return true;}};
   window.ssSignOutAndClear=function(){
    return new Promise(function(res){var done=false,t0=Date.now();
     function finish(){if(done)return;done=true;reloading=true;
      try{["ss-chars","ss-fallen","ss-nav",DIRTY_KEY,OWNER_KEY,"ss-ai-ok","ss-pup","ss-field-draft","ss-note-draft","ss-box-draft","ss-newnote-draft","ss-sync-kept","ss-sync-both"].forEach(function(k){localStorage.removeItem(k);});localStorage.setItem("ss-cleared",String(Date.now()));}catch(e){}   /* v86: the typing draft and the kept-both note go with the characters */
      try{ssIdb.del("capture","draft");ssIdb.all("scans").then(function(a){a.forEach(function(x){ssIdb.del("scans",x[0]);});});}catch(e){}
-     dropBase();try{ssIdb.del("capture",HOLD_KEY);}catch(e){}setTimeout(function(){res(true);location.reload();},300);}
+     dropBase();try{ssIdb.del("capture",HOLD_KEY);}catch(e){}try{window.ssShelfClear(function(){return false;});}catch(e){}setTimeout(function(){res(true);location.reload();},300);}
     /* v108 (K04): online with a change still on its way up? Give it up to 5 seconds before signing out. */
-    var mayWait=function(){try{return !!(user&&navigator.onLine&&!deleting&&!deletedUids[user.uid]&&loadedUid===user.uid&&!foreign&&!deviceFull&&!tooBig&&JSON.stringify(gather())!==acked);}catch(e){return false;}};
-    (function flush(){if(mayWait()&&Date.now()-t0<5000){try{push();}catch(e){}setTimeout(flush,200);return;}t0=Date.now();
+    var mayWait=function(){try{return !!(user&&navigator.onLine&&!deleting&&!deletedUids[user.uid]&&loadedUid===user.uid&&!foreign&&!deviceFull&&!tooBig&&(JSON.stringify(gather())!==acked||window.ssShelfWaiting()>0));}catch(e){return false;}};
+    (function flush(){if(mayWait()&&Date.now()-t0<5000){try{push();}catch(e){}try{window.ssShelfFlush();}catch(e){}setTimeout(flush,200);return;}t0=Date.now();
     try{window.ssSignOut();}catch(e){}
     (function wait(){if(!user||Date.now()-t0>5000)finish();else setTimeout(wait,100);})();})();});
   };
