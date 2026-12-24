@@ -3,7 +3,7 @@
 <head>
 <style>html{background:#0A0A0C}</style>
 <style>:root{--fb-accent:#8a6a2f;--fb-accent-ink:#ffffff}</style>
-<script>window.SS_BUILD='v117';window.DIGIRUNE_FEEDBACK={app:'Sheetmancer',version:'build '+window.SS_BUILD,endpoint:'https://digirune-feedback.will-6d6.workers.dev/report',siteKey:'0x4AAAAAAFW88K0K9FyRmEzA',fallbackEmail:'will@digirunestudios.com',aiNotice:'I understand my note may be read with help from an AI service (Anthropic).'};</script>
+<script>window.SS_BUILD='v118';window.DIGIRUNE_FEEDBACK={app:'Sheetmancer',version:'build '+window.SS_BUILD,endpoint:'https://digirune-feedback.will-6d6.workers.dev/report',siteKey:'0x4AAAAAAFW88K0K9FyRmEzA',fallbackEmail:'will@digirunestudios.com',aiNotice:'I understand my note may be read with help from an AI service (Anthropic).'};</script>
 <script src="digirune-feedback.js?v=89"></script>
 
 <!-- Sheetmancer (formerly SheetSnap) v1.1.0-chassis — DigiRune Studios. Self-contained PWA: precompiled React (no Babel/CDN), data-URI manifest + icons, offline service worker (sw-v1.js), install prompt, safe-area + back-button. Built 2026-06-06. -->
@@ -123,10 +123,25 @@ body input,body textarea,body select,body [contenteditable="true"]{-webkit-user-
 .v76-glance{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:8px;width:100%;max-width:360px;margin:12px auto 2px}
 @media (max-width:429px){.v76-glance{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .v76-navgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;align-items:stretch;width:100%}
-.v76-navgrid>.v76-navfull{grid-column:1/-1}
+/* v118: the character page is one column with one card shape. Every row is filled edge to edge whatever the number of cards: --a cards wide
+   on phones (of 2), --b on wider screens (of 12), worked out by hubRow. Never a card left over on its own side. */
+.v76-navgrid>.hub-cell{grid-column:span var(--a,1)}
 .v76-navgrid>div{display:flex;align-items:stretch}
-.v76-navcard{flex-direction:column!important;align-items:flex-start!important;gap:8px!important;min-height:98px;justify-content:space-between}
-.v76-navfull.v76-navcard,.v76-navfull>.v76-navcard{flex-direction:row!important;align-items:center!important;gap:12px!important;min-height:0;justify-content:flex-start}
+.v76-navcard{flex-direction:column!important;align-items:flex-start!important;gap:8px!important;min-height:98px;justify-content:flex-start}
+.v76-navcard>.v76-num{margin-top:auto}
+@media (max-width:699px){.hub-wide .v76-navcard{flex-direction:row!important;align-items:center!important;gap:12px!important;min-height:0}.hub-wide .v76-navcard>.v76-num{margin-top:0}}
+/* the three dots sit in the top corner beside the icon, so a name has the whole card width */
+@media (max-width:699px){.hub-cell:not(.hub-wide)>.v76-navcard{padding-right:12px!important}.hub-cell:not(.hub-wide)>.v76-navcard~div{top:10px!important;transform:none!important}.hub-cell:not(.hub-wide)>.v76-navcard>.hub-low{position:absolute;left:67px;top:31px}}
+@media (min-width:700px){.hub-cell>.v76-navcard{padding-right:12px!important}.hub-cell>.v76-navcard~div{top:10px!important;transform:none!important}.hub-cell>.v76-navcard>.hub-low{position:absolute;left:67px;top:31px}}
+@media (max-width:389px){.v76-navcard>span:nth-child(2)>span:first-child{font-size:13px!important;letter-spacing:0!important}}
+@media (max-width:300px){.v76-navgrid>.hub-cell{grid-column:1/-1}}
+.v76-navcard>span:nth-child(2){max-width:100%;text-wrap:balance}
+.v76-navcard>span:nth-child(2)>span:first-child{overflow-wrap:anywhere}
+.hub-col{box-sizing:border-box;width:min(760px,100% + 8px)!important;max-width:none!important;margin-left:0!important;margin-right:0!important}
+.hub-nav{max-width:792px;margin:0 auto;box-sizing:border-box;width:100%}
+.hub-acts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;margin-top:22px;grid-auto-rows:1fr}
+.hub-acts>button{display:flex;align-items:center;justify-content:center;min-height:52px;padding:8px 6px;border-radius:12px;cursor:pointer;font-family:'Cinzel',Georgia,serif;font-weight:700;font-size:13.5px;line-height:1.25;letter-spacing:.4px;text-align:center}
+.hub-acts>.hub-one{grid-column:1/-1}
 .v76-prose span{max-width:62ch}
 
 
@@ -1004,7 +1019,8 @@ html:has(textarea[aria-label="Session note"]:focus) #ssToast{top:calc(env(safe-a
   .smx-page .v76-body{max-width:760px}
   .smx-cathead{max-width:800px;margin-left:auto;margin-right:auto;width:100%;box-sizing:border-box}
   .smx-sec{max-width:800px;margin-left:auto!important;margin-right:auto!important;width:100%;box-sizing:border-box}
-  .v76-navgrid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  .v76-navgrid{grid-template-columns:repeat(12,minmax(0,1fr))!important}
+  .v76-navgrid>.hub-cell{grid-column:span var(--b,3)}
   .v76-row{padding-left:8px!important;padding-right:0!important}
 }
 @media (min-width:700px) and (max-width:1199px){.v76-row{min-height:52px}}
@@ -6139,8 +6155,15 @@ function CatIcon(props) {
     }
   }, kids[name] || kids.other);
 }
+/* v118: how many cards share the row of card i, for n cards and at most max a row: as few rows as possible, as even as possible, shorter rows first */
+function hubRow(n, max, i) {
+  const rows = Math.ceil(n / max), base = Math.floor(n / rows), extra = n % rows, first = (rows - extra) * base;
+  return i < first ? base : base + 1;
+}
 function HubNav({
   T,
+  onExport,
+  onBackup,
   data,
   group,
   activeCat,
@@ -6166,8 +6189,11 @@ function HubNav({
     };
     const albumCard = { key: "__album", label: "Photo Album", members: [], fields: 0, low: false };
     const diceCard = { key: "__dice", label: "Dice Library & Calculator", members: [], fields: 0, low: false };
-    const cards = cats.concat([albumCard, diceCard, journalCard]).concat(onAddScan ? [{ key: "__addscan", label: "Scan more pages", members: [], fields: 0, low: false }] : []).concat([{ key: "__add", label: "Add Section", members: [], fields: 0, low: false }, { key: "__addgroup", label: "Add Group", members: [], fields: 0, low: false }]);
+    const cards = cats.concat([albumCard, diceCard, journalCard]);
+    const cell = i => { const a = hubRow(cards.length, 2, i); return { className: "hub-cell" + (a === 1 ? " hub-wide" : ""), style: { position: "relative", "--a": 2 / a, "--b": 12 / hubRow(cards.length, 4, i) } }; };
+    const act = (key, label, onClick, look, one) => /*#__PURE__*/React.createElement("button", { key: key, onClick: onClick, className: "ss-press" + (one ? " hub-one" : ""), style: look === "gold" ? { background: T.accent, color: T.bg, border: "1.5px solid " + T.accent } : look === "line" ? { background: T.accentFaint, color: T.accent, border: "1.5px solid " + T.accent } : { background: "none", color: T.textSoft, border: "1.5px solid " + T.borderLight } }, label);
     return /*#__PURE__*/React.createElement("div", {
+      className: "hub-nav",
       style: {
         padding: "2px 16px 8px"
       }
@@ -6182,12 +6208,9 @@ function HubNav({
       }
     }, "Navigate"), /*#__PURE__*/React.createElement("div", {
       className: "v76-navgrid"
-    }, cards.map(cat => {
-      if (cat.key === "__album") return /*#__PURE__*/React.createElement("button", { key: "__album", onClick: () => setActiveCat("__album"), className: "ss-press v76-navfull v76-navcard", style: { display: "flex", alignItems: "center", gap: 12, textAlign: "left", width: "100%", background: T.cardGrad, border: `1px solid ${T.borderLight}`, borderLeft: `3px solid ${T.accent}`, borderRadius: "0 12px 12px 0", padding: "12px", cursor: "pointer", boxShadow: T.cardShadow } }, /*#__PURE__*/React.createElement("span", { style: { width: 42, height: 42, flex: "none", borderRadius: "50%", border: `1px solid ${T.borderLight}`, background: T.accentFaint, display: "flex", alignItems: "center", justifyContent: "center" } }, /*#__PURE__*/React.createElement(CatIcon, { name: "camera", size: 22, color: T.accent })), /*#__PURE__*/React.createElement("span", { style: { flex: 1, minWidth: 0 } }, /*#__PURE__*/React.createElement("span", { style: { display: "block", fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: 15, letterSpacing: 0.5, color: T.text } }, "Photo Album"), /*#__PURE__*/React.createElement("span", { style: { display: "block", fontSize: 12, color: T.textMuted, marginTop: 2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } }, "Battle maps, minis, character art")));
-    if (cat.key === "__dice") return /*#__PURE__*/React.createElement("button", { key: "__dice", onClick: () => setActiveCat("__dice"), className: "ss-press v76-navfull v76-navcard", style: { display: "flex", alignItems: "center", gap: 12, textAlign: "left", width: "100%", background: T.cardGrad, border: `1px solid ${T.borderLight}`, borderLeft: `3px solid ${T.accent}`, borderRadius: "0 12px 12px 0", padding: "12px", cursor: "pointer", boxShadow: T.cardShadow } }, /*#__PURE__*/React.createElement("span", { style: { width: 42, height: 42, flex: "none", borderRadius: "50%", border: `1px solid ${T.borderLight}`, background: T.accentFaint, display: "flex", alignItems: "center", justifyContent: "center" }, dangerouslySetInnerHTML: { __html: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="' + T.accent + '" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5" fill="' + T.accent + '" stroke="none"/><circle cx="15.5" cy="8.5" r="1.5" fill="' + T.accent + '" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="' + T.accent + '" stroke="none"/><circle cx="8.5" cy="15.5" r="1.5" fill="' + T.accent + '" stroke="none"/><circle cx="15.5" cy="15.5" r="1.5" fill="' + T.accent + '" stroke="none"/></svg>' } }), /*#__PURE__*/React.createElement("span", { style: { flex: 1, minWidth: 0 } }, /*#__PURE__*/React.createElement("span", { style: { display: "block", fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: 15, letterSpacing: 0.5, color: T.text } }, "Dice Library &\u00a0Calculator"), /*#__PURE__*/React.createElement("span", { style: { display: "block", fontSize: 12, color: T.textMuted, marginTop: 2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } }, "Rollers, dice, cards & a calculator")));
-      if (cat.key === "__addscan") return /*#__PURE__*/React.createElement("button", { key: "__addscan", onClick: onAddScan, className: "ss-press v76-navfull", style: { display: "flex", alignItems: "center", justifyContent: "center", gap: 8, width: "100%", background: T.accentFaint, border: "1.5px solid " + T.accent, borderRadius: 12, padding: "13px 12px", cursor: "pointer", color: T.accent, fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: 13, letterSpacing: 0.5, marginTop: 2 } }, "+ Scan more pages");
-      if (cat.key === "__add") return /*#__PURE__*/React.createElement("button", { key: "__add", onClick: onAddSection, className: "ss-press v76-navfull", style: { display: "flex", alignItems: "center", justifyContent: "center", gap: 8, width: "100%", background: "none", border: "1.5px dashed " + T.borderLight, borderRadius: 12, padding: "13px 12px", cursor: "pointer", color: T.accent, fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: 13, letterSpacing: 0.5, marginTop: 2 } }, "+ Add Section");
-      if (cat.key === "__addgroup") return /*#__PURE__*/React.createElement("button", { key: "__addgroup", onClick: onAddGroup, className: "ss-press v76-navfull", style: { display: "flex", alignItems: "center", justifyContent: "center", gap: 8, width: "100%", background: "none", border: "1.5px dashed " + T.borderLight, borderRadius: 12, padding: "13px 12px", cursor: "pointer", color: T.textSoft, fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: 13, letterSpacing: 0.5 } }, "+ Add Group");
+    }, cards.map((cat, i) => {
+      if (cat.key === "__album") return /*#__PURE__*/React.createElement("div", Object.assign({ key: "__album" }, cell(i)), /*#__PURE__*/React.createElement("button", { onClick: () => setActiveCat("__album"), className: "ss-press v76-navcard", style: { display: "flex", alignItems: "center", gap: 12, textAlign: "left", width: "100%", background: T.cardGrad, border: `1px solid ${T.borderLight}`, borderLeft: `3px solid ${T.accent}`, borderRadius: "0 12px 12px 0", padding: "12px", cursor: "pointer", boxShadow: T.cardShadow } }, /*#__PURE__*/React.createElement("span", { style: { width: 42, height: 42, flex: "none", borderRadius: "50%", border: `1px solid ${T.borderLight}`, background: T.accentFaint, display: "flex", alignItems: "center", justifyContent: "center" } }, /*#__PURE__*/React.createElement(CatIcon, { name: "camera", size: 22, color: T.accent })), /*#__PURE__*/React.createElement("span", { style: { flex: 1, minWidth: 0 } }, /*#__PURE__*/React.createElement("span", { style: { display: "block", fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: 15, letterSpacing: 0.5, color: T.text } }, "Photo Album"), /*#__PURE__*/React.createElement("span", { style: { display: "block", fontSize: 12, color: T.textMuted, marginTop: 2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } }, "Battle maps, minis, character art"))));
+      if (cat.key === "__dice") return /*#__PURE__*/React.createElement("div", Object.assign({ key: "__dice" }, cell(i)), /*#__PURE__*/React.createElement("button", { onClick: () => setActiveCat("__dice"), className: "ss-press v76-navcard", style: { display: "flex", alignItems: "center", gap: 12, textAlign: "left", width: "100%", background: T.cardGrad, border: `1px solid ${T.borderLight}`, borderLeft: `3px solid ${T.accent}`, borderRadius: "0 12px 12px 0", padding: "12px", cursor: "pointer", boxShadow: T.cardShadow } }, /*#__PURE__*/React.createElement("span", { style: { width: 42, height: 42, flex: "none", borderRadius: "50%", border: `1px solid ${T.borderLight}`, background: T.accentFaint, display: "flex", alignItems: "center", justifyContent: "center" }, dangerouslySetInnerHTML: { __html: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="' + T.accent + '" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5" fill="' + T.accent + '" stroke="none"/><circle cx="15.5" cy="8.5" r="1.5" fill="' + T.accent + '" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="' + T.accent + '" stroke="none"/><circle cx="8.5" cy="15.5" r="1.5" fill="' + T.accent + '" stroke="none"/><circle cx="15.5" cy="15.5" r="1.5" fill="' + T.accent + '" stroke="none"/></svg>' } }), /*#__PURE__*/React.createElement("span", { style: { flex: 1, minWidth: 0 } }, /*#__PURE__*/React.createElement("span", { style: { display: "block", fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: 15, letterSpacing: 0.5, color: T.text } }, "Dice Library &\u00a0Calculator"), /*#__PURE__*/React.createElement("span", { style: { display: "block", fontSize: 12, color: T.textMuted, marginTop: 2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } }, "Rollers, dice, cards & a calculator"))));
       const meta = CAT_META[cat.key] || {
         label: cat.label,
         icon: cat.icon || "other"
@@ -6196,10 +6219,9 @@ function HubNav({
       const shownLabel = data.catLabels && data.catLabels[cat.key] || meta.label;
       const sub = subRaw && subRaw.trim().toLowerCase() !== String(shownLabel).trim().toLowerCase() ? subRaw : "";
       const cnt = cat.key === "journal" ? "" : cat.members.length > 1 ? cat.members.length + " sections" : cat.fields + (cat.fields === 1 ? " field" : " fields");
-      const _full = cat.key === "journal";
-      return /*#__PURE__*/React.createElement("div", { key: cat.key, className: _full ? "v76-navfull" : undefined, style: { position: "relative" } }, /*#__PURE__*/React.createElement("button", {
+      return /*#__PURE__*/React.createElement("div", Object.assign({ key: cat.key }, cell(i)), /*#__PURE__*/React.createElement("button", {
         onClick: () => setActiveCat(cat.key),
-        className: _full ? "ss-press" : "ss-press v76-navcard",
+        className: "ss-press v76-navcard",
         style: {
           display: "flex",
           alignItems: "center",
@@ -6256,6 +6278,7 @@ function HubNav({
           textOverflow: "ellipsis"
         }
       }, sub) : null), cat.low && /*#__PURE__*/React.createElement("span", {
+        className: "hub-low",
         style: {
           width: 7,
           height: 7,
@@ -6281,7 +6304,10 @@ function HubNav({
         onDelete: () => onDeleteCategory(cat), deleteLabel: "Delete category",
         style: { position: "absolute", top: "50%", right: 4, transform: "translateY(-50%)" }
       }));
-    })));
+    })), /*#__PURE__*/React.createElement("div", { className: "hub-acts" },
+      onAddScan && act("scan", "+ Scan more pages", onAddScan, "line", true),
+      act("sec", "+ Add Section", onAddSection), act("grp", "+ Add Group", onAddGroup),
+      act("exp", "Export / Share", onExport, "gold"), act("bak", "Backup file", onBackup)));
   }
   const cur = cats.find(c => c.key === activeCat);
   const meta = CAT_META[activeCat] || {
@@ -6397,8 +6423,9 @@ function ScanCheck({
 }) {
   if (low > 0) {
     return /*#__PURE__*/React.createElement("div", {
+      className: "hub-col",
       style: {
-        padding: "14px 16px 2px"
+        padding: "12px 0 2px"
       }
     }, /*#__PURE__*/React.createElement("button", {
       onClick: onOpen,
@@ -6498,8 +6525,9 @@ function ScanCheck({
     }), " Needs a check")));
   }
   return /*#__PURE__*/React.createElement("div", {
+    className: "hub-col",
     style: {
-      padding: "14px 16px 2px"
+      padding: "12px 0 2px"
     }
   }, /*#__PURE__*/React.createElement("div", {
     style: {
@@ -9560,7 +9588,7 @@ function CharacterScreen({
       color: T.textSoft,
       lineHeight: 1.6
     }
-  }, /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", null, hb(T, "Double-check card"), ": Tap it if it appears, then \u2713 Looks right or \u270e Edit each flagged value. If we couldn't read a value, Fill it in or Leave blank."), /*#__PURE__*/React.createElement("div", null, hb(T, "Search this character\u2026"), ": Find any field, value, note or dice tool. Tap a result to jump there."), /*#__PURE__*/React.createElement("div", null, hb(T, "Category cards"), ": Tap Combat, Skills or any card to open it. Back returns; swipe to change groups."), /*#__PURE__*/React.createElement("div", null, hb(T, "Tap to edit"), ": Tap a field to open its writing view. \u2713 Save keeps it; \u21b6 Undo steps back."), /*#__PURE__*/React.createElement("div", null, hb(T, "The \u22ee menu"), ": On any field, header, section or category: \u270e Edit, \u2191 Move up, \u2193 Move down. Edit renames titles."), /*#__PURE__*/React.createElement("div", null, hb(T, "Drag to reorder"), ": Press and hold a field or header, then drag it up or down within its section. Move up and Move down in the \u22ee menu still work."), /*#__PURE__*/React.createElement("div", null, hb(T, "Move or merge"), ": Fields use Move to section\u2026, sections Move to group\u2026, categories Merge into\u2026. Delete always offers \u21b6 Undo."), /*#__PURE__*/React.createElement("div", null, hb(T, "Add fields and headers"), ": At a section's bottom, + Add Field or + Add Header (a titled divider)."), /*#__PURE__*/React.createElement("div", null, hb(T, "Add sections and groups"), ": On the hub, + Add Section adds a section; + Add Group makes your own category."), /*#__PURE__*/React.createElement("div", null, hb(T, "Tables"), ": Open a table's \u22ee \u2192 \u270e Edit, then + Add row or + Add column."), /*#__PURE__*/React.createElement("div", null, hb(T, "Portrait"), ": Tap Add a portrait, or Adjust/Replace Photo to drag, zoom or swap. \u2713 Done locks it."), /*#__PURE__*/React.createElement("div", null, hb(T, "Journal"), ": Keep session notes here. Add one after each game."), /*#__PURE__*/React.createElement("div", null, hb(T, "Photo Album"), ": + Add Photo keeps maps, minis and art. Needs a signed-in account; syncs across devices."), /*#__PURE__*/React.createElement("div", null, hb(T, "Dice Library & Calculator"), ": Rollers, cards, oracles, calculator. Tap one; \u2039 All Dice returns."), /*#__PURE__*/React.createElement("div", null, hb(T, "+ Scan more pages"), ": New pages arrive as fresh sections. Uses one Character Scan, up to 10 pages."), /*#__PURE__*/React.createElement("div", null, hb(T, "Export / Share"), ": \u2913 builds a polished PDF. \u2b07 Backup file (.json) saves a re-importable copy."), /*#__PURE__*/React.createElement("div", null, hb(T, "Retire"), ": On Home, Retire moves a character to Fallen Heroes. Nothing is deleted; Restore brings it back."))), /*#__PURE__*/React.createElement("button", {
+  }, /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", null, hb(T, "Double-check card"), ": Tap it if it appears, then \u2713 Looks right or \u270e Edit each flagged value. If we couldn't read a value, Fill it in or Leave blank."), /*#__PURE__*/React.createElement("div", null, hb(T, "Search this character\u2026"), ": Find any field, value, note or dice tool. Tap a result to jump there."), /*#__PURE__*/React.createElement("div", null, hb(T, "Category cards"), ": Tap Combat, Skills or any card to open it. Back returns; swipe to change groups."), /*#__PURE__*/React.createElement("div", null, hb(T, "Tap to edit"), ": Tap a field to open its writing view. \u2713 Save keeps it; \u21b6 Undo steps back."), /*#__PURE__*/React.createElement("div", null, hb(T, "The \u22ee menu"), ": On any field, header, section or category: \u270e Edit, \u2191 Move up, \u2193 Move down. Edit renames titles."), /*#__PURE__*/React.createElement("div", null, hb(T, "Drag to reorder"), ": Press and hold a field or header, then drag it up or down within its section. Move up and Move down in the \u22ee menu still work."), /*#__PURE__*/React.createElement("div", null, hb(T, "Move or merge"), ": Fields use Move to section\u2026, sections Move to group\u2026, categories Merge into\u2026. Delete always offers \u21b6 Undo."), /*#__PURE__*/React.createElement("div", null, hb(T, "Add fields and headers"), ": At a section's bottom, + Add Field or + Add Header (a titled divider)."), /*#__PURE__*/React.createElement("div", null, hb(T, "Add sections and groups"), ": On the hub, + Add Section adds a section; + Add Group makes your own category."), /*#__PURE__*/React.createElement("div", null, hb(T, "Tables"), ": Open a table's \u22ee \u2192 \u270e Edit, then + Add row or + Add column."), /*#__PURE__*/React.createElement("div", null, hb(T, "Portrait"), ": Tap Add a portrait, or Adjust/Replace Photo to drag, zoom or swap. \u2713 Done locks it."), /*#__PURE__*/React.createElement("div", null, hb(T, "Journal"), ": Keep session notes here. Add one after each game."), /*#__PURE__*/React.createElement("div", null, hb(T, "Photo Album"), ": + Add Photo keeps maps, minis and art. Needs a signed-in account; syncs across devices."), /*#__PURE__*/React.createElement("div", null, hb(T, "Dice Library & Calculator"), ": Rollers, cards, oracles, calculator. Tap one; \u2039 All Dice returns."), /*#__PURE__*/React.createElement("div", null, hb(T, "+ Scan more pages"), ": New pages arrive as fresh sections. Uses one Character Scan, up to 10 pages."), /*#__PURE__*/React.createElement("div", null, hb(T, "Export / Share"), ": \u2913 builds a polished PDF. Backup file saves a re-importable copy."), /*#__PURE__*/React.createElement("div", null, hb(T, "Retire"), ": On Home, Retire moves a character to Fallen Heroes. Nothing is deleted; Restore brings it back."))), /*#__PURE__*/React.createElement("button", {
     onClick: () => setShowHelp(false),
     className: "ss-press",
     style: {
@@ -9988,7 +10016,7 @@ function CharacterScreen({
         lineHeight: 1.45
       }
     });
-  })(), activeCat === null && /*#__PURE__*/React.createElement("div", { style: { width: "100%", maxWidth: 360, margin: "16px auto 0" } }, /*#__PURE__*/React.createElement("div", { style: { position: "relative" } }, /*#__PURE__*/React.createElement("svg", { width: 19, height: 19, viewBox: "0 0 24 24", fill: "none", stroke: T.accent, strokeWidth: 2.2, "aria-hidden": true, style: { position: "absolute", left: 15, top: "50%", transform: "translateY(-50%)", pointerEvents: "none" } }, /*#__PURE__*/React.createElement("circle", { cx: 11, cy: 11, r: 7 }), /*#__PURE__*/React.createElement("line", { x1: 16.5, y1: 16.5, x2: 21, y2: 21 })), /*#__PURE__*/React.createElement("input", { value: query, onChange: function (e) { setQuery(e.target.value); }, placeholder: "Search this character…", style: { width: "100%", padding: "12px 40px 12px 44px", borderRadius: 12, border: `2px solid ${T.accent}`, background: T.accentFaint, color: T.text, fontSize: 15.5, boxSizing: "border-box", fontFamily: "'EB Garamond',Georgia,serif", boxShadow: `0 2px 12px rgba(0,0,0,0.18)` } }), query.trim() && /*#__PURE__*/React.createElement("button", { onClick: function () { setQuery(""); }, "aria-label": "Clear search", className: "smx-srch-x", style: { position: "absolute", right: 6, top: "50%", transform: "translateY(-50%)", width: 30, height: 30, borderRadius: "50%", border: "none", background: T.accentFaint, color: T.text, fontSize: 15, lineHeight: 1, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" } }, "✕")), _qRaw && /*#__PURE__*/React.createElement("div", { style: { marginTop: 8,   /* v94 (R4-06): the results panel opens with the first results, never as "0 results" */ border: `1px solid ${T.borderLight}`, borderRadius: 12, background: T.surface, overflow: "hidden" } }, /*#__PURE__*/React.createElement("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 8px 8px 12px", background: T.accentFaint, borderBottom: `1px solid ${T.accentFaint}` } }, /*#__PURE__*/React.createElement("span", { style: { fontSize: 12, color: T.accent, fontFamily: "'Cinzel',Georgia,serif", letterSpacing: ".5px" } }, searchResults.length + (searchResults.length === 1 ? " result" : " results")), /*#__PURE__*/React.createElement("button", { onClick: function () { setQuery(""); }, "aria-label": "Close search results", className: "ss-press smx-srch-close", style: { display: "flex", alignItems: "center", gap: 5, padding: "7px 14px", minHeight: 36, background: T.surface, border: `1px solid ${T.borderLight}`, borderRadius: 18, color: T.text, fontSize: 13, cursor: "pointer", fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700 } }, "✕ Close")), /*#__PURE__*/React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 6, padding: 8, maxHeight: "50vh", overflowY: "auto", overscrollBehavior: "contain" } }, searchResults.length === 0 ? /*#__PURE__*/React.createElement("div", { className: "smx-empty smx-empty-search", style: { padding: "10px", textAlign: "center", color: T.textMuted, fontSize: 14, fontStyle: "italic" } }, "No matches. Try fewer or different words") : searchResults.map(function (r, idx) { return /*#__PURE__*/React.createElement("button", { key: idx, className: "ss-press", onClick: function () { if (r.tool) ssdlPendingOpen = r.tool; setActiveCat(r.catKey); setQuery(""); if (r.fid) setPendingJump({ fid: r.fid, catKey: r.catKey }); }, style: { textAlign: "left", display: "block", width: "100%", padding: "10px 12px", background: T.surface, border: `1px solid ${T.accentFaint}`, borderRadius: 10, cursor: "pointer" } }, /*#__PURE__*/React.createElement("div", { style: { fontSize: 12, color: T.accent, textTransform: "uppercase", letterSpacing: ".5px", marginBottom: 2 } }, r.sectionTitle), /*#__PURE__*/React.createElement("div", { style: { fontSize: 14, color: T.text } }, hl(r.label), r.value != null && r.value !== "" ? /*#__PURE__*/React.createElement("span", { style: { color: T.textMuted } }, ": ") : null, r.value != null && r.value !== "" ? hl(r.value) : null)); })))), activeCat === null && /*#__PURE__*/React.createElement("div", { className: "smx-quick" }, /*#__PURE__*/React.createElement("button", {
+  })(), activeCat === null && /*#__PURE__*/React.createElement("div", { className: "hub-col", style: { marginTop: 16, textAlign: "left" } }, /*#__PURE__*/React.createElement("div", { style: { position: "relative" } }, /*#__PURE__*/React.createElement("svg", { width: 19, height: 19, viewBox: "0 0 24 24", fill: "none", stroke: T.accent, strokeWidth: 2.2, "aria-hidden": true, style: { position: "absolute", left: 15, top: "50%", transform: "translateY(-50%)", pointerEvents: "none" } }, /*#__PURE__*/React.createElement("circle", { cx: 11, cy: 11, r: 7 }), /*#__PURE__*/React.createElement("line", { x1: 16.5, y1: 16.5, x2: 21, y2: 21 })), /*#__PURE__*/React.createElement("input", { value: query, onChange: function (e) { setQuery(e.target.value); }, placeholder: "Search this character…", style: { width: "100%", padding: "12px 40px 12px 44px", borderRadius: 12, border: `2px solid ${T.accent}`, background: T.accentFaint, color: T.text, fontSize: 15.5, boxSizing: "border-box", fontFamily: "'EB Garamond',Georgia,serif", boxShadow: `0 2px 12px rgba(0,0,0,0.18)` } }), query.trim() && /*#__PURE__*/React.createElement("button", { onClick: function () { setQuery(""); }, "aria-label": "Clear search", className: "smx-srch-x", style: { position: "absolute", right: 6, top: "50%", transform: "translateY(-50%)", width: 30, height: 30, borderRadius: "50%", border: "none", background: T.accentFaint, color: T.text, fontSize: 15, lineHeight: 1, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" } }, "✕")), _qRaw && /*#__PURE__*/React.createElement("div", { style: { marginTop: 8,   /* v94 (R4-06): the results panel opens with the first results, never as "0 results" */ border: `1px solid ${T.borderLight}`, borderRadius: 12, background: T.surface, overflow: "hidden" } }, /*#__PURE__*/React.createElement("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 8px 8px 12px", background: T.accentFaint, borderBottom: `1px solid ${T.accentFaint}` } }, /*#__PURE__*/React.createElement("span", { style: { fontSize: 12, color: T.accent, fontFamily: "'Cinzel',Georgia,serif", letterSpacing: ".5px" } }, searchResults.length + (searchResults.length === 1 ? " result" : " results")), /*#__PURE__*/React.createElement("button", { onClick: function () { setQuery(""); }, "aria-label": "Close search results", className: "ss-press smx-srch-close", style: { display: "flex", alignItems: "center", gap: 5, padding: "7px 14px", minHeight: 36, background: T.surface, border: `1px solid ${T.borderLight}`, borderRadius: 18, color: T.text, fontSize: 13, cursor: "pointer", fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700 } }, "✕ Close")), /*#__PURE__*/React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 6, padding: 8, maxHeight: "50vh", overflowY: "auto", overscrollBehavior: "contain" } }, searchResults.length === 0 ? /*#__PURE__*/React.createElement("div", { className: "smx-empty smx-empty-search", style: { padding: "10px", textAlign: "center", color: T.textMuted, fontSize: 14, fontStyle: "italic" } }, "No matches. Try fewer or different words") : searchResults.map(function (r, idx) { return /*#__PURE__*/React.createElement("button", { key: idx, className: "ss-press", onClick: function () { if (r.tool) ssdlPendingOpen = r.tool; setActiveCat(r.catKey); setQuery(""); if (r.fid) setPendingJump({ fid: r.fid, catKey: r.catKey }); }, style: { textAlign: "left", display: "block", width: "100%", padding: "10px 12px", background: T.surface, border: `1px solid ${T.accentFaint}`, borderRadius: 10, cursor: "pointer" } }, /*#__PURE__*/React.createElement("div", { style: { fontSize: 12, color: T.accent, textTransform: "uppercase", letterSpacing: ".5px", marginBottom: 2 } }, r.sectionTitle), /*#__PURE__*/React.createElement("div", { style: { fontSize: 14, color: T.text } }, hl(r.label), r.value != null && r.value !== "" ? /*#__PURE__*/React.createElement("span", { style: { color: T.textMuted } }, ": ") : null, r.value != null && r.value !== "" ? hl(r.value) : null)); })))), activeCat === null && /*#__PURE__*/React.createElement("div", { className: "smx-quick hub-col" }, /*#__PURE__*/React.createElement("button", {
     onClick: () => { ssdlPendingOpen = null; setActiveCat("__dice"); }, className: "ss-press",   /* v97: the Dice Library list, not the single-die roller */
     style: { display: "flex", alignItems: "center", justifyContent: "center", gap: 8, padding: "10px 8px", background: T.cardGrad || T.surface, border: `1px solid ${T.borderLight}`, borderRadius: 12, cursor: "pointer", boxShadow: T.cardShadow, color: T.text, fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: 14, letterSpacing: 0.4 }
   }, /*#__PURE__*/React.createElement("span", { "aria-hidden": "true", style: { display: "flex" }, dangerouslySetInnerHTML: { __html: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="' + T.accent + '" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5" fill="' + T.accent + '" stroke="none"/><circle cx="15.5" cy="8.5" r="1.5" fill="' + T.accent + '" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="' + T.accent + '" stroke="none"/><circle cx="8.5" cy="15.5" r="1.5" fill="' + T.accent + '" stroke="none"/><circle cx="15.5" cy="15.5" r="1.5" fill="' + T.accent + '" stroke="none"/></svg>' } }), "Dice"), /*#__PURE__*/React.createElement("button", {
@@ -10061,6 +10089,8 @@ function CharacterScreen({
     activeCat: activeCat,
     setActiveCat: setActiveCat,
     onAddScan: onAddScan,
+    onExport: requestExport,
+    onBackup: () => { const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }); ssDownload(blob, `${(data.name || "character").replace(/[^a-z0-9]/gi, "_")}.json`); },
     onAddSection: addSection,
     onAddGroup: () => setAddGroup(true),
     menuKey: menuKey,
@@ -10070,14 +10100,8 @@ function CharacterScreen({
     onMoveCategory: moveCategory,
     onMergeCategory: openMergeCategory
   }), activeCat === null && /*#__PURE__*/React.createElement("div", {
-    style: { width: "100%", maxWidth: 340, margin: "14px auto 0", padding: "0 0 calc(env(safe-area-inset-bottom, 0px) + 56px)", boxSizing: "border-box", display: "flex", flexDirection: "column", gap: 10 }
-  }, /*#__PURE__*/React.createElement("button", {
-    onClick: requestExport, className: "ss-press",
-    style: { display: "flex", alignItems: "center", justifyContent: "center", gap: 8, padding: "14px", background: T.accent, border: "none", borderRadius: 12, cursor: "pointer", width: "100%" }
-  }, /*#__PURE__*/React.createElement("span", { style: { fontSize: 15, fontWeight: 700, color: T.bg, fontFamily: "'Cinzel',Georgia,serif", letterSpacing: ".5px" } }, "⤓ Export / Share")), /*#__PURE__*/React.createElement("button", {
-    onClick: () => { const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }); ssDownload(blob, `${(data.name || "character").replace(/[^a-z0-9]/gi, "_")}.json`); },
-    style: { display: "flex", alignItems: "center", justifyContent: "center", gap: 8, padding: "12px", background: "none", border: `1px solid ${T.borderLight}`, borderRadius: 12, cursor: "pointer", width: "100%" }
-  }, /*#__PURE__*/React.createElement("span", { style: { fontSize: 14, color: T.textMuted } }, "⬇ Backup file (.json)")), /*#__PURE__*/React.createElement("div", {
+    style: { width: "100%", maxWidth: 340, margin: "4px auto 0", padding: "0 0 calc(env(safe-area-inset-bottom, 0px) + 56px)", boxSizing: "border-box", display: "flex", flexDirection: "column", gap: 10 }
+  }, /*#__PURE__*/React.createElement("div", {
     className: "smx-balance",
     style: { textAlign: "center", fontSize: 12.5, color: T.textMuted, opacity: 0.8, marginTop: 2, padding: "0 12px", lineHeight: 1.45 }
   }, "Share or save a polished PDF, or back up this\u00a0character."), !isSample && /*#__PURE__*/React.createElement("button", {
