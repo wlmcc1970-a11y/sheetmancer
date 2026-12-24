@@ -3,7 +3,7 @@
 <head>
 <style>html{background:#0A0A0C}</style>
 <style>:root{--fb-accent:#8a6a2f;--fb-accent-ink:#ffffff}</style>
-<script>window.SS_BUILD='v114';window.DIGIRUNE_FEEDBACK={app:'Sheetmancer',version:'build '+window.SS_BUILD,endpoint:'https://digirune-feedback.will-6d6.workers.dev/report',siteKey:'0x4AAAAAAFW88K0K9FyRmEzA',fallbackEmail:'will@digirunestudios.com',aiNotice:'I understand my note may be read with help from an AI service (Anthropic).'};</script>
+<script>window.SS_BUILD='v115';window.DIGIRUNE_FEEDBACK={app:'Sheetmancer',version:'build '+window.SS_BUILD,endpoint:'https://digirune-feedback.will-6d6.workers.dev/report',siteKey:'0x4AAAAAAFW88K0K9FyRmEzA',fallbackEmail:'will@digirunestudios.com',aiNotice:'I understand my note may be read with help from an AI service (Anthropic).'};</script>
 <script src="digirune-feedback.js?v=89"></script>
 
 <!-- Sheetmancer (formerly SheetSnap) v1.1.0-chassis — DigiRune Studios. Self-contained PWA: precompiled React (no Babel/CDN), data-URI manifest + icons, offline service worker (sw-v1.js), install prompt, safe-area + back-button. Built 2026-06-06. -->
@@ -2072,21 +2072,44 @@ const SS_SAMPLE = {"name": "Bramble Underbough", "name_confidence": "high", "sys
 function ssSanitizeList(list, used) { if (!Array.isArray(list)) return []; var out = []; list.forEach(function (c) { var s = ssSanitizeChar(c, used); if (s) out.push(s); }); return out; }
 /* Stamp "upd" (last changed here) on characters whose content changed, so two devices that both
    edited the same character can tell which change is newer. Unchanged characters keep their stamp. */
+/* v115 (K04): "last changed" stamps follow the website's clock, so a device whose own clock is wrong does not win (or lose) every conflict.
+   Only a difference of more than a minute counts. Offline the device's clock is all there is; ssClock.fix() puts evident errors right later. */
+var ssClock = (function () {
+  var off = 0, ok = false, base = 0, at = 0, run = null;
+  var mono = function () { try { return performance.now(); } catch (_) { return 0; } };
+  var moved = function () { return Math.abs((Date.now() - mono()) - base) > 30000; };
+  function measure() { if (run) return run; if (navigator.onLine === false) return Promise.resolve(false);
+    var t0 = mono();
+    run = fetch("/manifest.json?t=" + Date.now(), { method: "HEAD", cache: "no-store" }).then(function (r) { var d = r && r.ok ? Date.parse(r.headers.get("date") || "") : NaN, rtt = mono() - t0; if (!isFinite(d) || rtt > 8000) return false;
+      var age = parseInt(r.headers.get("age") || "0", 10); d += (age > 0 ? age * 1000 : 0) + 500 + rtt / 2; var o = d - Date.now(); off = Math.abs(o) > 60000 ? Math.round(o) : 0; ok = true; base = Date.now() - mono(); at = Date.now(); return true; }).catch(function () { return false; }).then(function (v) { run = null; return v; });
+    return run; }
+  function now() { if (ok && moved()) { ok = false; off = 0; measure().then(function (y) { if (y) fix(); }); }   /* it was changed (or the device slept): check again, and put this stamp right if need be */ return Date.now() + off; }
+  function ready(ms) { if (ok && !moved()) return Promise.resolve(true); return Promise.race([measure(), new Promise(function (r) { setTimeout(function () { r(false); }, ms); })]); }
+  /* changes made offline with a clock that ran ahead carry a time that has not come yet: put those right before they are compared */
+  function fix() { try { if (!ok || moved() || off > -60000) return false; var n = Date.now() + off, any = false;
+    ["ss-chars", "ss-fallen"].forEach(function (k) { var a = JSON.parse(localStorage.getItem(k) || "null"), ch = false; if (!Array.isArray(a)) return; a.forEach(function (c) { if (c && +c.upd > n + 90000) { c.upd = Math.min(n, Math.max(1, +c.upd + off)); ch = true; } }); if (ch) { localStorage.setItem(k, JSON.stringify(a)); any = true; } });
+    if (any) window.dispatchEvent(new CustomEvent("ss-twin")); return any; } catch (_) { return false; } }
+  setTimeout(measure, 1500); window.addEventListener("online", function () { setTimeout(measure, 500); });
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible" && (!ok || moved() || Date.now() - at > 1800000)) measure(); });
+  return { now: now, ready: ready, fix: fix, off: function () { return off; } };
+})();
 var ssKeyCache = new WeakMap();
 function ssKeyOf(c) { if (!c || typeof c !== "object") return ""; var k = ssKeyCache.get(c); if (k == null) { k = ssCharKey(c); ssKeyCache.set(c, k); } return k; }
 function ssStamp(prevList, list) {
   if (!Array.isArray(list)) return list;
   var prev = Object.create(null);
   (Array.isArray(prevList) ? prevList : []).forEach(function (p) { if (p && p.cid) prev[p.cid] = p; });
-  var now = Date.now();
+  var now = ssClock.now();
   return list.map(function (c) {
     if (!c || !c.cid) return c;
     var p = prev[c.cid];
     if (p && ssKeyOf(p) === ssKeyOf(c)) { if (p.upd != null && c.upd !== p.upd) { var o = Object.assign({}, c, { upd: p.upd }); ssKeyCache.set(o, ssKeyOf(c)); return o; } return c; }
-    if (p || c.upd == null || !prev[c.cid]) { var o2 = Object.assign({}, c, { upd: now }); ssKeyCache.set(o2, ssKeyOf(c)); return o2; }
+    if (p || c.upd == null || !prev[c.cid]) { var o2 = Object.assign({}, c, { upd: Math.max(now, p ? (+p.upd || 0) + 1 : 0) });   /* v115: a change is always newer than the copy it was made on */ ssKeyCache.set(o2, ssKeyOf(c)); return o2; }
     return c;
   });
 }
+/* v115 (K04): two versions of a character with the same sections, groups and field list (only values, notes or names differ) */
+function ssSameShape(a, b) { try { const f = c => JSON.stringify([(c.sections || []).map(s => [s && s.id, s && s.catKey, ((s && s.fields) || []).map(x => x && x.id)]), c.catOrder || null, c.groups || null, c.layoutV || 0]); return f(a) === f(b); } catch (_) { return false; } }
 /* DS-09: one file with every character, Fallen Heroes and the theme (and Photo Album pictures when
    signed in). Restores everything on any device. */
 function ssDownload(blob, fname) {
@@ -8665,7 +8688,8 @@ function CharacterScreen({
   catBackRef,
   isSample,
   justAdded,
-  onJustAddedSeen
+  onJustAddedSeen,
+  extTick
 }) {
   const [data, setData] = useState(JSON.parse(JSON.stringify(character)));
   /* Stable per-character id for the Photo Album (characters are otherwise keyed only by array
@@ -8927,14 +8951,23 @@ function CharacterScreen({
   useEffect(() => {
     if (ssThemeOk(character.themeKey)) setThemeKey(character.themeKey);   /* v94 (R2-05) */
   }, []);
-  const didMount = useRef(false);
+  const didMount = useRef(false), extData = useRef(null);
   useEffect(() => {
     if (!didMount.current) {
       didMount.current = true;
       return;
     }
+    if (extData.current && extData.current === data) return;   /* v115: it came from the saved lists: nothing to save */
     onSave(data);
   }, [data]);
+  /* v115 (K04): this character changed on another device or in another open copy. Show it where the player is, and carry the change
+     into the Undo steps, so Undo takes back only what was done here. */
+  const extSeen = useRef(extTick);
+  useEffect(() => {
+    if (extSeen.current === extTick) return; extSeen.current = extTick;
+    const nd = JSON.parse(JSON.stringify(character)), od = data; extData.current = nd; setData(nd);
+    setUndoStack(s => { const n = s.slice(-5).map(x => { try { const r = window.__ssMerge3 ? window.__ssMerge3(od, JSON.parse(x), nd, false) : null; return r && r.c ? JSON.stringify(r.c) : null; } catch (_) { return null; } }); return n.every(Boolean) ? n : []; });
+  }, [extTick]);
   const handleTheme = key => {
     setThemeKey(key);
     setData(p => ({
@@ -8969,7 +9002,7 @@ function CharacterScreen({
       return {
         ...p,
         sessionNotes: [...(p.sessionNotes || []), {
-          id: `n_${Date.now()}`,
+          id: `n_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,   /* v115: two devices may add one in the same instant */
           text: noteInput.trim(),
           timestamp: new Date().toISOString()
         }]
@@ -10723,14 +10756,18 @@ function Sheetmancer() {
   const twinBusy = () => { const a = document.activeElement; return !!((a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable)) || document.querySelector('[data-ss-busy],[aria-modal="true"]') || [...document.querySelectorAll("textarea")].some(t => t.value && t.offsetParent)); };
   const twinShown = useRef(null), twinLast = useRef({ c: null, f: null });
   const [twinTick, setTwinTick] = useState(0);
+  const [extTick, setExtTick] = useState(0);   /* v115 (K04): the open character changed elsewhere, same sections: updated in place */
+  const cloudSaid = useRef(0);
+  useEffect(() => { window.__ssLiveApp = true; return () => { window.__ssLiveApp = false; }; }, []);
   const twinShow = m => {   /* put merged lists on screen, keeping the open character open wherever it now sits */
     const c0 = charsRef.current, f0 = fallenRef.current, open = viewRef.current === "character" && activeCharIdx != null ? (activeIsFallen ? f0 : c0)[activeCharIdx] : null;
     const addTo = scanAddIdx != null ? c0[scanAddIdx] : null;
     twinShown.current = m; setCharacters(m.c); setFallenHeroes(m.f);
     if (open && open.cid) {
       const ic = m.c.findIndex(x => x && x.cid === open.cid), jf = m.f.findIndex(x => x && x.cid === open.cid);
-      if (ic < 0 && jf < 0) { setView("home"); setActiveCharIdx(null); ssShowToast((open.name || "That character") + " was deleted where Sheetmancer is also open.", 6000); }
-      else { const now = ic >= 0 ? m.c[ic] : m.f[jf]; if (ssKeyOf(now) !== ssKeyOf(open)) setTwinTick(n => n + 1); setActiveIsFallen(ic < 0); setActiveCharIdx(ic >= 0 ? ic : jf); }
+      if (ic < 0 && jf < 0) { setView("home"); setActiveCharIdx(null); ssShowToast((open.name || "That character") + " was deleted on another device or in another open copy.", 6000); }
+      else { const now = ic >= 0 ? m.c[ic] : m.f[jf]; if (ssKeyOf(now) !== ssKeyOf(open)) { if (ssSameShape(now, open)) setExtTick(n => n + 1); else setTwinTick(n => n + 1);
+          if (twinCloud.current && Date.now() - cloudSaid.current > 60000) { cloudSaid.current = Date.now(); ssShowToast("Updated from your other device.", 2600); } } setActiveIsFallen(ic < 0); setActiveCharIdx(ic >= 0 ? ic : jf); }
     }
     if (addTo && addTo.cid) { const at = m.c.findIndex(x => x && x.cid === addTo.cid); setScanAddIdx(at >= 0 ? at : null); }
   };
@@ -10755,7 +10792,7 @@ function Sheetmancer() {
     }
     if (ok && ledgerDone) { const h = ledgerDone; setLedgerDone(null); ssIdb.del("scans", h); }
   }, [characters, fallenHeroes]);
-  const twinPull = useRef(null);
+  const twinPull = useRef(null), twinCloud = useRef(false);
   twinPull.current = () => {   /* the other copy saved something: show it here too, unless something is being typed or decided */
     if (view === "loading") return true;
     const m = ssTwinMerge(charsRef.current, fallenRef.current); if (!m) return true;
@@ -10768,8 +10805,8 @@ function Sheetmancer() {
     if (m.stored || (ssTwinRaw("ss-fallen") == null && !m.f.length && m.storedC)) { m.rawC = ssTwinRaw("ss-chars"); m.rawF = ssTwinRaw("ss-fallen"); } twinShow(m); return true;   /* otherwise the save step writes the merged lists */
   };
   useEffect(() => {
-    let t = null; const go = () => { clearTimeout(t); t = setTimeout(() => { let done = true; try { done = twinPull.current(); } catch (_) {} if (!done) { clearTimeout(t); t = setTimeout(go, 2000); } }, 200); };
-    const on = e => { if (e.key == null || e.key === "ss-chars" || e.key === "ss-fallen") go(); };
+    let t = null; const go = e => { if (e && e.type) twinCloud.current = e.detail === "cloud"; clearTimeout(t); t = setTimeout(() => { let done = true; try { done = twinPull.current(); } catch (_) {} if (!done) { clearTimeout(t); t = setTimeout(go, 2000); } }, 200); };
+    const on = e => { if (e.key == null || e.key === "ss-chars" || e.key === "ss-fallen") go(e); };
     const vis = () => { if (document.visibilityState === "visible") go(); };
     window.addEventListener("storage", on); window.addEventListener("ss-twin", go); document.addEventListener("visibilitychange", vis); window.addEventListener("pageshow", vis);
     return () => { clearTimeout(t); window.removeEventListener("storage", on); window.removeEventListener("ss-twin", go); document.removeEventListener("visibilitychange", vis); window.removeEventListener("pageshow", vis); };
@@ -11187,6 +11224,7 @@ function Sheetmancer() {
     themeKey: themeKey,
     setThemeKey: setThemeKey,
     catBackRef: catBackRef,
+    extTick: extTick,
     showArrangeIntro: introPending
   })));
 }
@@ -11607,8 +11645,16 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
     so it never competes with the characters for space). s = that cloud copy, h = its fingerprint, ds = fingerprint of the
     device copy at that moment. A merge uses it only when the unsynced-changes marker names the same fingerprint (bh). */
  var BASE_KEY="syncbase",baseRec=null;
- function setBase(uid,cs,dev){if(!uid||typeof cs!=="string")return;try{baseRec={uid:uid,s:cs,h:hashStr(cs),ds:(typeof dev==="string")?hashStr(dev):""};ssIdb.put("capture",BASE_KEY,baseRec);}catch(e){}}
- function dropBase(){baseRec=null;try{ssIdb.del("capture",BASE_KEY);}catch(e){}}
+ function setBase(uid,cs,dev){if(!uid||typeof cs!=="string")return Promise.resolve(false);try{var h1=hashStr(cs),old=(baseRec&&baseRec.uid===uid)?baseRec:null,p=null;
+  if(old)p=(old.h===h1)?(old.p||null):{s:old.s,h:old.h};   /* v115 (K04): the copy before it stays too, until the marker names the new one */
+  baseRec={uid:uid,s:cs,h:h1,ds:(typeof dev==="string")?hashStr(dev):"",p:p};return Promise.resolve(ssIdb.put("capture",BASE_KEY,baseRec)).then(function(r){return r!==false?true:ssIdb.real().then(function(y){return !y;});}).catch(function(){return false;});}catch(e){return Promise.resolve(false);}}
+ /* v115 (K04): changes are still waiting to go up, but this device now also holds everything the cloud copy (dev = as this device reads it,
+    cs = as the cloud holds it) had. From here on "changed here" means changed since THAT copy. Without this, a save that kept failing left the
+    marker pointing at an older copy, and the next change from another device could win over an edit made here. */
+ function rebaseMark(uid,dev,cs){try{var r=readDirty();if(!r||r.uid!==uid||typeof dev!=="string"||typeof cs!=="string")return;var h=hashStr(cs);if(!baseRec||baseRec.uid!==uid||baseRec.h!==h)return;
+  if(r.bh===h&&!r.pre&&!r.nb)return;
+  localStorage.setItem(DIRTY_KEY,JSON.stringify({uid:uid,at:r.at||Date.now(),pre:false,emptied:!!r.emptied,b:baseHashes(dev),c:baseCids(dev),bh:h}));}catch(e){}}
+ function dropBase(){baseRec=null;dropSent();try{ssIdb.del("capture",BASE_KEY);}catch(e){}}
  function storeConf(now){if(!confNotes)return;try{var cj=JSON.stringify(confNotes);if(sessionStorage.getItem("ss-sync-both-last")===cj){confNotes=null;return;}sessionStorage.setItem("ss-sync-both-last",cj);localStorage.setItem("ss-sync-both",JSON.stringify(confNotes.slice(0,4).map(function(x){return {n:String(x.n).slice(0,60),t:x.cf.length,cf:x.cf.slice(0,3).map(function(y){function sv(v){return (typeof v==="string"&&v.length<=40)?v:null;}var raw=(y.f==="Portrait"||y.f==="Fallen Heroes date");return {f:String(y.f||"").slice(0,40),k:raw?null:sv(y.keep),o:raw?null:sv(y.lost),h:!!y.here};})};})));if(now)window.dispatchEvent(new CustomEvent("ss-sync-both"));}catch(e){}confNotes=null;}   /* v93 (S4): the note the app shows once */
  var baseLoad=null;function loadBase(){if(!baseLoad)baseLoad=Promise.resolve().then(function(){return ssIdb.get("capture",BASE_KEY);}).then(function(r){if(r&&typeof r==="object"&&typeof r.s==="string"&&r.uid&&!baseRec)baseRec=r;},function(){});return Promise.race([baseLoad,new Promise(function(res){setTimeout(res,2000);})]);}   /* review r1 F5: a stuck IndexedDB never holds up sync (no base = the v89 merge) */
  try{loadBase();}catch(e){}
@@ -11680,6 +11726,15 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
    if(!xb){out.push(xl||xc);return;}   /* added on one side */
    var kept1=xl||xc;if(m3J(kept1)!==m3J(xb))out.push(kept1);});   /* removed on one side: gone, unless the other side changed it */
   return out;}
+ /* v115 (K04): copies this device sent without hearing back. If the account holds one of their values, that save DID land, so a later change here
+    is newer than it. onSent gives the agreed copy with those values taken in. */
+ var sent=[];
+ function dropSent(){sent=[];try{ssIdb.del("capture","syncsent");}catch(e){}}
+ function loadSent(uid){return Promise.race([Promise.resolve(ssIdb.now("capture","syncsent")).then(function(a){if(!sent.length&&Array.isArray(a))sent=a.filter(function(x){return x&&x.uid===uid&&typeof x.s==="string";});},function(){}),new Promise(function(res){setTimeout(res,2000);})]);}
+ function onSent(b,s,c){if(m3J(s)===m3J(c))return s;if(b===undefined&&m3Obj(s)&&m3Obj(c)&&typeof s.id==="string"&&s.id===c.id)return s;if(m3Obj(b)&&m3Obj(s)&&m3Obj(c)){var o={},seen={};[b,s,c].forEach(function(x){for(var k in x)if(Object.prototype.hasOwnProperty.call(x,k)&&!seen[k]){seen[k]=1;var v=onSent(b[k],s[k],c[k]);if(v!==undefined)o[k]=v;}});return o;}
+  if(m3IdArr(b)&&m3IdArr(s)&&m3IdArr(c)){var M=function(a){var m=Object.create(null);a.forEach(function(x){m[x.id]=x;});return m;},B1=M(b),S1=M(s),C1=M(c),out=[],did=Object.create(null);
+   b.concat(s).forEach(function(x){if(did[x.id])return;did[x.id]=1;var v=onSent(B1[x.id],S1[x.id],C1[x.id]);if(v!==undefined)out.push(v);});return out;}
+  return b;}
  function pKey(x){try{if(x&&typeof x.avatarImg==="string")return "i:"+portraitRef(x.avatarImg);if(x&&typeof x.avatarRef==="string")return "i:"+x.avatarRef;}catch(e){}return "";}
  function merge3(bc,lc,cc,cn){try{if(!m3Obj(bc)||!m3Obj(lc)||!m3Obj(cc))return null;var cf=[];
   var r=m3O(bc,lc,cc,"",cf,cn,true);
@@ -11707,7 +11762,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
     if(ln.length===1&&!used[ln[0]]&&B[lh[ln[0]]]&&C.filter(function(x){return x&&x.name===c.name;}).length===1&&!(c.cid&&L.some(function(x){return x&&x.cid===c.cid;})))m=ln[0];}   /* auditor: the device copy, unchanged since the baseline, of the one cloud character with this name */   /* auditor: unchanged device copy of the same character */          /* cloud copy is this device's own last-synced version: the local one descends from it */
    if(m>=0){used[m]=1;
     if(lh[m]===ch){if(c&&c.cid&&L[m]&&L[m].cid!==c.cid)out[m]=Object.assign({},L[m],{cid:c.cid});return;}
-    if(B[lh[m]])out[m]=(c&&!c.cid&&L[m]&&L[m].cid)?Object.assign({},c,{cid:L[m].cid}):c;   /* not edited here, changed elsewhere: take the cloud version */
+    if(B[lh[m]]&&!(BS&&BS.landed&&c&&BS.landed[c.cid]))out[m]=(c&&!c.cid&&L[m]&&L[m].cid)?Object.assign({},c,{cid:L[m].cid}):c;   /* not edited here, changed elsewhere: take the cloud version */
     else if(nb&&!B[ch]&&(!sameExceptNotes(L[m],c)||(c&&c.cid&&L[m]&&L[m].cid&&c.cid!==L[m].cid))){   /* review r3 D-2: different ids are always kept twice */   /* review D-2: any difference outside the journal: keep both */   /* v86 (P4-1): two different copies and no way to tell which is newer: keep BOTH */
      var wk=(c&&!c.cid&&L[m]&&L[m].cid)?Object.assign({},c,{cid:L[m].cid}):c;out[m]=(c&&c.cid&&L[m]&&L[m].cid&&c.cid!==L[m].cid)?wk:unionNotes(wk,L[m]);   /* review r4 D5 */
      var dup={},bn=String((L[m]&&L[m].name)||"Character"),SFX=" (second copy)";for(var q in L[m])if(Object.prototype.hasOwnProperty.call(L[m],q)&&q!=="cid"&&q!=="upd")dup[q]=L[m][q];
@@ -11717,7 +11772,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
     }
     else if(!B[ch]){   /* edited on both devices: keep the newer one, and every journal entry from both */
      var lu=+((L[m]&&L[m].upd)||0),cu=+((c&&c.upd)||0);
-     var bc3=(!nb&&BS)?((L[m]&&L[m].cid&&BS.byCid[L[m].cid])||(c&&c.cid&&BS.byCid[c.cid])||null):null,r3=bc3?merge3(bc3,L[m],c,cu>lu):null;   /* v93 (S4) */
+     var bc3=(!nb&&BS)?((L[m]&&L[m].cid&&BS.byCid[L[m].cid])||(c&&c.cid&&BS.byCid[c.cid])||null):null;if(!bc3&&!nb&&BS&&BS.sent&&c&&c.cid)BS.sent.forEach(function(m){if(m[c.cid])bc3=bc3?onSent(bc3,m[c.cid],c):m[c.cid];});else if(bc3&&c&&c.cid&&BS.sent)BS.sent.forEach(function(m){var s1=m[c.cid];if(!s1)return;var b0=bc3;bc3=onSent(b0,s1,c);if(pKey(s1)!==pKey(c)){delete bc3.avatarImg;delete bc3.avatarRef;if(b0.avatarImg!=null)bc3.avatarImg=b0.avatarImg;else if(b0.avatarRef!=null)bc3.avatarRef=b0.avatarRef;}});var r3=bc3?merge3(bc3,L[m],c,cu>lu):null;   /* v93 (S4) */
      if(r3){var w3=r3.c;if(c&&c.cid&&L[m]&&L[m].cid&&L[m].cid!==c.cid)w3=Object.assign({},w3,{cid:c.cid});else if(L[m]&&L[m].cid)w3=Object.assign({},w3,{cid:L[m].cid});out[m]=w3;if(r3.cf.length&&conf)conf.push({n:String((w3&&w3.name)||"Character"),cf:r3.cf});}
      else if(nb?journalSide(L[m],c)<0:cu>lu){   /* nb here means the copies differ only in their journals: every entry is kept either way */var w=(c&&!c.cid&&L[m]&&L[m].cid)?Object.assign({},c,{cid:L[m].cid}):c;out[m]=unionNotes(w,L[m]);}
      else{var w2=(c&&c.cid&&L[m]&&L[m].cid!==c.cid)?Object.assign({},L[m],{cid:c.cid}):L[m];out[m]=unionNotes(w2,c);}
@@ -11751,8 +11806,12 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
     C.forEach(function(c){try{if(B[charHash(c)]){var x=ssSanitizeChar(c,Object.create(null));if(x&&x!==c)B[charHash(x)]=1;}}catch(e){}});   /* v93 (R8-1) */
     LL[k]=L;CC[k]=cleanCloudList(C);});   /* R6-1 */
    var BS=null;   /* v93 (S4): the agreed base, only when the marker names it */
-   if(!dr.nb&&dr.bh&&baseRec&&baseRec.h===dr.bh&&baseRec.uid===dr.uid){try{var bo=JSON.parse(baseRec.s);BS={byCid:Object.create(null),list:{}};
+   if(!dr.nb&&dr.bh&&baseRec&&baseRec.uid===dr.uid&&(baseRec.h===dr.bh||(baseRec.p&&baseRec.p.h===dr.bh))){try{var bo=JSON.parse(baseRec.h===dr.bh?baseRec.s:baseRec.p.s);BS={byCid:Object.create(null),list:{}};
     ["ss-chars","ss-fallen"].forEach(function(k){var a=bo[k]!=null?JSON.parse(bo[k]):[];if(!Array.isArray(a))throw 0;BS.list[k]=Object.create(null);cleanCloudList(a).forEach(function(x){if(x&&typeof x.cid==="string"&&x.cid&&!BS.byCid[x.cid]){BS.byCid[x.cid]=x;BS.list[k][x.cid]=1;}});});}catch(e){BS=null;}}
+   var SN=[];try{SN=sent.filter(function(x){return x.uid===dr.uid;}).map(function(x){var o=JSON.parse(x.s),m=Object.create(null);["ss-chars","ss-fallen"].forEach(function(k){var a=o[k]!=null?JSON.parse(o[k]):[];cleanCloudList(Array.isArray(a)?a:[]).forEach(function(y){if(y&&y.cid&&!m[y.cid]){m[y.cid]=y;var hy=charHash(y);if(["ss-chars","ss-fallen"].some(function(q){return CC[q].some(function(z){return z&&z.cid===y.cid&&charHash(z)===hy;});}))B[hy]=1;}});});return m;});}catch(e){SN=[];}
+   if(BS){BS.sent=SN;BS.landed=Object.create(null);BS.goneSent=Object.create(null);var cloudHas=Object.create(null);["ss-chars","ss-fallen"].forEach(function(k){CC[k].forEach(function(z){if(z&&z.cid)cloudHas[z.cid]=z;});});
+    SN.forEach(function(m){Object.keys(m).forEach(function(id){var b1=BS.byCid[id],z=cloudHas[id];if(b1&&z&&charHash(onSent(b1,m[id],z))!==charHash(b1))BS.landed[id]=1;});Object.keys(BS.byCid).forEach(function(id){if(!m[id]&&!cloudHas[id])BS.goneSent[id]=1;});
+     Object.keys(m).forEach(function(id){var z=cloudHas[id],y=m[id].archivedAt!=null?"ss-fallen":"ss-chars",x=y==="ss-chars"?"ss-fallen":"ss-chars";if(z&&BS.list[x][id]&&!BS.list[y][id]&&CC[y].some(function(q){return q&&q.cid===id;})){delete BS.list[x][id];BS.list[y][id]=1;}});});}
    if(BS){   /* v93 (R3-06): moved to the other list on ONE side since the base: the character follows the move, keeping the other side's edits */
     var inL={},inC={};["ss-chars","ss-fallen"].forEach(function(k){inL[k]=Object.create(null);inC[k]=Object.create(null);LL[k].forEach(function(x){if(x&&x.cid)inL[k][x.cid]=(inL[k][x.cid]||0)+1;});CC[k].forEach(function(x){if(x&&x.cid)inC[k][x.cid]=(inC[k][x.cid]||0)+1;});});
     var moveTo=function(x,o,ref){var y=x;if(o==="ss-chars"&&y.archivedAt!=null){y=Object.assign({},y);delete y.archivedAt;}else if(o==="ss-fallen"){var at=(ref&&ref.archivedAt!=null)?ref.archivedAt:(y.archivedAt!=null?y.archivedAt:new Date().toISOString());if(y.archivedAt!==at)y=Object.assign({},y,{archivedAt:at});}return y;};
@@ -11768,7 +11827,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
      LL[a]=stay;});}
    ["ss-chars","ss-fallen"].forEach(function(k){CC[k].forEach(function(x){if(x&&x.cid)AC[x.cid]=1;});LL[k].forEach(function(x){if(x&&x.cid)AL[x.cid]=1;});});
    ["ss-chars","ss-fallen"].forEach(function(k){
-    var K=null;if(Array.isArray(dr.c)){K=Object.create(null);   /* v94 (R2-05): id maps have no inherited members */dr.c.forEach(function(x){K[x]=1;});}
+    var K=null;if(Array.isArray(dr.c)){K=Object.create(null);   /* v94 (R2-05): id maps have no inherited members */dr.c.forEach(function(x){if(!(BS&&BS.goneSent&&BS.goneSent[x]))K[x]=1;});}
     Ms[k]=mergeList(LL[k],CC[k],B,!dr.pre,K,!!dr.nb,kept,AC,AL,BS,conf3);});
    /* v85 (found on a live account 2026-10-27): the app keeps character ids unique across BOTH lists when it
       loads (ssSanitizeChar: active list first, then fallen; a repeated id gets "-2", "-3"...). The merge must
@@ -11804,6 +11863,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
  function safeToReload(){if(busyNow())return false;if(document.visibilityState==="hidden")return true;if(!acted)return true;
   var v=navView();return (v==="home"||v==="")&&Date.now()-actedAt>=4000;}
  ["pointerdown","keydown","touchstart"].forEach(function(t){window.addEventListener(t,function(){acted=true;actedAt=Date.now();},{capture:true,passive:true});});
+ ["pointermove","touchmove"].forEach(function(t){window.addEventListener(t,function(e){if(t==="touchmove"||e.buttons)actedAt=Date.now();},{capture:true,passive:true});});   /* v115: a drag in progress */
  setInterval(noteLocal,2000);
  window.addEventListener("pagehide",noteLocal);
  document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")noteLocal();});
@@ -12497,12 +12557,14 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
    var base=acked,baseC=ackedCloud,dh=dehydrate(s);
    /* v93 (Release B): the read-compare-write is ONE Firestore transaction. If another device writes between this device's
       read and its write, Firestore re-runs the read, sees the other copy, and nothing is overwritten: the merge path runs. */
-   function done(){pushing=false;pushFails=0;pushHold=0;
-     if(user&&user.uid===uu){acked=s;ackedCloud=dh.s;cloudCount=countChars(o);setBase(uu,dh.s,s);try{localStorage.setItem(OWNER_KEY,uu);}catch(e){}}
+   function done(){pushing=false;pushFails=0;pushHold=0;dropSent();
+     if(user&&user.uid===uu){acked=s;ackedCloud=dh.s;cloudCount=countChars(o);var sb=setBase(uu,dh.s,s);try{localStorage.setItem(OWNER_KEY,uu);}catch(e){}
+      sb.then(function(y){if(y&&user&&user.uid===uu&&acked===s)rebaseMark(uu,s,dh.s);});}
      try{if(JSON.stringify(gather())===s)clearDirty(uu);}catch(e){}
      tooBig=false;stale=false;lastSyncedAt=Date.now();syncing=false;errState=false;broadcast();}
    uploadPortraits(uu,dh.need).then(function(){
     if(!(user&&user.uid===uu)||reloading)return null;
+    if(!sent.some(function(x){return x.uid===uu&&x.s===s;})){sent=sent.concat({uid:uu,s:s}).slice(-40);var sz=0;sent.forEach(function(x){sz+=x.s.length;});while(sent.length>4&&sz>12e6)sz-=sent.shift().s.length;try{ssIdb.put("capture","syncsent",sent);}catch(e){}}
     return txWrite(uu,dh.s,baseC,null);
    }).then(function(r){
     if(!r||!(user&&user.uid===uu)||reloading){pushing=false;syncing=false;broadcast();return;}
@@ -12577,8 +12639,8 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
    if(repaired)cc=countChars(cFix);   /* R7-2: count what the device will actually hold */
    var idsOnly=false;if(!dirty){if(cFix&&wouldChange(cFix)){if(sameButIds(cFix))idsOnly=true;else target=cFix;}}
    else if(cObj){var mg=mergeInto(cObj,dr);if(mg)target=mg;else storeConf(true);}   /* v93: nothing to refresh, but the player is still told */
-   if(target){applyAndRefresh(u,target,cloudS);return;}
-   deferred=null;cloudCount=cc;loadedUid=u.uid;retryN=0;if(retryT){clearTimeout(retryT);retryT=null;}
+   if(target){applyAndRefresh(u,target,cloudS,cloudRaw);return;}
+   liveSeen=u.uid;dropSent();deferred=null;cloudCount=cc;loadedUid=u.uid;retryN=0;if(retryT){clearTimeout(retryT);retryT=null;}
    try{var tm0=JSON.parse(sessionStorage.getItem("ss-sync-reloads-total")||"{}");if(tm0&&tm0.__all){tm0.__all=0;sessionStorage.setItem("ss-sync-reloads-total",JSON.stringify(tm0));}}catch(e){}   /* review r4 D2 */
    try{if(dirty&&dr&&dr.nb&&typeof cloudS==="string"){localStorage.setItem(DIRTY_KEY,JSON.stringify({uid:u.uid,at:dr.at||Date.now(),pre:false,emptied:false,b:baseHashes(cloudS),c:baseCids(cloudS)}));}}catch(e){}   /* review r4 D3 */
    ackedCloud=(cloudS==null)?null:(typeof cloudRaw==="string"?cloudRaw:null);pushFails=0;pushHold=0;
@@ -12589,12 +12651,35 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
     else syncLog("uploading this device's unsynced changes (merged with the cloud copy)");
    } else { last=JSON.stringify(gather());acked=(cloudS!=null)?cloudS:"";if((cloudS==null&&countChars(gather())>0)||idsOnly||repaired||gEd)last="";   /* v94 (review D1): send the kept edit back up */ }   /* R6-2: send the repaired copy once */   /* v78: no cloud copy yet: upload this device's characters once */
    setTimeout(function(){try{drainHeld(u.uid);}catch(e){}},1500);   /* v93 (S6) */
-   if(ackedCloud!=null){var dv0=acked;if(!dirty){try{dv0=JSON.stringify(gather());}catch(e){}}setBase(u.uid,ackedCloud,dv0);}   /* v93 (S4): dv0 = this device's copy when it is the agreed one */
+   if(ackedCloud!=null){var dv0=acked;if(!dirty){try{dv0=JSON.stringify(gather());}catch(e){}}var sb0=setBase(u.uid,ackedCloud,dv0);
+    if(dirty&&!(dr&&dr.nb))(function(dev,cs){sb0.then(function(y){if(y&&user&&user.uid===u.uid&&baseRec&&baseRec.h===hashStr(cs))rebaseMark(u.uid,dev,cs);});})(cloudS,ackedCloud);}   /* v93 (S4): dv0 = this device's copy when it is the agreed one */
    stale=false;lastSyncedAt=Date.now();syncing=false;errState=false;broadcast();push();
   }
-  function applyAndRefresh(u,target,cloudS){
-   if(deviceFull){deferred={uid:u.uid,cloudS:cloudS};syncing=false;broadcast();return;}   /* review r3 D-3 */
-   if(!safeToReload()){if(!deferred)syncLog("cloud copy ready; waiting for a safe moment to refresh");deferred={uid:u.uid,cloudS:cloudS};syncing=true;errState=false;broadcast();return;}
+  /* v115 (K04): bring the other device's change in while the app is open, without a refresh: write the lists, let the app show them
+     (the same way it already does for a second open tab), and carry on. Only after this page has synced once, and never while something is
+     being typed, decided, scanned or bought, or within a few seconds of a tap. Anything unusual still goes the old way. */
+  var liveSeen="",liveAt=0,liveLog=[],liveIn=false;
+  function liveOk(){try{if(document.visibilityState!=="visible"||busyNow()||Date.now()-actedAt<3200)return false;var v=navView();if(v!=="character"&&v!=="home")return false;
+   return ![].some.call(document.querySelectorAll("textarea"),function(t){return t.value&&t.offsetParent;});}catch(e){return false;}}
+  function goLive(u,target,cloudS,cloudRaw){
+   if(liveIn||liveSeen!==u.uid||typeof cloudRaw!=="string"||typeof cloudS!=="string"||deviceFull||keptNames||!window.__ssLiveApp)return false;
+   if(!liveOk())return false;
+   var now=Date.now(),th="";try{th=hashStr(JSON.stringify(target));}catch(e){}
+   liveLog=liveLog.filter(function(x){return now-x[0]>=0&&now-x[0]<RELOAD_WIN;});
+   if(liveLog.filter(function(x){return x[1]===th;}).length>=2)return false;   /* the same copy again and again: the refresh path has its own brakes */
+   if(now-liveAt>=0&&now-liveAt<3000){deferred={uid:u.uid,cloudS:cloudS};syncing=true;errState=false;broadcast();return true;}
+   var was={};KEYS.forEach(function(k){was[k]=localStorage.getItem(k);});   /* the synced theme is stored too; this page keeps its look until it is opened again */
+   try{apply(target);}catch(e){KEYS.forEach(function(k){try{if(was[k]==null)localStorage.removeItem(k);else localStorage.setItem(k,was[k]);}catch(_){}});return false;}
+   liveAt=now;liveLog.push([now,th]);storeConf(true);
+   acked=cloudS;try{notedS=JSON.stringify(gather());}catch(e){}   /* our own write is not a local edit */
+   deferred=null;syncLog("brought in without a refresh");
+   try{window.dispatchEvent(new CustomEvent("ss-twin",{detail:"cloud"}));}catch(e){}
+   liveIn=true;try{settle(u,cloudS,cloudRaw);}finally{liveIn=false;}
+   return true;}
+  function applyAndRefresh(u,target,cloudS,cloudRaw){
+   if(goLive(u,target,cloudS,cloudRaw))return;
+   if(deviceFull){deferred={uid:u.uid,cloudS:cloudS,no:Date.now()};syncing=false;broadcast();return;}   /* review r3 D-3 */
+   if(!safeToReload()){if(!deferred)syncLog("cloud copy ready; waiting for a safe moment to refresh");deferred={uid:u.uid,cloudS:cloudS,no:liveOk()?Date.now():0};syncing=true;errState=false;broadcast();return;}
    /* review r2 D2-4: a loop re-applies the same copy over and over; a second device left open refreshes once per real change.
       Pause when the same copy was applied 3 times in 2 minutes (resume after the window) or 4 times in this session, or on
       any 12 refreshes in 2 minutes. */
@@ -12614,7 +12699,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
    try{baseSnap=JSON.stringify(gather());notedS=baseSnap;}catch(e){}   /* our own write is not a local edit */
    deferred=null;reloading=true;location.reload();
   }
-  function tryDeferred(){if(reloading||deviceFull)return;if(deferred&&user&&user.uid===deferred.uid&&!loadingUid&&loadedUid!==user.uid&&safeToReload()){deferred=null;retryN=0;retryLoad();}}   /* re-read; never settle on an old snapshot */
+  function tryDeferred(){if(reloading||deviceFull)return;if(deferred&&user&&user.uid===deferred.uid&&!loadingUid&&loadedUid!==user.uid&&(safeToReload()||(liveSeen===user.uid&&(!deferred.no||Math.abs(Date.now()-deferred.no)>60000)&&liveOk()))){deferred=null;retryN=0;retryLoad();}}   /* re-read; never settle on an old snapshot */
   function loadCloud(u){
     loadingUid=u.uid;
     return raceOut(fsM.getDoc(ref(u.uid)),20000,new Error("read-timeout")).then(function(snap){
@@ -12623,7 +12708,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
      var d=snap.exists()?snap.data():null;
      try{if(aiOffFor(u.uid)){localStorage.removeItem("ss-ai-ok");if(d&&d.ai_ok)sendAiOff(u.uid);else aiOffSet(u.uid,false);}else if(d&&d.ai_ok)localStorage.setItem("ss-ai-ok","1");else if(d&&d.ai_ok===false)localStorage.removeItem("ss-ai-ok");}catch(e){}   /* v111 (K49): taken back on another device: taken back here too */   /* v78: AI Disclosure answer follows the account (read only; written only when this account's player taps OK) */
      var raw=(d&&typeof d.sheetsnap_blob==="string")?d.sheetsnap_blob:null;
-     return Promise.all([hydrate(u.uid,raw),loadBase()]).then(function(hb){var cs=hb[0];   /* v85: a failed portrait read fails the whole read (retried); v93: base read first */
+     return Promise.all([hydrate(u.uid,raw),loadBase(),dirtyFor(u.uid)?ssClock.ready(1500):null,loadSent(u.uid)]).then(function(hb){var cs=hb[0];if(dirtyFor(u.uid))ssClock.fix();   /* v85: a failed portrait read fails the whole read (retried); v93: base read first */
       if(loadingUid===u.uid)loadingUid="";
       if(!(user&&user.uid===u.uid)){syncing=false;broadcast();return;}
       settle(u,cs,raw);});
@@ -12631,7 +12716,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
   }
   authM.onAuthStateChanged(auth,function(u){var firstAuth=(authCalls++===0);
    if(!u||(!u.isAnonymous&&appleTokUid&&u.uid!==appleTokUid))dropTok();   /* G2: never carry a token across accounts. Deliberately NOT on isAnonymous: a scan can trigger signInAnonymously before Firebase restores the session, and that must not wipe a rehydrated token. An anon uid never matches appleTokUid anyway. */
-   user=(u&&u.isAnonymous)?null:u;
+   user=(u&&u.isAnonymous)?null:u;liveSeen="";sent=[];
    pending=false;
    /* v77b: every auth change starts a fresh "cloud not read yet" state */
    loadedUid="";loadingUid="";cloudCount=-1;acked=null;ackedCloud=null;pushFails=0;pushHold=0;retryN=0;refusedFor="";deferred=null;notedS=null;stale=false;if(retryT){clearTimeout(retryT);retryT=null;}
