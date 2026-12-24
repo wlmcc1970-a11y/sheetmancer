@@ -3,7 +3,7 @@
 <head>
 <style>html{background:#0A0A0C}</style>
 <style>:root{--fb-accent:#8a6a2f;--fb-accent-ink:#ffffff}</style>
-<script>window.SS_BUILD='v115';window.DIGIRUNE_FEEDBACK={app:'Sheetmancer',version:'build '+window.SS_BUILD,endpoint:'https://digirune-feedback.will-6d6.workers.dev/report',siteKey:'0x4AAAAAAFW88K0K9FyRmEzA',fallbackEmail:'will@digirunestudios.com',aiNotice:'I understand my note may be read with help from an AI service (Anthropic).'};</script>
+<script>window.SS_BUILD='v116';window.DIGIRUNE_FEEDBACK={app:'Sheetmancer',version:'build '+window.SS_BUILD,endpoint:'https://digirune-feedback.will-6d6.workers.dev/report',siteKey:'0x4AAAAAAFW88K0K9FyRmEzA',fallbackEmail:'will@digirunestudios.com',aiNotice:'I understand my note may be read with help from an AI service (Anthropic).'};</script>
 <script src="digirune-feedback.js?v=89"></script>
 
 <!-- Sheetmancer (formerly SheetSnap) v1.1.0-chassis — DigiRune Studios. Self-contained PWA: precompiled React (no Babel/CDN), data-URI manifest + icons, offline service worker (sw-v1.js), install prompt, safe-area + back-button. Built 2026-06-06. -->
@@ -3569,6 +3569,10 @@ function SignOutSheet({ T, email, name, deleted, onClose, onBusy, onErrState, sy
       key: "rd", onClick: () => { onClose(); setTimeout(() => window.dispatchEvent(new Event("ss-open-shelf")), 60); },   /* v112 (K05) */
       style: { width: "100%", minHeight: 44, padding: "12px", borderRadius: 11, border: "none", background: "none", color: T.textMuted, fontFamily: "system-ui,-apple-system,'Segoe UI',Roboto,sans-serif", fontWeight: 600, fontSize: 12.5, cursor: "pointer", opacity: 0.9 }
     }, "Recently deleted characters"),
+    /*#__PURE__*/React.createElement("button", {
+      key: "sc", onClick: () => { onClose(); setTimeout(() => window.dispatchEvent(new Event("ss-open-copies")), 60); },   /* v116 (K05) */
+      style: { width: "100%", minHeight: 44, padding: "12px", borderRadius: 11, border: "none", background: "none", color: T.textMuted, fontFamily: "system-ui,-apple-system,'Segoe UI',Roboto,sans-serif", fontWeight: 600, fontSize: 12.5, cursor: "pointer", opacity: 0.9 }
+    }, "Safety copies"),
     ssAiOk() && /*#__PURE__*/React.createElement("button", {
       key: "ai", onClick: () => setMode("aioff"),
       style: { width: "100%", minHeight: 44, padding: "12px", borderRadius: 11, border: "none", background: "none", color: T.textMuted, fontFamily: "system-ui,-apple-system,'Segoe UI',Roboto,sans-serif", fontWeight: 600, fontSize: 12.5, cursor: "pointer", opacity: 0.9 }
@@ -3625,6 +3629,32 @@ function ShelfSheet({ T, onRestore, onClose }) {
           : [/*#__PURE__*/React.createElement("button", { key: "r", disabled: !!busy, className: "ss-press", "aria-label": "Restore " + (it.name || "character"), onClick: () => back(it), style: Object.assign({}, lbl, { flex: "1 1 auto", border: "none", background: T.metalGrad, color: T.bg }) }, busy === it.cid ? "Restoring\u2026" : "Restore"),
              /*#__PURE__*/React.createElement("button", { key: "d", disabled: !!busy, className: "ss-press", "aria-label": "Delete " + (it.name || "character") + " now", onClick: () => { setErr(""); setAsk(it.cid); }, style: Object.assign({}, lbl, { border: "1px solid " + T.borderLight, background: "none", color: T.textMuted }) }, "Delete now")]))),
     err && /*#__PURE__*/React.createElement("div", { role: "alert", className: "smx-pretty", style: { color: "#D0605C", fontSize: 13.5, margin: "12px 0 0", lineHeight: 1.5 } }, err));
+}
+/* v116 (K05): the Safety copies sheet. */
+function CopiesSheet({ T, onRestore, onClose }) {
+  const [v, setV] = useState(null), [open, setOpen] = useState(null), [busy, setBusy] = useState(null), [err, setErr] = useState("");
+  const on = useRef(true); useEffect(() => { on.current = true; return () => { on.current = false; }; }, []);
+  useEffect(() => { ssCopies.view().then(r => { if (!on.current) return; setV(r); if (r.ok && r.groups.length === 1) setOpen(r.groups[0].cid); }, () => { if (on.current) setV({ ok: false }); }); }, []);
+  const when = at => { const d = new Date(at); return d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }) + ", " + d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }); };
+  const back = it => { if (busy) return; setErr(""); setBusy(it.id); Promise.resolve(onRestore(it)).then(m => { if (!on.current) return; setBusy(null); if (m) { setErr(m); return; } onClose(); }, () => { if (on.current) { setBusy(null); setErr("That didn't work just now. Nothing has changed. Please try again."); } }); };
+  const er = useRef(null); useEffect(() => { if (err && er.current) er.current.scrollIntoView({ block: "nearest" }); }, [err]);
+  const g = (v && v.ok && v.groups) || [], note = (t, c) => /*#__PURE__*/React.createElement("div", { role: "status", className: "smx-pretty", style: { color: c || T.textMuted, fontSize: 14, margin: "18px 0 4px", lineHeight: 1.5 } }, t);
+  return /*#__PURE__*/React.createElement(SsNoticeSheet, { T: T, title: "Safety copies", busyKey: "copies", onBack: onClose, secondary: "Close", onSecondary: onClose,
+    body: "Your account keeps dated copies of your characters for up to 30 days. Bringing one back adds it as an extra character. The one you have now stays as it is." },
+    !v && note("Looking\u2026"),
+    v && !v.ok && note("We can't reach your account right now. Please check your internet and try again.", T.yellow),
+    v && v.ok && !g.length && note("No copies yet. The first ones are made soon after your characters sync."),
+    g.map(e => /*#__PURE__*/React.createElement("div", { key: e.cid, style: { textAlign: "left", border: "1px solid " + T.border, borderRadius: 12, marginTop: 12, overflow: "hidden" } },
+      /*#__PURE__*/React.createElement("button", { onClick: () => { setErr(""); setOpen(open === e.cid ? null : e.cid); }, "aria-expanded": open === e.cid ? "true" : "false", className: "ss-press", style: { width: "100%", minHeight: 48, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, padding: "10px 12px", background: "none", border: "none", cursor: "pointer", textAlign: "left" } },
+        /*#__PURE__*/React.createElement("span", { style: { minWidth: 0 } }, /*#__PURE__*/React.createElement("span", { translate: "no", style: { display: "block", color: T.text, fontWeight: 700, fontSize: 15.5, overflowWrap: "anywhere" } }, e.name || "Unnamed Character"),
+          /*#__PURE__*/React.createElement("span", { style: { display: "block", color: T.textMuted, fontSize: 13, marginTop: 2 } }, (e.items.length === 1 ? "1 copy" : e.items.length + " copies") + (e.here ? "" : " \u00b7 no longer in your characters"))),
+        /*#__PURE__*/React.createElement("span", { "aria-hidden": "true", style: { color: T.textMuted, fontSize: 13 } }, open === e.cid ? "\u25be" : "\u25b8")),
+      open === e.cid && e.items.map(it => /*#__PURE__*/React.createElement("div", { key: it.id, style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, padding: "8px 12px", borderTop: "1px solid " + T.border } },
+        /*#__PURE__*/React.createElement("div", { style: { minWidth: 0 } }, /*#__PURE__*/React.createElement("div", { style: { color: T.text, fontSize: 14 } }, when(it.at)),
+          (it.same || it.fallen) && /*#__PURE__*/React.createElement("div", { style: { color: T.textMuted, fontSize: 12.5, marginTop: 2 } }, it.same ? "Same as now" : "Fallen Hero")),
+        !it.same && /*#__PURE__*/React.createElement("button", { disabled: !!busy, className: "ss-press", "aria-label": "Bring back " + (e.name || "character") + " from " + when(it.at), onClick: () => back(it), style: { flex: "0 0 auto", fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: 13, minHeight: 44, padding: "8px 14px", borderRadius: 11, cursor: "pointer", border: "none", background: T.metalGrad, color: T.bg } }, busy === it.id ? "One moment\u2026" : "Bring back"))))),
+    g.length > 0 && /*#__PURE__*/React.createElement("div", { className: "smx-pretty", style: { color: T.textMuted, fontSize: 12.5, margin: "12px 0 0", lineHeight: 1.5 } }, "Photo Album pictures are not part of a copy."),
+    err && /*#__PURE__*/React.createElement("div", { ref: er, role: "alert", className: "smx-pretty", style: { color: "#D0605C", fontSize: 13.5, margin: "12px 0 0", lineHeight: 1.5 } }, err));
 }
 /* ST-01 (Apple 5.1.2(i)) - Will's approved wording, 2026-10-26; v83 (Will 2026-10-27): names the service (Anthropic), per Apple reviewer finding R2-4. Shown once before the first scan. */
 function AiDisclosureSheet({ T, onOk, onNotNow }) {
@@ -4341,6 +4371,7 @@ function HomeScreen({
       /*#__PURE__*/React.createElement("div", null, hb(T, "Back up"), ": Back up all characters (below) saves every character in one file. Import from Backup on Home brings them back on any device, free."),
       /*#__PURE__*/React.createElement("div", null, hb(T, "Fallen Heroes"), ": Retire moves a character to Fallen Heroes on Home. Restore brings it back."),
       /*#__PURE__*/React.createElement("div", null, hb(T, "Recently deleted"), ": A deleted character stays here for 30 days, at the bottom of Home and in Account. Restore brings it back with its Photo Album."),
+      /*#__PURE__*/React.createElement("div", null, hb(T, "Safety copies"), ": While you're signed in, your account keeps dated copies of your characters for up to 30 days. If something goes wrong, open Account, then Safety copies, to bring an earlier one back."),
       /*#__PURE__*/React.createElement("div", null, hb(T, "Offline"), ": Your characters work without a signal and sync when you're back online. Updates install by themselves the next time you open the app."),
       /*#__PURE__*/React.createElement("div", null, hb(T, "Your account"), ": Tap Account at the top to back up, sign out or delete your account. Signing out removes your characters from that device; they stay in your account."),
       /*#__PURE__*/React.createElement("div", null, hb(T, "No ads, no subscription"), ": Your data stays yours.")),
@@ -10650,6 +10681,8 @@ const ssShelf = (function () {
       if (L.cid[it.cid] || (it.up && !now) || (now && it.cat && now.at !== it.cat)) return "changed";
       if (al.cid[it.cid]) return al.same ? "changed" : "wait";   /* alive in the account: put back elsewhere, or our own delete is still on its way */
       const loc = await read(), shared = L.key[key] || al.key[key] || r.items.some(x => x.cid !== it.cid && x.key === key) || loc.some(e => e.uid === u && e.cid !== it.cid && !e.up && keyOf(e.ch) === key);
+      if (!(await ssCopies.scrub(it.cid))) return navigator.onLine === false ? "offline" : "error"; if (cur() !== u) return "error";   /* v116: its safety copies go with it */
+      const al2 = await window.ssShelfAlive(); if (!al2 || cur() !== u) return "error"; if (al2.cid[it.cid]) return "changed";   /* that took a moment: put back elsewhere meanwhile? */
       const d = await window.ssShelfDrop(it.cid, now ? now.at : null); if (!d || !d.ok) return "error"; if (d.changed || (now && d.none)) return "changed";   /* only one device can take it out */
       if (key && !shared) ssGcQueue(key, 0);   /* written down at once: whatever happens next, the pictures are cleaned up */
       await edit(a => a.filter(e => !(e.cid === it.cid && e.uid === u))); note(await read()); delete cloudKeys[it.cid]; if (!shared) delete cloudKeys[key];
@@ -10666,7 +10699,7 @@ const ssShelf = (function () {
       await edit(a => a.map(e => (e.seen ? e : Object.assign({}, e, { seen: t }))).filter(e => t - e.seen <= LIM));
       await view(); } catch (_) {} finally { sweeping = false; } };
   /* keep(e) says which entries stay on this device (signing out, another account, account deleted) */
-  const clear = keep => { LW(SS_SHD, null); LW(SS_SHM, null); kept = []; localKeys = Object.create(null); cloudKeys = Object.create(null); cloudFor = ""; waiting = 0; return edit(a => a.filter(keep)); };
+  const clear = keep => { LW("ss-copies-day", null); LW(SS_SHD, null); LW(SS_SHM, null); kept = []; localKeys = Object.create(null); cloudKeys = Object.create(null); cloudFor = ""; waiting = 0; return edit(a => a.filter(keep)); };
   let tried = 0; const boot = () => { const u = cur(); if (Date.now() - tried < 300000 && tried) return; if (!u || !window.ssShelfList || !(window.ssAuth && window.ssAuth.status === "Synced")) return; const m = LS(SS_SHM); if (m && m.uid === u && Date.now() - (m.at || 0) < 6 * 3600000 && Date.now() >= (m.at || 0)) return; tried = Date.now(); sweep(); };
   read().then(a => { note(a); if (!cur() && !me()) { const L = lists(), n = a.filter(e => e.uid === "" && !L.cid[e.cid]).length; if (n !== count()) { LW(SS_SHM, { uid: "", at: 0, n: n }); tell(); } } });
   let bt = null; window.addEventListener("ss-auth", () => { if (bt) return; bt = setTimeout(() => { bt = null; flush(); settle(); boot(); }, 2500); });
@@ -10674,7 +10707,65 @@ const ssShelf = (function () {
   setInterval(() => { if (waiting) flush(); if (localStorage.getItem(SS_SHD)) settle(); }, 15000);
   setTimeout(() => { if (!cur()) sweep(); }, 20000);
   window.ssShelfClear = clear; window.ssShelfWaiting = () => waiting; window.ssShelfFlush = () => flush(true); window.ssShelfLanded = landed;
-  return { owner: me, add: add, count: count, view: view, restored: restored, wipe: wipe, has: has, sweep: sweep, flush: flush };
+  return { owner: me, add: add, count: count, view: view, restored: restored, wipe: wipe, has: has, sweep: sweep, flush: flush, siteNow: siteNow };
+})();
+/* v116 (K05): dated safety copies. On each day the app is open and synced, every character that changed since its last copy gets one in the
+   player's own account (users/<uid>/copies). Kept: every copy of the last 7 days, then the newest of each week, up to 30 days. Making copies
+   only ever reads the characters; nothing here writes to them. Bringing one back always adds a second character. */
+const SS_CPK = "ss-copies-day", SS_CP_WEEK = 7 * 86400000;
+const ssCopies = (function () {
+  const LS = k => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (_) { return null; } };
+  const cur = () => (window.ssAlbumUid ? window.ssAlbumUid() : null);
+  const two = n => (n < 10 ? "0" : "") + n;
+  const today = () => { const d = new Date(ssClock.now()); return "" + d.getFullYear() + two(d.getMonth() + 1) + two(d.getDate()); };
+  const hash = c => ssHashStr(ssCharKey(c));
+  /* null when the lists on this device cannot be read */
+  const all = () => { const out = []; try { ["ss-chars", "ss-fallen"].forEach((k, i) => { const a = JSON.parse(localStorage.getItem(k) || "[]"); if (Array.isArray(a)) a.forEach(c => { if (c && typeof c === "object" && typeof c.cid === "string" && c.cid && !c.isSample) out.push({ c: c, fallen: i === 1 }); }); }); } catch (_) { return null; } return out; };
+  const done = (u, day) => { const m = LS(SS_CPK); return m && m.uid === u && m.day === day && m.c && typeof m.c === "object" ? m.c : null; };
+  const denied = r => /permission-denied|invalid-argument|maximum allowed size|exceeds|too large|longer than/i.test(String((r && r.err) || ""));
+  /* which copies have had their time: older than 30 days, or not the newest of their week once older than 7 days; a portrait goes with the last copy that shows it */
+  const old = (items, now) => { const by = Object.create(null), out = [], left = Object.create(null);
+    items.filter(x => !x.isPic).sort((a, b) => b.at - a.at).forEach(x => { const age = now - x.at; let go = age > SS_SHELF_MS;
+      if (!go && age > SS_CP_WEEK) { const k = x.cid + "|" + Math.floor(x.at / SS_CP_WEEK); if (by[k]) go = true; else by[k] = 1; }
+      if (go) out.push(x); else if (x.pic) left[x.cid + "|" + x.pic] = 1; });
+    items.forEach(x => { if (x.isPic && !left[x.cid + "|" + x.pic] && now - x.at > 86400000) out.push(x); }); return out; };   /* a portrait goes up just before its copy: never judged on its first day */
+  let busy = false, fails = 0, next = 0, tidy = "";
+  const run = async () => {
+    if (busy || navigator.onLine === false || Date.now() < next || !window.ssCopyReady) return; const u = cur(); if (!u || !(window.ssAuth && window.ssAuth.status === "Synced")) return;
+    const day = today(), have = done(u, day), L0 = all(); if (!L0 || (have && LS(SS_CPK).t && L0.every(x => have[x.c.cid]))) return;
+    busy = true;
+    try { await ssClock.ready(3000); if (cur() !== u || today() !== day || !window.ssCopyReady()) return;
+      const L = all(); if (!L) return; const m = await window.ssCopyMeta(); if (cur() !== u) return;
+      if (!m || !m.ok) throw 0; if (m.none) { next = Date.now() + 3600000; return; }
+      const got = Object.assign({}, have || {}), last = Object.create(null), ids = Object.create(null);
+      m.items.forEach(x => { ids[x.id] = 1; if (!x.isPic && (!last[x.cid] || last[x.cid].at < x.at)) last[x.cid] = x; });
+      for (const x of L) { const c = x.c, cid = c.cid; if (got[cid]) continue; const id = window.ssCopyId(cid, day), h = hash(c), l = last[cid];
+        if (ids[id] || (l && l.h === h && l.fallen === x.fallen && ssClock.now() - l.at < SS_CP_WEEK)) { got[cid] = 1; continue; }
+        let ch = c, pic = ""; const name = String(c.name || "").slice(0, 200);
+        if (typeof c.avatarImg === "string") { pic = window.ssCopyRef(c.avatarImg); ch = Object.assign({}, c); delete ch.avatarImg;
+          if (pic) { const pid = window.ssCopyId(cid, pic, true); if (!ids[pid]) { const r = await window.ssCopyPut(u, pid, { cid: cid, name: "", fallen: false, h: "", pic: pic, ch: c.avatarImg }); if (!r.ok) { if (!denied(r)) throw 0; pic = ""; } else ids[pid] = 1; } } }
+        const r = await window.ssCopyPut(u, id, { cid: cid, name: name, fallen: x.fallen, h: h, pic: pic || (typeof c.avatarImg === "string" ? "none" : ""), ch: JSON.stringify(ch) });
+        if (!r.ok && !denied(r)) throw 0; got[cid] = 1; }   /* one that is refused does not hold up the others */
+      if (cur() !== u) return; try { localStorage.setItem(SS_CPK, JSON.stringify({ uid: u, day: day, c: got, t: tidy === u + day })); } catch (_) { next = Date.now() + 3600000; }
+      fails = 0;
+      if (tidy !== u + day) { next = Date.now() + 3600000; const now = await ssShelf.siteNow(), m2 = now ? await window.ssCopyMeta() : null; /* asked again: what was just written counts too */ if (m2 && m2.ok && cur() === u) { for (const x of old(m2.items, now)) { if (cur() !== u) return; const r = await window.ssCopyDel(u, x.id); if (!r.ok) return; } tidy = u + day; const n = LS(SS_CPK); if (n && n.uid === u && n.day === day) { n.t = true; try { localStorage.setItem(SS_CPK, JSON.stringify(n)); next = 0; } catch (_) {} } } }
+    } catch (_) { fails++; next = Date.now() + Math.min(3600000, 30000 * Math.pow(2, Math.min(fails, 7))); } finally { busy = false; } };
+  /* deleted for good: its copies go first. false = something is left, try again */
+  const scrub = async cid => { const u = cur(); if (!u || !window.ssCopyMeta) return false;
+    for (let t = 0; t < 100 && busy; t++) await new Promise(r => setTimeout(r, 200)); if (busy) return false; busy = true;
+    try { const m = await window.ssCopyMeta(); if (!m || !m.ok) return false; for (const x of m.items) if (x.cid === cid) { const r = await window.ssCopyDel(u, x.id); if (!r || !r.ok) return false; } return cur() === u; } catch (_) { return false; } finally { busy = false; } };
+  /* { ok, groups: [{ cid, name, here, items }] }, newest first; same = no different from the character as it is now */
+  const view = async () => { const u = cur(); if (!u || !window.ssCopyMeta) return { ok: false }; const m = await window.ssCopyMeta(); if (!m || !m.ok || cur() !== u) return { ok: false };
+    const L = all() || [], g = Object.create(null), out = [];
+    m.items.filter(x => !x.isPic).sort((a, b) => b.at - a.at).forEach(x => { let e = g[x.cid]; if (!e) { const l = L.find(y => y.c.cid === x.cid); e = g[x.cid] = { cid: x.cid, name: l ? String(l.c.name || "") : x.name, here: !!l, h: l ? hash(l.c) : "", items: [] }; out.push(e); } e.items.push(Object.assign({}, x, { uid: u, same: !!e.h && e.h === x.h })); });
+    const pos = c => { const i = L.findIndex(y => y.c.cid === c); return i < 0 ? 1e9 : i; }; out.sort((a, b) => pos(a.cid) - pos(b.cid)); return { ok: true, groups: out }; };
+  /* the character inside a copy, with its portrait: { c, noPic } ; null = gone ; throws when the account cannot be reached */
+  const open = async it => { const r = await window.ssCopyGet(it.uid, it.id); if (!r || !r.ok) throw new Error("offline"); if (!r.d) return null; let c = null; try { c = JSON.parse(r.d.ch); } catch (_) {} if (!c || typeof c !== "object" || c.cid !== it.cid) return null;
+    if (!it.pic) return { c: c, noPic: false }; const l = (all() || []).find(y => y.c.cid === it.cid); if (l && typeof l.c.avatarImg === "string" && window.ssCopyRef(l.c.avatarImg) === it.pic) return { c: Object.assign({}, c, { avatarImg: l.c.avatarImg }), noPic: false };
+    const p = await window.ssCopyGet(it.uid, window.ssCopyId(it.cid, it.pic, true)); if (!p || !p.ok) throw new Error("offline"); return p.d && typeof p.d.ch === "string" ? { c: Object.assign({}, c, { avatarImg: p.d.ch }), noPic: false } : { c: c, noPic: true }; };
+  let t = null; window.addEventListener("ss-auth", () => { if (t) return; t = setTimeout(() => { t = null; run(); }, 6000); });
+  setInterval(run, 60000);
+  return { run: run, scrub: scrub, view: view, open: open, old: old };
 })();
 /* v93 (S6, review r1 M8): album pictures from a signed-out restore wait here even before Firebase has loaded (same key and
    shape the sync code drains after sign-in). */
@@ -10981,6 +11072,25 @@ function Sheetmancer() {
     ssGcCancel(ssAlbumKey(c)); ssShelf.restored(it); setUndoNote(null);
     setTimeout(() => ssShowToast(nm + (it.fallen ? " is back in Fallen Heroes." : " is back in Your Characters."), 4500), 50); setTimeout(() => { try { window.ssDrainHeld && window.ssDrainHeld(); } catch (_) {} }, 2500);
   };
+  const [copiesOpen, setCopiesOpen] = useState(false);   /* v116 (K05) */
+  useEffect(() => { const h = () => setCopiesOpen(true); window.addEventListener("ss-open-copies", h); return () => window.removeEventListener("ss-open-copies", h); }, []);
+  /* bring a safety copy back as an extra character; the present one is never touched. Resolves to a message when it did not work. */
+  const handleCopyRestore = async it => {
+    const full = "This device is out of space, so the copy can't be brought back yet. It is safe in your account.";
+    if (store._full) return full;
+    let r = null; try { r = await ssCopies.open(it); } catch (_) { return "We couldn't reach your account. Please check your internet and try again."; }
+    if (!r) return "That copy is no longer there. Close this and look again.";
+    const day = new Date(it.at).toLocaleDateString("en-US", { month: "short", day: "numeric" }), nm = String(r.c.name || "Character").replace(/ \([A-Z][a-z]{2} \d{1,2}\)$/, "") + " (" + day + ")";
+    let c = Object.assign({}, r.c, { name: nm, cid: "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10), albumOf: ssAlbumKey(r.c) }); delete c.upd;
+    c = ssSanitizeChar(c, Object.create(null)); if (!c) return "This copy could not be read. Please tap Send feedback in Help so we can look at it.";
+    if (it.fallen && c.archivedAt == null) c = Object.assign({}, c, { archivedAt: new Date(it.at).toISOString() });
+    if (!it.fallen && c.archivedAt != null) { c = Object.assign({}, c); delete c.archivedAt; }
+    const put = p => { const at = p.findIndex(x => x && x.cid === it.cid), n = p.slice(); n.splice(at < 0 ? n.length : at + 1, 0, c); return n; };
+    const nc = it.fallen ? charsRef.current : put(charsRef.current), nf = it.fallen ? put(fallenRef.current) : fallenRef.current;
+    if (!ssSaveLists(nc, nf)) return full;
+    charsRef.current = nc; fallenRef.current = nf; setCharacters(nc); setFallenHeroes(nf); ssGcCancel(ssAlbumKey(c)); setUndoNote(null);
+    setTimeout(() => ssShowToast("\u201c" + nm + "\u201d is in " + (it.fallen ? "Fallen Heroes" : "Your Characters") + "." + (r.noPic ? " Its portrait could not be found." : ""), 6000), 50);
+  };
   /* v86 (P1-01, R3-01): move one character between the lists. Both lists are saved together first; nothing
      changes on screen unless both saved. Returns the moved character, or null. */
   const ssMoveChar = (c, toFallen, at) => {
@@ -11112,6 +11222,7 @@ function Sheetmancer() {
     T: T, title: "Your scan finished", busyKey: "recover",
     body: "We finished reading your pages while the app was closed. Your character is ready, and nothing extra was charged.",
     primary: "Open my character", onPrimary: openRecovered, secondary: "Later", onSecondary: () => setRecovered(null), onBack: () => setRecovered(null)
+  }), copiesOpen && /*#__PURE__*/React.createElement(CopiesSheet, { T: T, onRestore: handleCopyRestore, onClose: () => setCopiesOpen(false)
   }), shelfOpen && /*#__PURE__*/React.createElement(ShelfSheet, { T: T, onRestore: handleShelfRestore, onClose: () => setShelfOpen(false)
   }), aiAsk && /*#__PURE__*/React.createElement(AiDisclosureSheet, {
     T: T, onOk: () => { const a = aiAsk; ssSetAiOk(); setAiAsk(null); goCapture(a.idx); }, onNotNow: () => setAiAsk(null)
@@ -12295,7 +12406,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
          var names=[],pages=0,bad=0;
          function list(tok){
            return fetch(base+"/users/"+encodeURIComponent(uid)+"/"+col+"?pageSize=300&mask.fieldPaths=ts"+(tok?"&pageToken="+encodeURIComponent(tok):""),{headers:hdr})
-             .then(function(r){if(!r||!r.ok)throw new Error("list-"+(r&&r.status));return r.json();})
+             .then(function(r){if(r&&r.status===403&&col==="copies")return {documents:[]};if(!r||!r.ok)throw new Error("list-"+(r&&r.status));return r.json();})
              .then(function(j){((j&&j.documents)||[]).forEach(function(d){if(d&&d.name)names.push(d.name);});pages++;
                if(j&&j.nextPageToken){if(pages<20)return list(j.nextPageToken);bad++;}});
          }
@@ -12318,9 +12429,9 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
        return colPurge("album","ssLastAlbumPurge");
      }
      /* v85 (DS-05): the portraits subcollection goes the same way, at the same point, for the same reasons. */
-     return raceOut(Promise.all([albumPurge(),colPurge("portraits","ssLastPortraitPurge"),colPurge("deleted","ssLastShelfPurge")]),12000,derr("album-purge-timeout","album purge timed out"))
+     return raceOut(Promise.all([albumPurge(),colPurge("portraits","ssLastPortraitPurge"),colPurge("deleted","ssLastShelfPurge"),colPurge("copies","ssLastCopyPurge")]),12000,derr("album-purge-timeout","album purge timed out"))
       .then(function(){},function(){})   /* best-effort: cleanup must never look like a failed deletion */
-      .then(function(){window.ssPicturesLeft=!((window.ssLastAlbumPurge||{}).ok&&(window.ssLastPortraitPurge||{}).ok&&(window.ssLastShelfPurge||{}).ok);})   /* v111 (K13) */
+      .then(function(){window.ssPicturesLeft=!((window.ssLastAlbumPurge||{}).ok&&(window.ssLastPortraitPurge||{}).ok&&(window.ssLastShelfPurge||{}).ok&&(window.ssLastCopyPurge||{}).ok);})   /* v111 (K13) */
       .then(function(){
        /* STEP 5 - server-side purge. Best effort: the account is already gone, and a
           failure here must never look like a failed deletion to the user. The outcome
@@ -12492,6 +12603,29 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
   window.ssShelfPic=function(c){if(!c||typeof c.avatarRef!=="string"||c.avatarImg!=null)return Promise.resolve(c);var uid=shUid(),r=c.avatarRef;function none(){var o=Object.assign({},c);delete o.avatarRef;return o;}
    if(!uid)return Promise.reject(new Error("signin"));if(!PREF_RE.test(r))return Promise.resolve(none());var k=uid+"|"+r;
    return (pCache[k]?Promise.resolve():fetchPortrait(uid,r)).then(function(){return pCache[k]?swapKey(c,"avatarRef","avatarImg",pCache[k]):none();});};
+  /* v116 (K05): dated safety copies, users/<uid>/copies/<id>. c_<character>_<day> holds one character as it was, p_<character>_<ref> its portrait.
+     A copy is written once and can never be changed (the database refuses it), only removed. The list is read without the contents. */
+  function cpCid(cid){return String(cid).replace(/[^A-Za-z0-9_-]/g,"_").slice(0,50)+"_"+hashStr(String(cid));}
+  function cpDoc(uid,id){return fsM.doc(db,"users",uid,"copies",id);}
+  window.ssCopyId=function(cid,tail,pic){return (pic?"p_":"c_")+cpCid(cid)+"_"+tail;};
+  window.ssCopyRef=function(img){return PIMG_RE.test(img)&&img.length<990000?portraitRef(img):"";};
+  /* this device and the account hold the same thing, nothing on its way */
+  window.ssCopyReady=function(){try{return !!(user&&shUid()===user.uid&&loadedUid===user.uid&&!errState&&!pushing&&!deviceFull&&!foreign&&acked!=null&&JSON.stringify(gather())===acked);}catch(e){return false;}};
+  window.ssCopyMeta=function(){var uid=shUid();if(!uid||!user)return Promise.resolve({ok:false,err:"signin"});if(navigator.onLine===false)return Promise.resolve({ok:false,err:"offline"});
+   var base="https://firestore.googleapis.com/v1/projects/"+encodeURIComponent(cfg.projectId)+"/databases/(default)/documents/users/"+encodeURIComponent(uid)+"/copies?pageSize=300"+["cid","name","fallen","at","h","pic"].map(function(k){return "&mask.fieldPaths="+k;}).join(""),out=[];
+   function str(f,k){return f[k]&&typeof f[k].stringValue==="string"?f[k].stringValue:"";}
+   function page(tok,next,n){return fetch(base+(next?"&pageToken="+encodeURIComponent(next):""),{headers:{Authorization:"Bearer "+tok},cache:"no-store"}).then(function(r){
+     if(r.status===403)return {none:true};   /* the database does not know this shelf yet: nothing can be on it */
+     if(!r.ok)throw new Error("copies-"+r.status);return r.json();}).then(function(j){if(j.none)return {ok:true,none:true,items:[]};
+     (j.documents||[]).forEach(function(d){var f=d.fields||{},id=String(d.name||"").split("/").pop(),at=Date.parse((f.at&&f.at.timestampValue)||"");if(!isFinite(at)||!str(f,"cid"))return;out.push({id:id,cid:str(f,"cid"),name:str(f,"name"),fallen:!!(f.fallen&&f.fallen.booleanValue),at:at,h:str(f,"h"),pic:str(f,"pic"),isPic:id.indexOf("p_")===0});});
+     if(j.nextPageToken){if(n>=40)throw new Error("copies-pages");return page(tok,j.nextPageToken,n+1);}return {ok:true,items:out};});}
+   try{return raceOut(user.getIdToken().then(function(t){return page(t,"",1);}),30000,new Error("copies-timeout")).then(function(r){return shUid()===uid?r:{ok:false,err:"signin"};},shErr);}catch(x){return Promise.resolve(shErr(x));}};
+  window.ssCopyPut=function(uid,id,d){if(!uid||shUid()!==uid)return Promise.resolve({ok:false,err:"signin"});var r=cpDoc(uid,id);
+   try{return raceOut(fsM.runTransaction(db,function(tx){return tx.get(r).then(function(s){if(s.exists())return {ok:true,had:true};tx.set(r,{cid:d.cid,name:d.name,fallen:!!d.fallen,at:fsM.serverTimestamp(),h:d.h,pic:d.pic,ch:d.ch});return {ok:true};});}),30000,new Error("copies-timeout")).then(function(x){return x;},shErr);}catch(x){return Promise.resolve(shErr(x));}};
+  window.ssCopyDel=function(uid,id){if(!uid||shUid()!==uid)return Promise.resolve({ok:false,err:"signin"});
+   try{return raceOut(fsM.deleteDoc(cpDoc(uid,id)),20000,new Error("copies-timeout")).then(function(){return {ok:true};},shErr);}catch(x){return Promise.resolve(shErr(x));}};
+  window.ssCopyGet=function(uid,id){if(!uid||shUid()!==uid)return Promise.resolve({ok:false,err:"signin"});
+   try{return raceOut(fsM.getDocFromServer(cpDoc(uid,id)),20000,new Error("copies-timeout")).then(function(s){return s.exists()?{ok:true,d:s.data()||{}}:{ok:true,d:null};},shErr);}catch(x){return Promise.resolve(shErr(x));}};
   /* the account holds exactly what is on this device, this character included */
   window.ssShelfSaved=function(cid){try{return !!(user&&loadedUid===user.uid&&!errState&&!pushing&&acked!=null&&JSON.stringify(gather())===acked&&acked.indexOf(JSON.stringify(JSON.stringify(String(cid))).slice(1,-1))>=0);}catch(e){return false;}};
   /* v93 (S6, R3-05): album pictures from a backup restored while signed out. */
