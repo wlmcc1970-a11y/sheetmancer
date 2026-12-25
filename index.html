@@ -3,7 +3,7 @@
 <head>
 <style>html{background:#0A0A0C}</style>
 <style>:root{--fb-accent:#8a6a2f;--fb-accent-ink:#ffffff}</style>
-<script>window.SS_BUILD='v124';window.DIGIRUNE_FEEDBACK={app:'Sheetmancer',version:'build '+window.SS_BUILD,endpoint:'https://digirune-feedback.will-6d6.workers.dev/report',siteKey:'0x4AAAAAAFW88K0K9FyRmEzA',fallbackEmail:'will@digirunestudios.com',aiNotice:'I understand my note may be read with help from an AI service (Anthropic).'};</script>
+<script>window.SS_BUILD='v125';window.DIGIRUNE_FEEDBACK={app:'Sheetmancer',version:'build '+window.SS_BUILD,endpoint:'https://digirune-feedback.will-6d6.workers.dev/report',siteKey:'0x4AAAAAAFW88K0K9FyRmEzA',fallbackEmail:'will@digirunestudios.com',aiNotice:'I understand my note may be read with help from an AI service (Anthropic).'};</script>
 <script src="digirune-feedback.js?v=89"></script>
 
 <!-- Sheetmancer (formerly SheetSnap) v1.1.0-chassis — DigiRune Studios. Self-contained PWA: precompiled React (no Babel/CDN), data-URI manifest + icons, offline service worker (sw-v1.js), install prompt, safe-area + back-button. Built 2026-06-06. -->
@@ -1012,7 +1012,7 @@ html:has(textarea[aria-label="Session note"]:focus) #ssToast{top:calc(env(safe-a
 
 /* ---------- Tablet layout: use the room, do not stretch a phone ---------- */
 @media (min-width:700px){
-  .smx-home-card{max-width:760px;width:100%;margin-left:auto!important;margin-right:auto!important}
+  .smx-home-card,.smx-home-note{max-width:760px;width:100%;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box}
   .smx-charlist{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px!important}
   .smx-charlist>span{grid-column:1/-1}
   .smx-page{max-width:880px;width:100%;margin-left:auto!important;margin-right:auto!important}
@@ -3767,27 +3767,27 @@ function LockLine({ T }) {
     viewBox: "0 0 24 24", width: 14, height: 14, fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true"
   }, /*#__PURE__*/React.createElement("rect", { x: 5, y: 11, width: 14, height: 9, rx: 2 }), /*#__PURE__*/React.createElement("path", { d: "M8 11V8a4 4 0 0 1 8 0v3" })), "Sign in (free) to scan");
 }
-function ConfirmCreate({ T, count, room, slotsLeft, onConfirm, onClose }) {
+function ConfirmCreate({ T, count, room, doubts, slotsLeft, onConfirm, onClose }) {
   useSsBack(true, onClose);
   return ReactDOM.createPortal(/*#__PURE__*/React.createElement("div", {
     onClick: onClose,
     style: { position: "fixed", inset: 0, background: "rgba(0,0,0,0.72)", zIndex: 100600, display: "flex", alignItems: "center", justifyContent: "center", padding: 22 }
   }, /*#__PURE__*/React.createElement("div", {
     onClick: e => e.stopPropagation(),
-    style: { background: T.surface, border: T.frame || ("2px solid " + T.borderLight), borderRadius: 16, padding: "24px 20px", maxWidth: 340, width: "100%", boxShadow: T.surfaceShadow + ", 0 0 30px " + T.accentFaint, textAlign: "center" }
+    style: { background: T.surface, border: T.frame || ("2px solid " + T.borderLight), borderRadius: 16, padding: "24px 20px", maxWidth: 340, width: "100%", maxHeight: "100%", overflowY: "auto", boxSizing: "border-box", boxShadow: T.surfaceShadow + ", 0 0 30px " + T.accentFaint, textAlign: "center" }
   }, /*#__PURE__*/React.createElement("div", {
     style: { fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: 18, color: T.accent, letterSpacing: 0.5 }
   }, "Got every page?"), /*#__PURE__*/React.createElement("div", {
     style: { color: T.text, fontSize: 14.5, margin: "10px 0 4px", lineHeight: 1.55 }
   }, /*#__PURE__*/React.createElement("span", { className: "smx-pretty", style: { display: "block" } }, (room > 0 ? "This Character Scan can still take up to " + room + " more " + (room === 1 ? "page" : "pages") + " at no extra cost. " : "") + "Adding pages later uses another Character Scan.")), /*#__PURE__*/React.createElement("div", {
     style: { color: T.textMuted, fontSize: 13, margin: "0 0 18px", lineHeight: 1.5 }
-  }, "1 Character Scan reads up to " + MAX_PAGES + " pages.", typeof slotsLeft === "number" ? " You have " + slotsLeft + " Character " + (slotsLeft === 1 ? "Scan" : "Scans") + " remaining." : ""), /*#__PURE__*/React.createElement("button", {
+  }, "1 Character Scan reads up to " + MAX_PAGES + " pages.", typeof slotsLeft === "number" ? " You have " + slotsLeft + " Character " + (slotsLeft === 1 ? "Scan" : "Scans") + " remaining." : ""), /*#__PURE__*/React.createElement(PageDoubts, { T: T, doubts: doubts }), /*#__PURE__*/React.createElement("button", {
     onClick: onConfirm, className: "ss-press",
     style: { width: "100%", padding: "14px", borderRadius: 12, border: "none", cursor: "pointer", background: T.metalGrad, color: T.bg, fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: 15, marginBottom: 10, boxShadow: "0 3px 14px " + T.accentFaint }
   }, "Yes, create my character"), /*#__PURE__*/React.createElement("button", {
     onClick: onClose, className: "ss-press",
     style: { width: "100%", padding: "12px", borderRadius: 12, border: "1px solid " + T.borderLight, background: "none", color: T.text, fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: 14, cursor: "pointer" }
-  }, room === 0 ? "Go back" : "Not yet, add more pages"))), document.body);
+  }, room === 0 ? "Go back" : doubts && doubts.length ? "Go back to my pages" : "Not yet, add more pages"))), document.body);
 }
 function appendScannedSections(character, scanned, tag) {
   /* Append freshly-scanned sections into an EXISTING character as NEW sections at the end.
@@ -3872,7 +3872,7 @@ function ssMergeInto(n, pairs) {
   });
   return done;
 }
-function ConfirmAdd({ T, count, room, targetName, slotsLeft, onConfirm, onClose }) {
+function ConfirmAdd({ T, count, room, doubts, targetName, slotsLeft, onConfirm, onClose }) {
   useSsBack(true, onClose);
   const nm = targetName || "this character";
   return ReactDOM.createPortal(/*#__PURE__*/React.createElement("div", {
@@ -3880,22 +3880,22 @@ function ConfirmAdd({ T, count, room, targetName, slotsLeft, onConfirm, onClose 
     style: { position: "fixed", inset: 0, background: "rgba(0,0,0,0.72)", zIndex: 100600, display: "flex", alignItems: "center", justifyContent: "center", padding: 22 }
   }, /*#__PURE__*/React.createElement("div", {
     onClick: e => e.stopPropagation(),
-    style: { background: T.surface, border: T.frame || ("2px solid " + T.borderLight), borderRadius: 16, padding: "24px 20px", maxWidth: 340, width: "100%", boxShadow: T.surfaceShadow + ", 0 0 30px " + T.accentFaint, textAlign: "center" }
+    style: { background: T.surface, border: T.frame || ("2px solid " + T.borderLight), borderRadius: 16, padding: "24px 20px", maxWidth: 340, width: "100%", maxHeight: "100%", overflowY: "auto", boxSizing: "border-box", boxShadow: T.surfaceShadow + ", 0 0 30px " + T.accentFaint, textAlign: "center" }
   }, /*#__PURE__*/React.createElement("div", {
     style: { fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: 18, color: T.accent, letterSpacing: 0.5 }
   }, "Add pages to ", /*#__PURE__*/React.createElement("span", { translate: "no" }, nm)   /* v94 (S16, P1-10) */), /*#__PURE__*/React.createElement("div", {
     style: { color: T.text, fontSize: 14.5, margin: "10px 0 4px", lineHeight: 1.55 }
   }, "Your new pages join ", /*#__PURE__*/React.createElement("span", { translate: "no" }, nm), " as fresh sections at the end, ready to rearrange, rename, or edit however you like. Nothing you've already entered is changed."), /*#__PURE__*/React.createElement("div", {
     style: { color: T.textMuted, fontSize: 13, margin: "0 0 18px", lineHeight: 1.5 }
-  }, typeof slotsLeft === "number" ? "Uses 1 of your " + slotsLeft + " Character " + (slotsLeft === 1 ? "Scan" : "Scans") + ". " + Math.max(0, slotsLeft - 1) + " will be left." : "Uses one Character Scan (up to 10 pages)."), /*#__PURE__*/React.createElement("div", {   /* v94 (S16, P1-10): the same question a new character asks */
-    style: { fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: 15, color: T.text, margin: "-6px 0 14px" }
+  }, typeof slotsLeft === "number" ? "Uses 1 of your " + slotsLeft + " Character " + (slotsLeft === 1 ? "Scan" : "Scans") + ". " + Math.max(0, slotsLeft - 1) + " will be left." : "Uses one Character Scan (up to 10 pages)."), /*#__PURE__*/React.createElement(PageDoubts, { T: T, doubts: doubts }), /*#__PURE__*/React.createElement("div", {   /* v94 (S16, P1-10): the same question a new character asks */
+    style: { fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: 15, color: T.text, margin: doubts && doubts.length ? "0 0 14px" : "-6px 0 14px" }
   }, "Ready?"), /*#__PURE__*/React.createElement("button", {
     onClick: onConfirm, className: "ss-press",
     style: { width: "100%", padding: "14px", borderRadius: 12, border: "none", cursor: "pointer", background: T.metalGrad, color: T.bg, fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: 15, marginBottom: 10, boxShadow: "0 3px 14px " + T.accentFaint }
   }, "Yes, add these pages"), /*#__PURE__*/React.createElement("button", {
     onClick: onClose, className: "ss-press",
     style: { width: "100%", padding: "12px", borderRadius: 12, border: "1px solid " + T.borderLight, background: "none", color: T.text, fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: 14, cursor: "pointer" }
-  }, room === 0 ? "Go back" : "Not yet, add more pages"))), document.body);
+  }, room === 0 ? "Go back" : doubts && doubts.length ? "Go back to my pages" : "Not yet, add more pages"))), document.body);
 }
 function usePullToRefresh(scrollRef) {
   const [pull, setPull] = useState(0);
@@ -4511,7 +4511,7 @@ function HomeScreen({
     pull: ptr.pull,
     busy: ptr.busy
   }), window.__ssBrowserKept && !browserNoteHidden && /*#__PURE__*/React.createElement("div", {
-    role: "note", className: "smx-pretty",
+    role: "note", className: "smx-pretty smx-home-note",
     style: { margin: "0 0 10px", padding: "14px 16px", borderRadius: 14, border: "1px solid " + T.accent, background: T.accentFaint, color: T.text, fontSize: 14.5, lineHeight: 1.55, textAlign: "center" }
   }, window.__ssBrowserKept === "legacy"
     ? "This is an old address for Sheetmancer. Your characters here are safe. Back up all characters, then open Sheetmancer from the App Store or Google Play and use Import from Backup."
@@ -4519,10 +4519,10 @@ function HomeScreen({
     /*#__PURE__*/React.createElement("div", { style: { display: "flex", gap: 8, justifyContent: "center", flexWrap: "wrap", marginTop: 10 } },
       /*#__PURE__*/React.createElement("button", { onClick: () => { ssBackupAll({ skipAlbum: false }).catch(() => {}); }, className: "ss-press", style: { minHeight: 44, padding: "8px 14px", borderRadius: 10, border: "none", background: T.metalGrad, color: T.bg, fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: 13.5, cursor: "pointer" } }, "Back up all characters"),
       /*#__PURE__*/React.createElement("button", { onClick: () => setBrowserNoteHidden(true), className: "ss-press", style: { minHeight: 44, padding: "8px 14px", borderRadius: 10, border: "1px solid " + T.borderLight, background: "none", color: T.text, fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: 13.5, cursor: "pointer" } }, "Hide"))), ssauth.deleted && /*#__PURE__*/React.createElement("button", {   /* v94 (R3-10) */
-    onClick: () => setGoneSheet(true), className: "ss-press",
+    onClick: () => setGoneSheet(true), className: "ss-press smx-home-note",
     style: { position: "relative", zIndex: 1, display: "block", width: "100%", minHeight: 44, margin: "0 0 10px", padding: "12px 16px", borderRadius: 14, border: "1.5px solid #D0605C", background: "rgba(208,96,92,0.10)", color: T.text, fontFamily: "'EB Garamond',Georgia,serif", fontSize: 15.5, fontWeight: 600, lineHeight: 1.4, textAlign: "center", cursor: "pointer" }
   }, "This account was deleted. Your characters are still on this device. Tap for what to do next."), whatsNew && /*#__PURE__*/React.createElement("div", {   /* v94 (P4-5) */
-    role: "note", "aria-label": "New in this update", className: "smx-pretty",
+    role: "note", "aria-label": "New in this update", className: "smx-pretty smx-home-note",
     style: { position: "relative", zIndex: 1, margin: "0 0 10px", padding: "14px 16px 8px", borderRadius: 14, border: "1px solid " + T.accent, background: T.accentFaint, color: T.text, fontSize: 14.5, lineHeight: 1.5 }
   }, /*#__PURE__*/React.createElement("div", { style: { fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: 15.5, color: T.accent, marginBottom: 6, textAlign: "center" } }, "New in this update"),
     /*#__PURE__*/React.createElement("ul", { style: { margin: 0, paddingLeft: 20 } }, wnItems.map((t, i) => /*#__PURE__*/React.createElement("li", { key: i, style: { margin: "0 0 4px" } }, t))),
@@ -4935,6 +4935,138 @@ function HomeScreen({
   }));
 }
 
+/* ━━━━ v125 (K16): A FIRST LOOK AT EACH PAGE, BEFORE A SCAN IS SPENT ━━━━
+   All on this device, on a small gray copy; the page that is sent is never touched. It only ever gives advice, and it is
+   tuned to stay quiet when unsure (aged paper, pale pencil, dark screenshots, ruled paper, big handwriting). */
+function ssPageLook(g, w, h) {   /* g: brightness 0 to 255 of every pixel */
+  const out = { broken: false, black: false, dark: false, blank: false, blur: false, side: false };
+  const n = w * h, hist = new Uint32Array(256); let lo = 255, hi = 0;
+  for (let i = 0; i < n; i++) { const v = g[i]; hist[v]++; if (v < lo) lo = v; if (v > hi) hi = v; }
+  const pc = p => { let c = 0; const t = n * p; for (let v = 0; v < 256; v++) { c += hist[v]; if (c >= t) return v; } return 255; };
+  const p50 = pc(.5), p97 = pc(.97);
+  if (hi <= 12) { out.black = true; return out; }
+  /* a picture that stopped downloading: one side of it is a perfectly flat gray or black block */
+  const line = (k, row) => { let a = 255, b = 0; const N = row ? w : h; for (let i = 0; i < N; i++) { const v = row ? g[k * w + i] : g[i * w + k]; if (v < a) a = v; if (v > b) b = v; if (b - a > 4) return -1; } return (a + b) >> 1; };
+  const run = (row, end) => { const N = row ? h : w; let c = 0, v0 = -1; for (let k = 0; k < N; k++) { const v = line(end ? N - 1 - k : k, row); if (v < 0 || (v0 >= 0 && Math.abs(v - v0) > 4)) break; if (v0 < 0) v0 = v; c++; } return [c / N, v0]; };
+  const flat = [run(true, true), run(true, false), run(false, true), run(false, false)];
+  /* only the side a download stops at (the bottom, or a side when the phone turned the photo upright), only one side, and only on a photo: a drawn screen has large perfectly even areas */
+  const part = (f, near) => f[0] >= .12 && f[0] < 1 && ((f[1] >= 0 && f[1] <= 6) || (f[1] >= 124 && f[1] <= 132)) && !near.some(o => o[0] > .02 && Math.abs(o[1] - f[1]) < 6);
+  if (part(flat[0], [flat[1], flat[2], flat[3]]) || (h > w && (part(flat[2], [flat[0], flat[1], flat[3]]) || part(flat[3], [flat[0], flat[1], flat[2]])))) {
+    const F = part(flat[0], []) ? flat[0] : part(flat[2], []) ? flat[2] : flat[3], v0 = F[1]; let same = 0, all = 0, bright = 0;
+    for (let y = 0; y < h; y += 2) for (let x = 0; x + 1 < w; x++) { const o = y * w + x, v = g[o]; if (Math.abs(v - v0) < 5) continue; all++; if (v > 90) bright++; if (v === g[o + 1]) same++; }
+    if (all && bright > all * .4 && (same < all * .7 || F[0] >= .6)) { out.broken = true; return out; } }
+  if (p97 < 78 && pc(.9995) < 110) { out.dark = true; return out; }
+  /* half size copy: calmer grain for the blank and sideways looks */
+  const q = Math.max(1, Math.round(Math.max(w, h) / 800)), W = Math.floor(w / q), H = Math.floor(h / q), s = new Float32Array(W * H);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let t = 0; for (let j = 0; j < q; j++) for (let i = 0; i < q; i++) t += g[(y * q + j) * w + x * q + i]; s[y * W + x] = t / (q * q); }
+  /* blank: count little squares holding a stroke (something with paper on both sides of it, so the edge of the page or a desk is not ink) */
+  const M = 15, cw = Math.ceil(W / 12), seen = new Uint8Array(cw * Math.ceil(H / 12)); let ink = 0;
+  for (let y = M; y < H - M; y++) for (let x = M; x < W - M; x++) { const o = y * W + x, k = Math.floor(y / 12) * cw + Math.floor(x / 12); if (seen[k]) continue; const v = s[o];
+    for (const t of [5, 14, 5 * W, 14 * W]) { const a = s[o - t] - v, b = s[o + t] - v; if ((a > 8 && b > 8) || (a < -8 && b < -8)) { seen[k] = 1; ink++; break; } } } if (ink < 3) { out.blank = true; return out; }
+  /* blur: how fast strokes go from dark to light, in four directions (a shaken photo is soft in one direction only) */
+  const T = 24, dirs = [1, w, w + 1, w - 1], sh = [], cn = [];
+  dirs.forEach(D => { const F6 = D === 1 || D === w ? 6 : 4, bins = new Uint32Array(101); let cnt = 0;
+    for (let y = 8; y + T + 8 < h; y += T) for (let x = 8; x + T + 8 < w; x += T) { let a = 255, b = 0, d = 0, e = 0;
+      for (let j = 0; j < T; j++) for (let i = 0; i < T; i++) { const o = (y + j) * w + x + i, v = g[o]; if (v < a) a = v; if (v > b) b = v; const u = Math.abs(g[o + D] - g[o - D]), z = Math.abs(g[o + D * F6] - g[o - D * F6]); if (u > d) d = u; if (z > e) e = z; }
+      if (b - a >= 28 && e >= .6 * (b - a)) { bins[Math.min(100, Math.round(100 * d / e))]++; cnt++; } }
+    if (cnt >= 25) { let c = 0, v = 0; for (; v <= 100; v++) { c += bins[v]; if (c >= cnt * .8) break; } sh.push(v); } cn.push(cnt); });
+  if (cn[0] >= 25 && cn[1] >= 25 && sh.length === 4) { const f = Math.max(sh[0], sh[1]), k = Math.min(sh[2], sh[3]); if (f <= 35 || (k <= 42 && f <= 72) || (sh[1] <= 40 && cn[1] >= 100) || (sh[0] <= 28 && cn[0] >= 200)) { out.blur = true; return out; } }
+  /* sideways: lines of writing leave empty bands between them, across the page when it is upright, down the page when it is not */
+  const lines = P => { let up = 0, sd = 0; const rp = new Float32Array(P), cp = new Float32Array(P);
+    for (let y = 1; y + P < H; y += P / 2) for (let x = 1; x + P < W; x += P / 2) { rp.fill(0); cp.fill(0); let tot = 0;
+      for (let j = 0; j < P; j++) for (let i = 0; i < P; i++) { const o = (y + j) * W + x + i, v = Math.min(60, Math.abs(s[o + 1] - s[o]) + Math.abs(s[o + W] - s[o])); if (v > 8) { rp[j] += v; cp[i] += v; tot += v; } }
+      if (tot < 1.5 * P * P) continue; const mu = tot / P;
+      const gaps = p => { let bands = 0, inb = false; for (let k = 0; k < P; k++) { if (p[k] > mu * 5) return 0; if (p[k] < mu * .22) { if (inb) { bands++; inb = false; } } else if (p[k] > mu * .7) inb = true; } return bands; };
+      const a = gaps(rp), b = gaps(cp); if (a >= 2 && b < 1) up++; else if (b >= 2 && a < 1) sd++; }
+    return [up, sd]; };
+  const A = lines(40), B = lines(100), C = lines(200), D = lines(380);
+  if (ink >= 700 && A[1] >= 12 && A[1] > A[0] * 4 && A[1] >= B[1] * 3.4 && B[1] >= 3 && B[1] > B[0] * 6 && C[0] <= C[1] && D[0] <= D[1] && !(D[0] && D[0] === D[1])) out.side = true;
+  return out;
+}
+
+const SS_LOOKS = {   /* what it is, on the page's row | what to do about it, on the big picture */
+  black: ["came out all black", "This page came out all black. Its picture may be damaged or not fully downloaded. Open it in your photos first, then add it again."],
+  broken: ["may be missing a part", "Part of this page may be missing. Its picture may not have finished downloading. Open it in your photos first, then add it again."],
+  dark: ["looks very dark", "This page looks very dark. A photo with more light reads better."],
+  blank: ["looks blank", "This page looks blank. If it is, you can remove it."],
+  blur: ["looks blurry", "This page looks blurry. If you can't read it here, take it again: hold still and tap the page to focus."],
+  side: ["may be sideways", "This page may be sideways. Turn the photo upright in your photos, or take it again, then add it."]
+};
+const ssPageKey = p => p.dataUrl.length + ":" + p.dataUrl.slice(-60);
+const ssLookSeen = new Map();
+/* the counting runs beside the app, so a slow phone never freezes; where that is not allowed it runs here */
+let ssLookW = null, ssLookNo = false, ssLookIdle = null;
+function ssLookRun(g, w, h) {
+  const here = () => ssPageLook(g, w, h);
+  if (ssLookNo || typeof Worker !== "function") return Promise.resolve().then(here);
+  return new Promise(res => {
+    let done = false; const quit = () => { try { ssLookW && ssLookW.terminate(); } catch (_) {} ssLookW = null; };
+    const end = r => { if (done) return; done = true; clearTimeout(slow); clearTimeout(ssLookIdle); ssLookIdle = setTimeout(quit, 20000); res(r); };
+    const off = () => { ssLookNo = true; quit(); if (!done) { let r = {}; try { r = here(); } catch (_) {} end(r); } };
+    const slow = setTimeout(() => { quit(); end({}); }, 15000);
+    try {
+      clearTimeout(ssLookIdle);
+      if (!ssLookW) { const u = URL.createObjectURL(new Blob(["const look = " + ssPageLook.toString() + "; onmessage = e => { const d = e.data; let r = {}; try { r = look(d.g, d.w, d.h); } catch (_) {} postMessage(r); };"], { type: "text/javascript" })); ssLookW = new Worker(u); setTimeout(() => URL.revokeObjectURL(u), 5000); }
+      ssLookW.onmessage = e => end(e.data || {}); ssLookW.onerror = e => { try { e.preventDefault(); } catch (_) {} off(); };
+      ssLookW.postMessage({ g: g, w: w, h: h });
+    } catch (_) { off(); }
+  });
+}
+async function ssPageCheck(p) {
+  const k = ssPageKey(p); if (ssLookSeen.has(k)) return ssLookSeen.get(k);
+  let kind = null, c = null;
+  try {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = p.dataUrl; });
+    const sc = Math.min(1, 1568 / Math.max(img.naturalWidth, img.naturalHeight)), w = Math.round(img.naturalWidth * sc), h = Math.round(img.naturalHeight * sc);
+    if (w >= 200 && h >= 200) {
+      c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(img, 0, 0, w, h);
+      const d = x.getImageData(0, 0, w, h).data, g = new Uint8Array(w * h);
+      for (let i = 0, o = 0; i < g.length; i++, o += 4) g[i] = (d[o] * 77 + d[o + 1] * 150 + d[o + 2] * 29) >> 8;
+      const r = await ssLookRun(g, w, h); kind = Object.keys(SS_LOOKS).find(q => r[q]) || null;
+    }
+  } catch (_) { kind = null; }
+  if (c) c.width = c.height = 0;
+  if (ssLookSeen.size > 60) ssLookSeen.clear();
+  ssLookSeen.set(k, kind); return kind;
+}
+/* the calm line in the last question before a scan is spent */
+function PageDoubts({ T, doubts }) {
+  if (!doubts || !doubts.length) return null;
+  return /*#__PURE__*/React.createElement("div", {
+    role: "note", className: "smx-pretty",
+    style: { margin: "0 0 16px", padding: "10px 12px", borderRadius: 12, border: "1px solid " + T.borderLight, background: T.accentFaint, color: T.text, fontSize: 14.5, lineHeight: 1.5 }
+  }, /*#__PURE__*/React.createElement("div", { style: { fontWeight: 700 } }, "Worth a look first"), doubts.slice(0, 4).map(d => /*#__PURE__*/React.createElement("div", { key: d.n }, "Page " + d.n + " " + SS_LOOKS[d.kind][0] + ".")), doubts.length > 4 && /*#__PURE__*/React.createElement("div", null, "And " + (doubts.length - 4) + " more."), /*#__PURE__*/React.createElement("div", { style: { color: T.textSoft, fontSize: 13.5, marginTop: 4 } }, "Go back and tap a page's picture to see it large. If it looks fine to you, carry on."));
+}
+/* a page, large. Looking only: nothing here changes the page. */
+function PageViewer({ T, pages, at, kindOf, onMove, onClose }) {
+  useSsBack(true, onClose);
+  const [zoom, setZoom] = useState(false);
+  const boxRef = useRef(null), rootRef = useRef(null), closeRef = useRef(null), aim = useRef(null);
+  const pg = pages[at], many = pages.length > 1;
+  useEffect(() => { const was = document.activeElement; try { closeRef.current && closeRef.current.focus({ preventScroll: true }); } catch (_) {} return () => { try { if (was && was.isConnected) was.focus({ preventScroll: true }); } catch (_) {} }; }, []);
+  useEffect(() => { setZoom(false); }, [at]);
+  React.useLayoutEffect(() => { const b = boxRef.current; if (!b) return; const a = aim.current || { x: 0.5, y: 0.25 }; aim.current = null; if (zoom) { b.scrollLeft = a.x * b.scrollWidth - b.clientWidth / 2; b.scrollTop = a.y * b.scrollHeight - b.clientHeight / 2; } }, [zoom]);
+  useEffect(() => {
+    const f = e => {
+      if (e.key === "Escape") { e.preventDefault(); onClose(); }
+      else if (!zoom && many && e.key === "ArrowLeft" && at > 0) onMove(at - 1);
+      else if (!zoom && many && e.key === "ArrowRight" && at < pages.length - 1) onMove(at + 1);
+      else if (e.key === "Tab" && rootRef.current) { const q = [...rootRef.current.querySelectorAll("button:not(:disabled)")]; const i = q.indexOf(document.activeElement); if (!q.length) return; if (i < 0 || (e.shiftKey ? i === 0 : i === q.length - 1)) { e.preventDefault(); q[e.shiftKey ? q.length - 1 : 0].focus(); } }
+    };
+    document.addEventListener("keydown", f); return () => document.removeEventListener("keydown", f);
+  });
+  if (!pg) return null;
+  const kind = kindOf(pg);
+  const tap = e => { const r = e.currentTarget.getBoundingClientRect(); aim.current = { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height }; setZoom(z => !z); };
+  const btn = (label, onClick, off, aria) => /*#__PURE__*/React.createElement("button", { onClick: off ? undefined : onClick, "aria-disabled": off ? "true" : undefined, "aria-label": aria || label, className: "ss-press", style: { flex: "1 1 0", minWidth: 0, minHeight: 48, padding: "6px 4px", borderRadius: 12, border: "1px solid rgba(255,255,255,0.4)", background: "rgba(255,255,255,0.1)", color: "#fff", opacity: off ? 0.4 : 1, fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: 14, cursor: off ? "default" : "pointer" } }, label);
+  return ReactDOM.createPortal(/*#__PURE__*/React.createElement("div", {
+    ref: rootRef, "data-ss-cover": 1, role: "dialog", "aria-modal": "true", "aria-label": "Page " + (at + 1) + " of " + pages.length,
+    style: { position: "fixed", inset: 0, zIndex: 100700, background: "rgba(0,0,0,0.94)", color: "#fff", display: "flex", flexDirection: "column", padding: "calc(env(safe-area-inset-top,0px) + 8px) calc(env(safe-area-inset-right,0px) + 12px) calc(env(safe-area-inset-bottom,0px) + 12px) calc(env(safe-area-inset-left,0px) + 12px)" }
+  }, /*#__PURE__*/React.createElement("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", flexShrink: 0 } }, /*#__PURE__*/React.createElement("div", { style: { width: 48 } }), /*#__PURE__*/React.createElement("div", { "aria-live": "polite", style: { fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: 17 } }, "Page " + (at + 1) + " of " + pages.length), /*#__PURE__*/React.createElement("button", { ref: closeRef, onClick: onClose, "aria-label": "Close", className: "ss-press", style: { width: 48, height: 48, borderRadius: "50%", border: "none", background: "rgba(255,255,255,0.14)", color: "#fff", fontSize: 20, cursor: "pointer" } }, "\u2715")), /*#__PURE__*/React.createElement("div", {
+    ref: boxRef, style: { flex: 1, minHeight: 0, margin: "8px 0", overflow: zoom ? "auto" : "hidden", display: zoom ? "block" : "flex", alignItems: "center", justifyContent: "center", WebkitOverflowScrolling: "touch", overscrollBehavior: "contain" }
+  }, /*#__PURE__*/React.createElement("img", { key: ssPageKey(pg), src: pg.dataUrl, alt: "Page " + (at + 1), draggable: false, onClick: tap, style: zoom ? { display: "block", width: "max(260%, 900px)", maxWidth: "none", height: "auto", cursor: "zoom-out" } : { display: "block", maxWidth: "100%", maxHeight: "100%", objectFit: "contain", borderRadius: 6, cursor: "zoom-in" } })), /*#__PURE__*/React.createElement("div", { style: { flexShrink: 0, width: "100%", maxWidth: 520, margin: "0 auto" } }, kind && /*#__PURE__*/React.createElement("div", { className: "smx-pretty", role: "status", style: { fontSize: 15, lineHeight: 1.45, textAlign: "center", padding: "2px 4px 10px" } }, SS_LOOKS[kind][1]), /*#__PURE__*/React.createElement("div", { style: { display: "flex", gap: 8 } }, many && btn("Previous", () => onMove(at - 1), at === 0, "Previous page"), btn(zoom ? "Zoom out" : "Zoom in", () => setZoom(z => !z)), many ? btn("Next", () => onMove(at + 1), at === pages.length - 1, "Next page") : btn("Close", onClose, false, "Close the picture")))), document.body);
+}
+
 /* ━━━━ CAPTURE SCREEN ━━━━ */
 function CaptureScreen({
   T,
@@ -4952,6 +5084,9 @@ function CaptureScreen({
   const [capNotice, setCapNotice] = useState(false);
   const [heicNotice, setHeicNotice] = useState(false);
   const [pdfNotice, setPdfNotice] = useState(null);
+  const [typeNotice, setTypeNotice] = useState(null);   /* v125 (K16): a file that can't be a page is never dropped in silence */
+  const [looks, setLooks] = useState({});
+  const [viewAt, setViewAt] = useState(null);
   const [busy, setBusy] = useState(false);
   const [busyMsg, setBusyMsg] = useState("");
   const [confirmScan, setConfirmScan] = useState(false);
@@ -4963,6 +5098,19 @@ function CaptureScreen({
   useEffect(() => { if (confirmScan && left === 0) setConfirmScan(false); }, [confirmScan, left]);   /* v94 review (M2) */
   const toSend = pages.filter(p => !p.skip);
   const skipped = pages.length - toSend.length;
+  useEffect(() => {   /* v125 (K16): one page at a time, after the pages are in, so adding pages stays quick */
+    if (busy || !pages.length) return; let on = true;
+    (async () => { for (const p of pages) { if (looks[ssPageKey(p)] !== undefined) continue; await new Promise(r => setTimeout(r, 30)); if (!on) return; const r = await ssPageCheck(p); if (!on) return; setLooks(o => Object.assign({}, o, { [ssPageKey(p)]: r })); } })();
+    return () => { on = false; };
+  }, [pages, busy]);
+  const kindOf = p => looks[ssPageKey(p)] || null;
+  const [asked, setAsked] = useState(null);   /* what the open question lists: fixed when it opens, so its buttons never move under a finger */
+  const [asking, setAsking] = useState(false), doubtsNow = useRef([]);
+  const unseen = pages.some(p => !p.skip && looks[ssPageKey(p)] === undefined);
+  useEffect(() => { if (!asking) return; const go = () => { setAsking(false); setAsked(doubtsNow.current); setConfirmScan(true); }; if (!unseen) { go(); return; } const t = setTimeout(go, 2500); return () => clearTimeout(t); }, [asking, unseen]);
+  useEffect(() => { setAsking(false); }, [pages]);
+  const doubts = pages.map((p, i) => ({ n: i + 1, kind: p.skip ? null : kindOf(p) })).filter(d => d.kind);
+  doubtsNow.current = doubts;
   const draftKey = "draft";
   /* PERF-05: keep the pages on the device while the player works, so a reload never loses them. */
   const loaded = useRef(false);
@@ -4989,8 +5137,13 @@ function CaptureScreen({
     setPages(prev => prev.length >= MAX_PAGES ? prev : [...prev, { dataUrl: dataUrl, thumb: thumb, name: name || "", skip: false }]);
   };
   const handleFiles = async e => {
-    const files = Array.from(e.target.files || []).filter(f => (f.type || "").startsWith("image/") || isHeicFile(f) || ssIsPdf(f));
+    const all = Array.from(e.target.files || []);
+    const files = all.filter(f => (f.type || "").startsWith("image/") || isHeicFile(f) || ssIsPdf(f) || (!f.type && /\.(jpe?g|png|webp|gif|bmp|avif)$/i.test(f.name || "")));
     e.target.value = "";
+    const no = all.filter(f => files.indexOf(f) < 0);
+    const nm = no.length ? String(no[0].name || "").trim() : "", nmS = nm.length > 40 ? nm.slice(0, 26) + "\u2026" + nm.slice(-12) : nm;
+    setTypeNotice(!no.length ? null : (no.length > 1 ? no.length + " files weren't added." : (nmS ? "\u201c" + nmS + "\u201d wasn't added." : "That file wasn't added.")) + " Pages can be photos or a PDF." + (no.some(f => /\.(docx?|odt|rtf|txt|md|pages|xlsx?|ods|csv|numbers|pptx?|html?)$/i.test(f.name || "")) ? " Save a document as a PDF first, then add the PDF." : ""));
+    if (!files.length) return;
     let slots = MAX_PAGES - pages.length;
     if (slots <= 0) { flashCap(); return; }
     let heicFailed = false, over = false;
@@ -5023,15 +5176,18 @@ function CaptureScreen({
     if (over) flashCap();
   };
   const move = (i, d) => setPages(p => { const j = i + d; if (j < 0 || j >= p.length) return p; const q = p.slice(); const t = q[i]; q[i] = q[j]; q[j] = t; return q; });
-  /* v94 (P1-15): removing a page offers Undo for 10 s; Undo puts it back in the same place. */
-  const [pgUndo, setPgUndo] = useState(null);
-  const pgUndoT = useRef(null);
+  /* v94 (P1-15): removing a page offers Undo for 10 s; Undo puts it back in the same place.
+     v125 (K16): the page below slides up under the finger, so a double tap counts once; Undo brings back every page removed since the message appeared. */
+  const [pgUndo, setPgUndo] = useState(null);   /* [{ pg, i }], oldest first */
+  const pgUndoT = useRef(null), rmAt = useRef(0);
+  const undoWait = () => { if (pgUndoT.current) clearTimeout(pgUndoT.current); pgUndoT.current = setTimeout(() => setPgUndo(null), 10000); };
   useEffect(() => () => { if (pgUndoT.current) clearTimeout(pgUndoT.current); }, []);
-  const remove = i => { const pg = pages[i]; if (!pg) return; setPages(p => p.filter(x => x !== pg)); setPgUndo({ pg: pg, i: i }); buzz(20);
-    if (pgUndoT.current) clearTimeout(pgUndoT.current); pgUndoT.current = setTimeout(() => setPgUndo(null), 10000); };
-  const undoRemovePage = () => { const u = pgUndo; if (!u) return; if (pgUndoT.current) clearTimeout(pgUndoT.current); setPgUndo(null); buzz(15);
-    if (pages.length >= MAX_PAGES) { ssShowToast("No room to put that page back. Remove a page first."); return; }
-    setPages(p => { if (p.indexOf(u.pg) >= 0 || p.length >= MAX_PAGES) return p; const q = p.slice(); q.splice(Math.min(u.i, q.length), 0, u.pg); return q; }); };
+  const remove = i => { const pg = pages[i], now = Date.now(); if (!pg || now - rmAt.current < 600) return; rmAt.current = now; setPages(p => p.filter(x => x !== pg)); setPgUndo(u => (u || []).concat([{ pg: pg, i: i }])); buzz(20); undoWait(); };
+  const undoRemovePage = () => { const u = pgUndo; if (!u) return; buzz(15);
+    const room = MAX_PAGES - pages.length, back = room > 0 ? u.slice(-room) : [], rest = u.slice(0, u.length - back.length);   /* the newest that fit; the rest stay on offer */
+    if (rest.length) { undoWait(); ssShowToast((back.length ? "There was room for " + back.length + " of them." : "No room to put " + (u.length === 1 ? "that page" : "those pages") + " back.") + " Remove a page to make room."); setPgUndo(rest); }
+    else { if (pgUndoT.current) clearTimeout(pgUndoT.current); setPgUndo(null); }
+    if (back.length) setPages(p => { const q = p.slice(); for (let k = back.length - 1; k >= 0; k--) if (q.indexOf(back[k].pg) < 0) q.splice(Math.min(back[k].i, q.length), 0, back[k].pg); return q; }); };
   const toggleSkip = i => setPages(p => p.map((x, j) => j === i ? Object.assign({}, x, { skip: !x.skip }) : x));
   const startScan = () => { setConfirmScan(false); onScan(toSend.map(p => ({ dataUrl: p.dataUrl, name: p.name })), pages); };
   const badgeStyle = { width: 24, height: 24, borderRadius: "50%", background: T.metalGrad, color: T.bg /* v94 (P1-08) */, fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: 13, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, boxShadow: `0 0 10px ${T.accentFaint}` };
@@ -5064,7 +5220,7 @@ function CaptureScreen({
     style: { minHeight: "100vh", display: "flex", flexDirection: "column", background: T.bg, padding: 8 }
   }, /*#__PURE__*/React.createElement(AtmoBg, {
     T: T
-  }), pgUndo && /*#__PURE__*/React.createElement(Toast, { T: T, msg: "Page " + (pgUndo.i + 1) + " removed", undoLabel: "Undo remove page", onUndo: undoRemovePage }), askClear && /*#__PURE__*/React.createElement(ConfirmDialog, { T: T, title: "Remove these pages?", message: "This removes " + (pages.length === 1 ? "the page" : "all " + pages.length + " pages") + " here so you can start over. Your characters are not affected.", confirmLabel: "Remove", onConfirm: () => { setAskClear(false); setPages([]); setRestored(0); }, onClose: () => setAskClear(false) }), buy && /*#__PURE__*/React.createElement(BuyScansSheet, { T: T, onClose: () => setBuy(false), reason: "Your pages are kept here while you buy. We'll read them right after." }), confirmScan && (addMode ? /*#__PURE__*/React.createElement(ConfirmAdd, { T: T, count: toSend.length, room: Math.max(0, MAX_PAGES - pages.length), targetName: targetName, slotsLeft: left == null ? undefined : left, onConfirm: startScan, onClose: () => setConfirmScan(false) }) : /*#__PURE__*/React.createElement(ConfirmCreate, { T: T, count: toSend.length, room: Math.max(0, MAX_PAGES - pages.length), slotsLeft: left == null ? undefined : left, onConfirm: startScan, onClose: () => setConfirmScan(false) })), /*#__PURE__*/React.createElement("div", {
+  }), pgUndo && /*#__PURE__*/React.createElement(Toast, { T: T, msg: pgUndo.length === 1 ? "Page " + (pgUndo[0].i + 1) + " removed" : pgUndo.length + " pages removed", undoLabel: "Undo remove " + (pgUndo.length === 1 ? "page" : "pages"), onUndo: undoRemovePage }), viewAt !== null && pages[viewAt] && /*#__PURE__*/React.createElement(PageViewer, { T: T, pages: pages, at: viewAt, kindOf: kindOf, onMove: setViewAt, onClose: () => setViewAt(null) }), askClear && /*#__PURE__*/React.createElement(ConfirmDialog, { T: T, title: "Remove these pages?", message: "This removes " + (pages.length === 1 ? "the page" : "all " + pages.length + " pages") + " here so you can start over. Your characters are not affected.", confirmLabel: "Remove", onConfirm: () => { setAskClear(false); setPages([]); setRestored(0); setPgUndo(null); }, onClose: () => setAskClear(false) }), buy && /*#__PURE__*/React.createElement(BuyScansSheet, { T: T, onClose: () => setBuy(false), reason: "Your pages are kept here while you buy. We'll read them right after." }), confirmScan && (addMode ? /*#__PURE__*/React.createElement(ConfirmAdd, { T: T, count: toSend.length, doubts: asked, room: Math.max(0, MAX_PAGES - pages.length), targetName: targetName, slotsLeft: left == null ? undefined : left, onConfirm: startScan, onClose: () => setConfirmScan(false) }) : /*#__PURE__*/React.createElement(ConfirmCreate, { T: T, count: toSend.length, doubts: asked, room: Math.max(0, MAX_PAGES - pages.length), slotsLeft: left == null ? undefined : left, onConfirm: startScan, onClose: () => setConfirmScan(false) })), /*#__PURE__*/React.createElement("div", {
     style: { flex: 1, border: T.frame || `2px solid ${T.borderLight}`, outline: T.frameInset, outlineOffset: "-6px", borderRadius: 14, background: T.surface, boxShadow: T.surfaceShadow, overflow: "hidden", display: "flex", flexDirection: "column", position: "relative", zIndex: 1 }
   }, /*#__PURE__*/React.createElement("div", {
     style: { display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 10px", borderBottom: `1px solid ${T.border}`, background: T.headerBg || T.surface }
@@ -5076,7 +5232,7 @@ function CaptureScreen({
   }), /*#__PURE__*/React.createElement("span", {
     style: { fontSize: 16, color: T.headerText || T.textMuted }
   }, "Back")), /*#__PURE__*/React.createElement("span", {
-    style: { fontSize: 16.5, fontWeight: 600, color: T.headerText || T.text, fontFamily: "'Cinzel',Georgia,serif", whiteSpace: addMode ? "normal" : "nowrap", overflow: "hidden", minWidth: 0, textAlign: "center", lineHeight: 1.2, overflowWrap: "anywhere", display: "-webkit-box", WebkitBoxOrient: "vertical", WebkitLineClamp: 2, fontSize: addMode ? 14.5 : 16.5 }
+    style: { fontSize: 16.5, fontWeight: 600, color: T.headerText || T.text, fontFamily: "'Cinzel',Georgia,serif", whiteSpace: addMode ? "normal" : "nowrap", overflow: "hidden", minWidth: 0, textAlign: "center", lineHeight: 1.2, overflowWrap: "anywhere", display: "-webkit-box", WebkitBoxOrient: "vertical", WebkitLineClamp: 2, fontSize: addMode ? 14.5 : "min(16.5px, 4.3vw)" }
   }, addMode ? (targetName ? "Add pages to " + targetName : "Add Pages") : "New Character"),   /* v94 (S16, P1-10) */ /*#__PURE__*/React.createElement("div", {
     style: { width: 74 }
   })), /*#__PURE__*/React.createElement("input", {
@@ -5122,18 +5278,23 @@ function CaptureScreen({
     className: "smx-pretty", style: { fontSize: 13, color: T.yellow, margin: 0, lineHeight: 1.4, fontWeight: 600, textAlign: "center" }
   }, "Some photos couldn’t be prepared on this device. Try adding a few at a time, or save them as JPEGs (or upload a screenshot) and add them again."), pdfNotice && /*#__PURE__*/React.createElement("p", {
     className: "smx-pretty", style: { fontSize: 13, color: T.yellow, margin: 0, lineHeight: 1.4, fontWeight: 600, textAlign: "center" }
-  }, pdfNotice), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+  }, pdfNotice), typeNotice && /*#__PURE__*/React.createElement("p", {
+    className: "smx-pretty", role: "status", style: { fontSize: 14, color: T.yellow, margin: 0, lineHeight: 1.4, fontWeight: 600, textAlign: "center", overflowWrap: "anywhere" }
+  }, typeNotice), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
     style: { fontFamily: "'Cinzel',Georgia,serif", fontSize: 12.5, letterSpacing: 0.5, color: T.textMuted, marginBottom: 7 }
-  }, pages.length && !toSend.length ? "Your pages (" + skipped + "\u00a0skipped)" : pages.length ? "This Character Scan scans " + toSend.length + " of up\u00a0to\u00a0" + MAX_PAGES + "\u00a0pages" + (skipped ? " (" + skipped + "\u00a0skipped)" : "") : "Your pages"), pages.length === 0 ? /*#__PURE__*/React.createElement("div", {
+  }, pages.length && !toSend.length ? "Your pages (" + skipped + "\u00a0skipped)" : pages.length ? toSend.length + (toSend.length === 1 ? "\u00a0page" : "\u00a0pages") + " to read" + (skipped ? ", " + skipped + "\u00a0skipped" : "") + (pages.length < MAX_PAGES ? ", room for\u00a0" + (MAX_PAGES - pages.length) + "\u00a0more" : ", the most one Character Scan can\u00a0take") : "Your pages"), pages.length === 0 ? /*#__PURE__*/React.createElement("div", {
     style: { border: `1px dashed ${T.borderLight}`, borderRadius: 10, padding: 14, textAlign: "center", fontSize: 13.5, color: T.textMuted, fontStyle: "italic" }
   }, "Pages you add will show up here") : /*#__PURE__*/React.createElement("div", {
     style: { display: "flex", flexDirection: "column", gap: 10 }
   }, pages.map((pg, i) => /*#__PURE__*/React.createElement("div", {
     key: i + ":" + (pg.name || "") + ":" + pg.dataUrl.length,
     style: { display: "flex", gap: 12, alignItems: "stretch", padding: 10, borderRadius: 12, border: `1px solid ${pg.skip ? T.border : T.borderLight}`, background: pg.skip ? "transparent" : T.accentFaint, opacity: pg.skip ? 0.72 : 1 }
+  }, /*#__PURE__*/React.createElement("button", {
+    onClick: () => setViewAt(i), className: "ss-press", "aria-label": "See page " + (i + 1) + " large",
+    style: { position: "relative", width: 64, minHeight: 86, alignSelf: "flex-start", padding: 0, border: "none", background: "none", flexShrink: 0, cursor: "zoom-in" }
   }, /*#__PURE__*/React.createElement("img", {
-    src: pg.thumb || pg.dataUrl, alt: "Page " + (i + 1), style: { width: 64, height: 86, objectFit: "cover", borderRadius: 8, border: `1px solid ${T.border}`, flexShrink: 0, filter: pg.skip ? "grayscale(1)" : "none" }
-  }), /*#__PURE__*/React.createElement("div", { style: { flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 8 } }, /*#__PURE__*/React.createElement("div", { style: { fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: 15, color: T.text } }, "Page " + (i + 1), pg.skip && /*#__PURE__*/React.createElement("span", { style: { fontFamily: "'EB Garamond',Georgia,serif", fontWeight: 600, fontSize: 13, color: T.textMuted, marginLeft: 8 } }, "won't be read")), /*#__PURE__*/React.createElement("div", { style: { display: "flex", gap: 6 } }, smallBtn("Earlier", () => move(i, -1), i === 0, "Move page " + (i + 1) + " earlier"), smallBtn("Later", () => move(i, 1), i === pages.length - 1, "Move page " + (i + 1) + " later"), smallBtn("Remove", () => remove(i), false, "Remove page " + (i + 1))), /*#__PURE__*/React.createElement("label", {
+    src: pg.thumb || pg.dataUrl, alt: "", style: { display: "block", width: 64, height: 86, objectFit: "cover", borderRadius: 8, border: `1px solid ${T.border}`, boxSizing: "border-box", filter: pg.skip ? "grayscale(1)" : "none" }
+  }), /*#__PURE__*/React.createElement("span", { "aria-hidden": "true", style: { position: "absolute", right: 4, top: 60, width: 22, height: 22, borderRadius: "50%", background: "rgba(0,0,0,0.72)", display: "flex", alignItems: "center", justifyContent: "center" } }, /*#__PURE__*/React.createElement("svg", { viewBox: "0 0 24 24", width: 13, height: 13, fill: "none", stroke: "#fff", strokeWidth: 2.6, strokeLinecap: "round" }, /*#__PURE__*/React.createElement("circle", { cx: 10.5, cy: 10.5, r: 6.5 }), /*#__PURE__*/React.createElement("path", { d: "M15.5 15.5L21 21" })))), /*#__PURE__*/React.createElement("div", { style: { flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 8 } }, /*#__PURE__*/React.createElement("div", { style: { fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: 15, color: T.text } }, "Page " + (i + 1), pg.skip && /*#__PURE__*/React.createElement("span", { style: { fontFamily: "'EB Garamond',Georgia,serif", fontWeight: 600, fontSize: 13, color: T.textMuted, marginLeft: 8 } }, "won't be read"), !pg.skip && kindOf(pg) && /*#__PURE__*/React.createElement("span", { style: { fontFamily: "'EB Garamond',Georgia,serif", fontWeight: 600, fontSize: 14, color: T.yellow, marginLeft: 8 } }, kindOf(pg) ? SS_LOOKS[kindOf(pg)][0] : "")), /*#__PURE__*/React.createElement("div", { style: { display: "flex", gap: 6 } }, smallBtn("Up", () => move(i, -1), i === 0, "Move page " + (i + 1) + " up"), smallBtn("Down", () => move(i, 1), i === pages.length - 1, "Move page " + (i + 1) + " down"), smallBtn("Remove", () => remove(i), false, "Remove page " + (i + 1))), /*#__PURE__*/React.createElement("label", {
     style: { display: "flex", alignItems: "center", gap: 8, minHeight: 44, fontSize: 14, color: T.textSoft, cursor: "pointer" }
   }, /*#__PURE__*/React.createElement("input", { type: "checkbox", checked: !!pg.skip, onChange: () => toggleSkip(i), style: { width: 22, height: 22, accentColor: T.accent, flexShrink: 0 } }), "Cover or art only. Skip it.")))))), /*#__PURE__*/React.createElement("div", {
     style: { height: 1, background: T.sectionRule, margin: "2px 0" }
@@ -5148,9 +5309,9 @@ function CaptureScreen({
     onClick: () => window.ssPurchaseAvailable ? setBuy(true) : setBuy(true), className: "ss-press",
     style: { display: "flex", flexDirection: "column", alignItems: "center", gap: 3, minHeight: 60, padding: "16px 24px", background: T.metalGrad, border: "none", borderRadius: 14, cursor: "pointer", boxShadow: `0 6px 26px ${T.accentFaint}, 0 0 40px ${T.accentFaint}, inset 0 1px 0 rgba(255,255,255,0.35), inset 0 -3px 8px rgba(0,0,0,0.25)` }
   }, /*#__PURE__*/React.createElement("span", { style: { ...createLabel, color: T.bg } }, "Get more Character Scans")) : ready ? /*#__PURE__*/React.createElement("button", {
-    onClick: () => sent ? startScan() : setConfirmScan(true), className: "ss-press",
+    onClick: () => { if (asking) return; if (sent) startScan(); else setAsking(true); }, "aria-busy": asking ? "true" : undefined, className: "ss-press",
     style: { display: "flex", flexDirection: "column", alignItems: "center", gap: 3, padding: "16px 24px", background: T.metalGrad, border: "none", borderRadius: 14, cursor: "pointer", boxShadow: `0 6px 26px ${T.accentFaint}, 0 0 40px ${T.accentFaint}, inset 0 1px 0 rgba(255,255,255,0.35), inset 0 -3px 8px rgba(0,0,0,0.25)` }
-  }, /*#__PURE__*/React.createElement("span", { style: { ...createLabel, color: T.bg }, className: "v94-onmetal" }, addMode ? "Add These Pages" : "Create My Character"), /*#__PURE__*/React.createElement("span", { className: "v94-onmetal", style: { fontSize: 14, color: T.bg } }, toSend.length, " ", toSend.length === 1 ? "page" : "pages", " ready")) : /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("span", { style: { ...createLabel, color: T.bg }, className: "v94-onmetal" }, addMode ? "Add These Pages" : "Create My Character"), /*#__PURE__*/React.createElement("span", { className: "v94-onmetal", style: { fontSize: 14, color: T.bg } }, asking && unseen ? "Taking a quick look at your pages…" : toSend.length + (toSend.length === 1 ? " page" : " pages") + " ready")) : /*#__PURE__*/React.createElement("div", {
     style: { display: "flex", flexDirection: "column", alignItems: "center", gap: 3, padding: "16px 24px", background: T.surface, border: `1px dashed ${T.borderLight}`, borderRadius: 14 }
   }, /*#__PURE__*/React.createElement("span", { style: { ...createLabel, color: T.textMuted } }, addMode ? "Add These Pages" : "Create My Character"), /*#__PURE__*/React.createElement("span", { style: { fontSize: 14, color: T.textMuted } }, pages.length ? "Every page is set to skip" : "Add a page to continue")))));
 }
