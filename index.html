@@ -3,7 +3,7 @@
 <head>
 <style>html{background:#0A0A0C}</style>
 <style>:root{--fb-accent:#8a6a2f;--fb-accent-ink:#ffffff}</style>
-<script>window.SS_BUILD='v123';window.DIGIRUNE_FEEDBACK={app:'Sheetmancer',version:'build '+window.SS_BUILD,endpoint:'https://digirune-feedback.will-6d6.workers.dev/report',siteKey:'0x4AAAAAAFW88K0K9FyRmEzA',fallbackEmail:'will@digirunestudios.com',aiNotice:'I understand my note may be read with help from an AI service (Anthropic).'};</script>
+<script>window.SS_BUILD='v124';window.DIGIRUNE_FEEDBACK={app:'Sheetmancer',version:'build '+window.SS_BUILD,endpoint:'https://digirune-feedback.will-6d6.workers.dev/report',siteKey:'0x4AAAAAAFW88K0K9FyRmEzA',fallbackEmail:'will@digirunestudios.com',aiNotice:'I understand my note may be read with help from an AI service (Anthropic).'};</script>
 <script src="digirune-feedback.js?v=89"></script>
 
 <!-- Sheetmancer (formerly SheetSnap) v1.1.0-chassis — DigiRune Studios. Self-contained PWA: precompiled React (no Babel/CDN), data-URI manifest + icons, offline service worker (sw-v1.js), install prompt, safe-area + back-button. Built 2026-06-06. -->
@@ -28,17 +28,13 @@
 <script>/* v94 (S10, P4-5): "New in this update" goes to returning customers only. Decided ONCE, before the app writes
    anything: a device that already used Sheetmancer gets "c94-pending"; a first-ever run is marked seen. */
 (function(){try{var K="ss-whatsnew",w=localStorage.getItem(K);
- /* v97: "c96" saw the v96 card; "c96-pending" / "c95" saw up to v95; "c96-pending95" / "c95-pending" / "c94" saw up to
-    v94; "c96-pending94" and older saw none of them. */
- if(w==="c97"||w==="c97-pending"||w==="c97-pending96"||w==="c97-pending95"||w==="c97-pending94")return;
- if(w==="c96"){localStorage.setItem(K,"c97-pending");return;}
- if(w==="c96-pending"||w==="c95"){localStorage.setItem(K,"c97-pending96");return;}
- if(w==="c96-pending95"||w==="c95-pending"||w==="c94"){localStorage.setItem(K,"c97-pending95");return;}
- if(w){localStorage.setItem(K,"c97-pending94");return;}
+ /* v124 (K36): one tag for the newest card. Anyone who has not seen it gets it once; a first-ever run never does. */
+ if(w==="c124"||w==="c124-pending")return;
+ if(w){localStorage.setItem(K,"c124-pending");return;}
  var ret=false;
  ["ss-chars","ss-fallen"].forEach(function(k){var v=localStorage.getItem(k);if(v&&v!=="[]"&&v!=="null")ret=true;});
  ["ss-auth","ss-scanCount","ss-ai-ok","ss-theme","ss-nav"].forEach(function(k){if(localStorage.getItem(k)!=null)ret=true;});
- localStorage.setItem(K,ret?"c97-pending94":"c97");}catch(_){}})();</script>
+ localStorage.setItem(K,ret?"c124-pending":"c124");}catch(_){}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0A0A0C">
 <meta name="google" content="notranslate">
@@ -90,6 +86,10 @@ input,button{font-family:inherit}
 .ss-chip:active{transform:scale(.95)}
 .ss-card{transition:transform .28s cubic-bezier(.2,.85,.25,1),box-shadow .28s cubic-bezier(.2,.85,.25,1)}
 .ss-jump{animation:ssJumpFlash 1.9s ease}
+tr.ss-jump{animation:none}@supports not (color:color-mix(in srgb,red,blue)){tr.ss-jump{outline:2px solid var(--jc,#D4A843);outline-offset:-2px}}
+tr.ss-jump>td{animation:ssRowFlash 2.6s ease}
+@keyframes ssRowFlash{0%,100%{box-shadow:inset 0 0 0 99px transparent}14%,70%{box-shadow:inset 0 0 0 99px color-mix(in srgb,var(--jc,#D4A843) 34%,transparent)}}
+@media(prefers-reduced-motion:reduce){tr.ss-jump>td{animation:none;box-shadow:inset 0 0 0 99px color-mix(in srgb,var(--jc,#D4A843) 34%,transparent)}}
 @keyframes ssJumpFlash{0%{box-shadow:0 0 0 0 transparent}16%{box-shadow:0 0 0 3px var(--jc,#D4A843),0 0 18px var(--jc,#D4A843)}70%{box-shadow:0 0 0 3px var(--jc,#D4A843),0 0 18px var(--jc,#D4A843)}100%{box-shadow:0 0 0 0 transparent}}
 .ss-card:active{transform:translateY(1px)}
 .ss-press{transition:transform .2s cubic-bezier(.2,.85,.25,1),box-shadow .2s ease,filter .2s ease}
@@ -3628,6 +3628,13 @@ function SsNoticeSheet({ T, title, body, primary, onPrimary, secondary, onSecond
   btn(primary, onPrimary, "primary", "p"), btn(secondary, onSecondary, "s", "s"), btn(quaternary, onQuaternary, "q", "q"), btn(tertiary, onTertiary, "t", "t"))), document.body);
 }
 /* v112 (K05): the Recently deleted sheet. */
+/* v124 (K41): "Dec 24, 2026" */
+const ssDay = d => { try { const x = d ? new Date(d) : null; return x && !isNaN(x.getTime()) ? x.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : ""; } catch (_) { return ""; } };
+/* v124 (K41): where a character stood in the list when it was retired (this device only), so Restore puts it back there */
+const SS_RP = "ss-retired-place";
+const ssRpRead = () => { try { const o = JSON.parse(localStorage.getItem(SS_RP) || "{}"); return o && typeof o === "object" && !Array.isArray(o) ? o : {}; } catch (_) { return {}; } };
+const ssRpKeep = (list, i) => { try { const c = list[i]; if (!c || !c.cid) return; const o = ssRpRead(); o[c.cid] = { i: i, next: list.slice(i + 1).map(x => x && x.cid).filter(Boolean).slice(0, 5), prev: list.slice(0, i).reverse().map(x => x && x.cid).filter(Boolean).slice(0, 5), at: Date.now() }; const ks = Object.keys(o).sort((a, b) => (o[b].at || 0) - (o[a].at || 0)).slice(0, 60), n = {}; ks.forEach(k => { n[k] = o[k]; }); localStorage.setItem(SS_RP, JSON.stringify(n)); } catch (_) {} };
+const ssRpPlace = (cid, list) => { const p = cid ? ssRpRead()[cid] : null; if (!p) return undefined; const nx = Array.isArray(p.next) ? p.next : []; for (let k = 0; k < nx.length; k++) { const at = list.findIndex(x => x && x.cid === nx[k]); if (at >= 0) return at; } const pv = Array.isArray(p.prev) ? p.prev : []; for (let k = 0; k < pv.length; k++) { const at = list.findIndex(x => x && x.cid === pv[k]); if (at >= 0) return at + 1; } return typeof p.i === "number" ? p.i : undefined; };
 function ShelfSheet({ T, onRestore, onClose }) {
   const [v, setV] = useState(null), [ask, setAsk] = useState(null), [busy, setBusy] = useState(null), [err, setErr] = useState("");
   const on = useRef(true); useEffect(() => { on.current = true; return () => { on.current = false; }; }, []);
@@ -3715,26 +3722,14 @@ function SsPageSheet({ T, page, onClose }) {
   }, "Close")), failed ? /*#__PURE__*/React.createElement("div", { style: { padding: 28, textAlign: "center", color: T.textSoft, fontSize: 15, lineHeight: 1.6 } }, "This page needs a connection. You can also read it at sheetmancer.digirunestudios.com/" + (page === "delete" ? "delete-account.html" : "privacy.html") + ".")
     : /*#__PURE__*/React.createElement("iframe", { src: src, title: title, onError: () => setFailed(true), onLoad: e => { try { const doc = e.target.contentDocument; doc.querySelectorAll("a[href]").forEach(a => { const u = new URL(a.getAttribute("href"), doc.baseURI); if (u.origin !== location.origin || u.protocol === "mailto:") { a.target = "_blank"; a.rel = "noopener"; } }); } catch (_) {} }, style: { flex: 1, width: "100%", border: "none", background: "#fff" } })), document.body);
 }
-/* v97: what returning customers will notice in v97. Wording for Will to approve. */
-const SS_WHATS_NEW_97 = [
-  "Dice now opens your full dice library, and portraits can zoom out to fit."
-];
-/* v96: what returning customers will notice in v96. Wording for Will to approve. */
-const SS_WHATS_NEW_96 = [
-  "Cleaner, more even layout on every character page."
-];
-/* v95: what returning customers will notice in v95. Wording for Will to approve. */
-const SS_WHATS_NEW_95 = [
-  "Photos you remove from a character's Photo Album now stay removed, even if you close the app right away.",
-  "Newly scanned characters start with a tidier layout.",
-  "A short tip on each newly scanned character shows how to move, rename and edit anything."
-];
-/* v94 (P4-5): what returning customers will notice in Releases B and C. Wording for Will to approve. */
+/* v124 (K36): what returning customers will notice. To announce again: write a new list here and change c124 to the new
+   version in all four places (the early script near the top of the page, and the three lines below in the Home screen). */
 const SS_WHATS_NEW = [
-  "Bigger labels, quick minus and plus buttons for numbers, and tick boxes for death saves.",
-  "Spells are grouped by level under Powers. Tap a spell's name to read it.",
-  "You can edit journal entries, and Make a PDF has an Include my journal switch (off unless you turn it on).",
-  "Safer syncing between your devices."
+  "3D dice, cards and coins with sound in the Dice Library. A settings button there turns sound and buzz on or off.",
+  "Card decks remember what you've dealt, and your last rolls are kept.",
+  "A Christmas Eve theme.",
+  "Search takes you straight to the exact journal entry or table row, even with a small typo.",
+  "A character you delete waits 30 days in Recently deleted, so you can bring it back."
 ];
 function SignInButton({ T }) {
   const auth = useSsAuth();
@@ -3817,7 +3812,11 @@ function appendScannedSections(character, scanned, tag) {
   return Object.assign({}, src, { sections: existing.concat(added) });
 }
 /* v94 (P3-10): merge just-added sections into the character's same-name sections, never losing an entry. */
-function ssSecKey(t) { return String(t == null ? "" : t).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(); }
+/* v124 (review): letters of every alphabet count, so two different names never look the same */
+var SS_KEYRE = (function () { try { return new RegExp("[^\\p{L}\\p{M}\\p{N}]+", "gu"); } catch (_) { return /[\s!-\/:-@\[-`{-~]+/g; } })();
+function ssSecKey(t) { return String(t == null ? "" : t).toLowerCase().replace(SS_KEYRE, " ").trim(); }
+/* the name of a line, kept exactly (only spaces and capitals aside): "Ring +1" is not "Ring -1" */
+function ssLineKey(t) { return String(t == null ? "" : t).toLowerCase().replace(/\s+/g, " ").trim(); }
 function ssMergePairs(ch, tag) {
   try {
     if (!tag || !ch || !Array.isArray(ch.sections)) return null;
@@ -3831,13 +3830,15 @@ function ssMergePairs(ch, tag) {
     return pairs.length ? pairs : null;
   } catch (e) { return null; }
 }
+/* v124 (K34): the other section with the same name, or -1 */
+function ssTwinSec(secs, si) { var k = ssSecKey(secs[si] && secs[si].title); if (!k || !secs[si].id) return -1; for (var i = 0; i < secs.length; i++) if (i !== si && secs[i] && secs[i].id && secs[i].id !== secs[si].id && ssSecKey(secs[i].title) === k) return i; return -1; }
 function ssMergeInto(n, pairs) {
   /* v94 r2 (D6): each line already in the section cancels only ONE identical incoming copy (two "Dagger" lines in,
      one already there = one more added). Incoming lines go to the matching group: under the same heading if the
      section has it, else in the top group (before the section's first heading); a new heading comes with its lines
      at the end; a same-name line with a different value goes right after the old one (side by side). */
-  var fKey = function (f) { return ssSecKey(f && (f.type === "table" ? (f.title || f.label) : f.label)) + "|" + (f && f.type || ""); };
-  var fSame = function (a, b) { return a.type === "table" ? JSON.stringify([a.columns || [], a.rows || []]) === JSON.stringify([b.columns || [], b.rows || []]) : String(a.value == null ? "" : a.value).trim() === String(b.value == null ? "" : b.value).trim(); };
+  var fKey = function (f) { return ssLineKey(f && (f.type === "table" ? (f.title || f.label) : f.label)) + "|" + (f && f.type || ""); };
+  var fSame = function (a, b) { if (b.alt != null && b.alt !== "" && JSON.stringify(a.alt) !== JSON.stringify(b.alt)) return false;   /* another possible reading is never dropped */ return a.type === "table" ? JSON.stringify([a.columns || [], a.rows || []]) === JSON.stringify([b.columns || [], b.rows || []]) : String(a.value == null ? "" : a.value).trim() === String(b.value == null ? "" : b.value).trim(); };
   var isH = function (f) { return !!(f && f.type === "header"); };
   var done = 0;
   (pairs || []).forEach(function (pr) {
@@ -3851,7 +3852,7 @@ function ssMergeInto(n, pairs) {
     };
     from.fields.forEach(function (f) {
       if (!f) return;
-      var named = !!ssSecKey(f.label || f.title), k = fKey(f);
+      var named = !!ssLineKey(f.label || f.title), k = fKey(f);
       if (isH(f)) {
         var mh = named ? orig.filter(function (g) { return isH(g) && fKey(g) === k; })[0] : null;
         if (mh) { grp = mh; return; }
@@ -4205,9 +4206,9 @@ function HomeScreen({
   const [signInSheet, setSignInSheet] = useState(false);
   const [goneSheet, setGoneSheet] = useState(false);   /* v94 (R3-10) */
   /* v94 (P4-5): shown once, to returning customers only (see the early script); stays up this session until dismissed */
-  const [whatsNew, setWhatsNew] = useState(() => { try { const w = localStorage.getItem("ss-whatsnew"); if (w === "c97-pending96" || w === "c97-pending95" || w === "c97-pending94") window.__ssWn96 = true; if (w === "c97-pending95" || w === "c97-pending94") window.__ssWn95 = true; if (w === "c97-pending94") window.__ssWn94 = true; return !!window.__ssWnOpen || w === "c97-pending" || w === "c97-pending96" || w === "c97-pending95" || w === "c97-pending94"; } catch (_) { return false; } });   /* v97 */
-  useEffect(() => { if (whatsNew) { window.__ssWnOpen = true; try { localStorage.setItem("ss-whatsnew", "c97"); } catch (_) {} } }, [whatsNew]);
-  const wnItems = SS_WHATS_NEW_97.concat(window.__ssWn96 ? SS_WHATS_NEW_96 : [], window.__ssWn95 ? SS_WHATS_NEW_95 : [], window.__ssWn94 ? SS_WHATS_NEW : []);   /* v97 */
+  const [whatsNew, setWhatsNew] = useState(() => { try { return !!window.__ssWnOpen || localStorage.getItem("ss-whatsnew") === "c124-pending"; } catch (_) { return false; } });
+  useEffect(() => { if (whatsNew) { window.__ssWnOpen = true; try { localStorage.setItem("ss-whatsnew", "c124"); } catch (_) {} } }, [whatsNew]);
+  const wnItems = SS_WHATS_NEW;
   const closeWhatsNew = () => { window.__ssWnOpen = false; setWhatsNew(false); };
   const grantBusy = useSsGrantBusy();
   const claimWhy = useSsClaim();   /* v107 (K03) */
@@ -4870,21 +4871,24 @@ function HomeScreen({
       border: "none",
       cursor: "pointer",
       textAlign: "left",
-      opacity: 0.7
+      opacity: 0.85
     }
   }, /*#__PURE__*/React.createElement("div", {
     style: {
       width: 46,
       height: 46,
       borderRadius: 13,
-      background: "rgba(255,255,255,0.03)",
+      background: c.avatarImg ? `url(${c.avatarImg})` : "rgba(255,255,255,0.03)",
+      backgroundSize: "cover",
+      backgroundPosition: c.avatarPos ? `${c.avatarPos.x}% ${c.avatarPos.y}%` : "center",
+      filter: c.avatarImg ? "sepia(.8) saturate(.75) brightness(.92)" : undefined,   /* v124 (K41): the face stays, in soft sepia */
       border: `1px solid ${T.border}`,
       display: "flex",
       alignItems: "center",
       justifyContent: "center",
       flexShrink: 0
     }
-  }, /*#__PURE__*/React.createElement("span", {
+  }, !c.avatarImg && /*#__PURE__*/React.createElement("span", {
     style: {
       fontSize: 21,
       fontWeight: 700,
@@ -4909,7 +4913,7 @@ function HomeScreen({
       color: T.textMuted,
       marginTop: 2
     }
-  }, c.system, /*#__PURE__*/React.createElement("span", { className: "smx-nowrap" }, "\u00a0\xB7 Retired ", c.archivedAt ? new Date(c.archivedAt).toLocaleDateString() : "")))), /*#__PURE__*/React.createElement("div", {
+  }, c.system, /*#__PURE__*/React.createElement("span", { className: "smx-nowrap" }, "\u00a0\xB7 Retired ", ssDay(c.archivedAt))))), /*#__PURE__*/React.createElement("div", {
     style: { display: "flex", borderTop: `1px solid ${T.border}` }
   }, /*#__PURE__*/React.createElement("button", {
     onClick: () => onRestoreChar(i),
@@ -6031,6 +6035,21 @@ function categorizeV3(sec) {
   if (SS_V3_ID2.test(t)) return "identity";
   return v2;
 }
+/* v124 (K34): only for characters scanned on v124 or later (layoutV 4), and only for a section still headed for "More":
+   whole titles that say who someone is, their condition, or their money. */
+var SS_V4_ID = /^(?:the )?(?:investigator|hero|heroine|pilot|personnel|operative|agent|survivor|adventurer|explorer|player character)(?: (?:info|information|details|profile|record|file|sheet|data|dossier))?$/;
+var SS_V4_PART = { conditions: "vitals", condition: "vitals", stress: "vitals", harm: "vitals", trauma: "vitals", speed: "vitals", movement: "vitals", humanity: "vitals", hunger: "vitals", corruption: "vitals", "fate points": "vitals", "fate point": "vitals",
+  cash: "inventory", assets: "inventory", finance: "inventory", finances: "inventory", purse: "inventory", gold: "inventory", credits: "inventory", funds: "inventory", "spending level": "inventory", debts: "inventory", debt: "inventory",
+  saves: "combat", languages: "skills", language: "skills" };
+function categorizeV4(sec) {
+  var v3 = categorizeV3(sec);
+  if (v3 !== "other") return v3;
+  var t = ssNormTitle(sec && sec.title);
+  if (SS_V4_ID.test(t)) return "identity";
+  var p = t.split(/\s*(?:&|,|\/|\+|\band\b)\s*/).filter(Boolean);
+  if (t !== "assets" && p.length && p.every(function (x) { return SS_V4_PART.hasOwnProperty(x) && SS_V4_PART[x] === SS_V4_PART[p[0]]; })) return SS_V4_PART[p[0]];
+  return v3;
+}
 function ssLayoutV(o) { return (o && typeof o.layoutV === "number") ? o.layoutV : 0; }
 /* v94 (S15 / P3-4, P3-8): spell-level sections to Powers, each system's key stats to Vitals / Combat. */
 var SS_SPELLLV = /^(?:spells? )?(?:(?:[1-9](?:st|nd|rd|th)|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth) ?(?:level|lvl|circle|rank)|(?:level|lvl|circle|rank) ?[1-9])(?: spells?)?$/;
@@ -6067,7 +6086,7 @@ function ssFreezeCats(n) {
     n.sections.forEach(function (s, i) { if (s && ks[i] !== ((s.catKey) || categorize(s))) s.catKey = ks[i]; });
   } catch (e) {}
 }
-function ssStampCats(sections, ctx, lv) { var all = (ctx || []).concat(sections || []); var cat = (lv >= 3) ? categorizeV3 : categorizeV2;   /* v95 (105b) */ return (sections || []).map(function (s) { return (s && !s.catKey) ? Object.assign({}, s, { catKey: ssRouteV3(s, all) || cat(s) }) : s; }); }
+function ssStampCats(sections, ctx, lv) { var all = (ctx || []).concat(sections || []); var cat = (lv >= 4) ? categorizeV4 : (lv >= 3) ? categorizeV3 : categorizeV2;   /* v95 (105b) */ return (sections || []).map(function (s) { return (s && !s.catKey) ? Object.assign({}, s, { catKey: ssRouteV3(s, all) || cat(s) }) : s; }); }
 function buildGroups(sections, catOrder, groups, hub) {
   groups = groups || [];
   var gLabel = {}, gIcon = {};
@@ -6301,11 +6320,11 @@ function HubNav({
         onMoveUp: () => onMoveCategory(cat, -1), onMoveDown: () => onMoveCategory(cat, 1),
         canUp: cats.findIndex(c => c.key === cat.key) > 0, canDown: cats.findIndex(c => c.key === cat.key) < cats.length - 1,
         onMoveToSection: (onMergeCategory && cats.filter(c => c.key !== "journal").length > 1) ? (() => onMergeCategory(cat)) : null, moveToLabel: "Merge into…",
-        onDelete: () => onDeleteCategory(cat), deleteLabel: "Delete category",
+        onDelete: () => onDeleteCategory(cat), deleteLabel: "Delete group",
         style: { position: "absolute", top: "50%", right: 4, transform: "translateY(-50%)" }
       }));
     })), /*#__PURE__*/React.createElement("div", { className: "hub-acts" },
-      onAddScan && act("scan", "+ Scan more pages", onAddScan, "line", true),
+      onAddScan && act("scan", "+ Add pages", onAddScan, "line", true),
       act("sec", "+ Add Section", onAddSection), act("grp", "+ Add Group", onAddGroup),
       act("exp", "Export / Share", onExport, "gold"), act("bak", "Backup file", onBackup)));
   }
@@ -6324,7 +6343,7 @@ function HubNav({
     onMoveUp: () => onMoveCategory(cur, -1), onMoveDown: () => onMoveCategory(cur, 1),
     canUp: cats.findIndex(c => c.key === activeCat) > 0, canDown: cats.findIndex(c => c.key === activeCat) < cats.length - 1,
     onMoveToSection: (onMergeCategory && cats.filter(c => c.key !== "journal").length > 1) ? (() => onMergeCategory(cur)) : null, moveToLabel: "Merge into…",
-    onDelete: () => onDeleteCategory(cur), deleteLabel: "Delete category",
+    onDelete: () => onDeleteCategory(cur), deleteLabel: "Delete group",
     style: {}
   }) : null;
   /* v76: one breadcrumb row (quiet small-caps + the same category ⋮) and, when the
@@ -6349,7 +6368,7 @@ function HubNav({
     onClick: () => window.history.back(),
     className: "ss-press",
     style: {
-      display: "inline-flex",
+      display: "inline-flex", flex: "none", whiteSpace: "nowrap",
       alignItems: "center",
       gap: 6,
       minHeight: 44,
@@ -6368,7 +6387,7 @@ function HubNav({
     style: {
       fontSize: 15
     }
-  }, "‹"), "All sections"), catMenu), showTitle && /*#__PURE__*/React.createElement("div", {
+  }, "‹"), "All sections"), /*#__PURE__*/React.createElement("span", { style: { display: "flex", alignItems: "center", justifyContent: "flex-end", flex: 1, minWidth: 0, gap: 2 } }, /*#__PURE__*/React.createElement("span", { translate: "no", className: "smx-whose", style: { minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", textAlign: "right", color: T.textSoft || T.text, fontFamily: "'EB Garamond',Georgia,serif", fontSize: 15.5, fontWeight: 600 } }, data.name || ""), catMenu)), showTitle && /*#__PURE__*/React.createElement("div", {
     style: {
       textAlign: "left",
       marginTop: 6
@@ -6863,6 +6882,8 @@ function FieldMenu({
   onMoveDown,
   onMoveToSection,
   moveToLabel,
+  onJoin,
+  joinLabel,
   onDelete,
   deleteLabel,
   canUp,
@@ -6887,7 +6908,7 @@ function FieldMenu({
     const vw = window.innerWidth || 360,
       vh = window.innerHeight || 640;
     const left = Math.max(8, Math.min(r.right - W, vw - W - 8));
-    const top = Math.max(8, Math.min(r.bottom + 4, vh - 236));   /* v94: five 44 px items */
+    const top = Math.max(8, Math.min(r.bottom + 4, vh - (onJoin ? 280 : 236)));   /* v94: five 44 px items */
     setPos({
       top,
       left
@@ -6992,6 +7013,9 @@ function FieldMenu({
     setMenuKey(null);
   }), onMoveDown && item(canDown, "↓", "Move down", () => {
     onMoveDown();
+    setMenuKey(null);
+  }), onJoin && item(true, "⧉", joinLabel || "Join…", () => {
+    onJoin();
     setMenuKey(null);
   }), onMoveToSection && item(true, "⇄", moveToLabel || "Move to section…", () => {
     onMoveToSection();
@@ -7502,7 +7526,7 @@ function TableField(props) {
   useEffect(function () {
     recompute();
     var el = scRef.current;
-    if (el && !nudged.current && el.scrollWidth > el.clientWidth + 2) {
+    if (el && !nudged.current && !(Date.now() - (window.__ssRowJump || 0) < 2500) && el.scrollWidth > el.clientWidth + 2) {
       nudged.current = true;
       try { el.scrollTo({ left: 20, behavior: "smooth" }); setTimeout(function () { try { el.scrollTo({ left: 0, behavior: "smooth" }); } catch (e) {} }, 380); } catch (e) {}
     }
@@ -7538,7 +7562,7 @@ function TableField(props) {
         })(bcx);
       }
       /* trailing delete-row × cell removed — rows are deleted via ⋮ → Edit (cancelable, with Undo) */
-      bodyRows.push(h("tr", { key: "r" + r }, cells));
+      bodyRows.push(h("tr", { key: "r" + r, id: "row-" + f.id + "-" + r }, cells));
     })(brx);
   }
   var fadeBase = { position: "absolute", top: 1, bottom: 1, width: 30, pointerEvents: "none", zIndex: 4 };
@@ -7699,21 +7723,33 @@ function v76Segments(fields) {
   }
   return segs;
 }
-/* One-line italic subtitle for a category page: the character's class/level line if a
-   field is labelled like one, else the section's first header, else nothing. */
-function v76Sub(data, sec) {
+/* One-line italic subtitle for a category page: who this is. v124 (K34): class or job first (with the level), then people.
+   The identity page answers first; a ship, vehicle, animal or spell section never does, and "Spending Level" is not a level. */
+var SS_WHO = [/(?:^|[^a-z])(?:class(?:es|e)?|careers?|calling|archetype|occupation|profession|job|o\.?c\.?c|klasse|clase)(?:[^a-z]|$)/i, /(?:^|[^a-z])(?:role|rank)(?:[^a-z]|$)/i, /(?:^|[^a-z])(?:ancestry|lineage|species|race|kin|r\.?c\.?c)(?:[^a-z]|$)/i, /(?:^|[^a-z])heritage(?:[^a-z]|$)/i];
+var SS_NOTWHO = /spend|spell|cast|challenge|credit|armou?r|sav(?:e|ing)|hit|size|weapon|skill|damage|danger|threat|tech|wealth|cost|price|next|\bxp\b|experience|features?|bonus|\bdc\b|power|slot|encumb/i;
+var SS_NOTME = /\b(?:ships?|starships?|spaceships?|vessels?|vehicles?|crafts?|hull|mounts?|steeds?|horses?|companions?|familiars?|pets?|animals?|beasts?|followers?|henchmen|henchman|hirelings?|spells?|weapons?|crew(?! member)|cargo|robots?|drones?|allies|npcs?)\b/i;
+function v76Sub(data, sec, catOf) {
   try {
-    var re = /(class|level|career|calling|archetype|occupation|profession|ancestry|lineage|species|\brace\b|system)/i;
-    var out = [];
-    (data.sections || []).forEach(function (sx) {
-      (sx.fields || []).forEach(function (f) {
-        if (!f || ssIsHeader(f) || ssIsTable(f)) return;
-        var vl = v76s(f.value).trim();
-        if (!vl || vl.length > 34) return;
-        if (re.test(v76s(f.label)) && out.length < 2 && out.indexOf(vl) < 0) out.push(vl);
+    var got = [null, null, null, null], lvl = null;
+    var take = function (pick) {
+      (data.sections || []).forEach(function (sx, si) {
+        if (!sx || !pick(sx, si) || SS_NOTME.test(v76s(sx.title))) return;
+        (sx.fields || []).forEach(function (f) {
+          if (!f || ssIsHeader(f) || ssIsTable(f)) return;
+          var vl = v76s(f.value).trim(), lb = v76s(f.label).trim(), num = /^\d{1,3}$/.test(vl);
+          if (!vl || vl.length > 34 || SS_NOTWHO.test(lb)) return;
+          if (num) { if (!lvl && /(?:^|[^a-z])(?:level|lvl|niveau|nivel|stufe)(?:[^a-z]|$)/i.test(lb)) lvl = vl; return; }
+          for (var k = 0; k < 4; k++) if (SS_WHO[k].test(lb)) { if (!got[k]) got[k] = vl; return; }
+          if (/^level$/i.test(lb) && !got[0]) got[0] = vl;
+        });
       });
-    });
-    if (out.length) return out.join(" · ");
+    };
+    take(function (_, i) { return !!catOf && catOf[i] === "identity"; });
+    take(function (_, i) { return !catOf || catOf[i] !== "identity"; });
+    var a = got[0] || got[1], b = got[2] || got[3];
+    if (lvl) a = !a ? "Level " + lvl : /\d/.test(a) ? a : a + " " + lvl;
+    if (a && !b && got[0] && got[1]) b = got[1];
+    if (a || b) return a && b && a !== b ? a + " · " + b : a || b;
     var hd = (sec && sec.fields || []).filter(ssIsHeader)[0];
     if (hd && v76s(hd.label).trim()) return v76s(hd.label).trim();
   } catch (e) {}
@@ -8782,6 +8818,41 @@ function FirstLookCard({ T, onDone }) {
     /*#__PURE__*/React.createElement("p", { style: { fontSize: 16, lineHeight: 1.5, color: T.text, margin: "0 0 10px" } }, "Want a different layout? You can easily move, rename and edit almost anything. Tap the ", /*#__PURE__*/React.createElement("b", { "aria-label": "three dots menu", style: { color: T.accent, fontWeight: 900, padding: "0 1px" } }, "\u22ee"), " on any section or field."),
     /*#__PURE__*/React.createElement("button", { onClick: onDone, className: "ss-press v94-onmetal", style: { minHeight: 44, minWidth: 140, padding: "10px 22px", borderRadius: 12, border: "none", background: T.metalGrad || T.accent, color: T.bg, fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: 15, letterSpacing: 0.4, cursor: "pointer", boxShadow: "0 3px 12px " + T.accentFaint } }, "Got it"));
 }
+/* v124 (K31): plurals, hyphens and one wrong letter (two in a long word). Only used when the exact search finds nothing. */
+function ssOneOff(a, b, max) {
+  if (a === b) return true; var la = a.length, lb = b.length; if (Math.abs(la - lb) > max) return false;
+  var p2 = null, p = [], c, i, j; for (j = 0; j <= lb; j++) p[j] = j;
+  for (i = 1; i <= la; i++) { c = [i]; var lo = i; for (j = 1; j <= lb; j++) { var k = a.charCodeAt(i - 1) === b.charCodeAt(j - 1) ? 0 : 1; c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + k);
+      if (p2 && j > 1 && a.charCodeAt(i - 1) === b.charCodeAt(j - 2) && a.charCodeAt(i - 2) === b.charCodeAt(j - 1)) c[j] = Math.min(c[j], p2[j - 2] + 1);
+      if (c[j] < lo) lo = c[j]; } if (lo > max) return false; p2 = p; p = c; }
+  return p[lb] <= max;
+}
+function ssNearHit(tokens, alts) {
+  var one = function (w) { return w.length > 4 && /ies$/.test(w) ? w.slice(0, -3) + "y" : w.length > 4 && /(?:s|x|ch|sh)es$/.test(w) ? w.slice(0, -2) : w.length > 3 && /[^s]s$/.test(w) ? w.slice(0, -1) : w; };
+  var toks = tokens.map(function (t) { var j = t.replace(/[^\p{L}\p{N}]+/gu, ""); return { j: j, s: one(j) }; });
+  return function (hay, i) {
+    var t = toks[i]; if (!t || !t.j) return false;
+    var h = hay.replace(/['’]/g, ""), ws = h.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+    if (alts && alts[i] && h.indexOf(alts[i]) >= 0) return true;
+    if (t.j.length < 3 || /\d/.test(t.j)) return ws.indexOf(t.j) >= 0 || hay.indexOf(tokens[i]) >= 0;   /* short words and numbers only as they are */
+    if (h.indexOf(t.s) >= 0) return true;
+    if (t.j.length >= 5 && ws.join("").indexOf(t.j) >= 0 && ws.some(function (w, k) { return w.length > 1 && t.j.indexOf(w) === 0 && (w + (ws[k + 1] || "")).indexOf(t.j) === 0; })) return true;
+    if (t.s.length < 4) return false;
+    var L = t.s.length, sorted = L === 4 ? t.s.split("").sort().join("") : "";
+    return ws.some(function (w0) { if (w0.length < 3) return false; var w = one(w0); if (L === 4) return w.length === 4 && w.split("").sort().join("") === sorted && ssOneOff(t.s, w, 1);   /* four letters: only two swapped ones, or gold finds told */
+      return w.charAt(0) === t.s.charAt(0) && ssOneOff(t.s, w, L >= 8 ? 2 : 1); });
+  };
+}
+/* v124 (K31): the app's own places, by the words people type */
+const SS_PLACES = [
+  { k: "journal", label: "Journal", w: "journal diary session notes log" },
+  { k: "album", label: "Photo Album", w: "photo album pictures photos images gallery" },
+  { k: "export", label: "Export / Share", w: "export share pdf print printing send" },
+  { k: "backup", label: "Backup file", w: "backup file save download copy" },
+  { k: "theme", label: "Theme", w: "theme themes colors colours look style" },
+  { k: "scan", label: "Add pages", w: "add pages scan more photos" },
+  { k: "dice", label: "Dice Library & Calculator", w: "dice library calculator roll roller" }
+];
 function CharacterScreen({
   T,
   showArrangeIntro,
@@ -8855,10 +8926,13 @@ function CharacterScreen({
   const _syn = SS_SYN[_qRaw] || null;
   const _q = _syn || _qRaw;   /* UX-11: "hp" finds Hit Points, "ac" Armor Class, and so on */
   const _tokens = _q ? _q.split(/\s+/).filter(Boolean) : [];
+  const _alts = _tokens.length > 1 ? _tokens.map(function (t) { return SS_SYN[t] || null; }) : [];   /* v124 (K31): "max hp" too */
   const _strip = function (v) { return String(v == null ? "" : v).replace(/<[^>]*>/g, " ").toLowerCase(); };
   const _ssdlFieldResults = React.useMemo(() => !_q ? [] : (function () {   /* v94 (R4-06): worked out once per search, not on every render */
-    const matchAll = function (hay) { for (var i = 0; i < _tokens.length; i++) { if (hay.indexOf(_tokens[i]) < 0) return false; } return true; };
-    const matchAny = function (hay) { for (var i = 0; i < _tokens.length; i++) { if (hay.indexOf(_tokens[i]) >= 0) return true; } return false; };
+    const exact = function (hay, i) { return hay.indexOf(_tokens[i]) >= 0 || !!(_alts[i] && hay.indexOf(_alts[i]) >= 0); };
+    var hit = exact;   /* v124 (K31): a forgiving look runs only when the exact one finds nothing */
+    const matchAll = function (hay) { for (var i = 0; i < _tokens.length; i++) { if (!hit(hay, i)) return false; } return true; };
+    const matchAny = function (hay) { for (var i = 0; i < _tokens.length; i++) { if (hit(hay, i)) return true; } return false; };
     const score = function (lab, val, sec) {
       var L = _strip(lab), V = _strip(val), S = _strip(sec), s = 0, i;
       if (L === _q) s += 120;
@@ -8881,17 +8955,16 @@ function CharacterScreen({
             var tHead = _strip(tTitle) + " " + tCols.map(_strip).join(" ");
             var tLine = function (cells) { return (Array.isArray(cells) ? cells : []).map(function (c) { return ssCellShow(c).trim(); }).filter(Boolean).join("  |  "); };
             var tHits = 0;
-            tRows.forEach(function (row) {
-              if (tHits >= 5) return;
+            tRows.forEach(function (row, ri) {
               var line = tLine(row);
               if (!line) return;
               var lineS = _strip(line);
-              if (matcher(tHead + " " + lineS + " " + st) && _tokens.some(function (tk) { return lineS.indexOf(tk) >= 0; })) {
+              if (matcher(tHead + " " + lineS + " " + st) && _tokens.some(function (_, ti) { return hit(lineS, ti); })) {
                 tHits++;
-                out.push({ kind: "field", sectionTitle: sec.title, catKey: group.catOf[si], fid: f.id, label: tTitle, value: line, score: score(tTitle, line, sec.title) });
+                out.push({ kind: "field", sectionTitle: sec.title, catKey: group.catOf[si], fid: f.id, el: "row-" + f.id + "-" + ri, label: tTitle, value: line, score: score(tTitle, line, sec.title) });
               }
             });
-            if (tHits === 0 && matcher(tHead + " " + st) && _tokens.some(function (tk) { return tHead.indexOf(tk) >= 0; })) {
+            if (tHits === 0 && matcher(tHead + " " + st) && _tokens.some(function (_, ti) { return hit(tHead, ti); })) {
               out.push({ kind: "field", sectionTitle: sec.title, catKey: group.catOf[si], fid: f.id, label: tTitle, value: tLine(tCols), score: score(tTitle, tLine(tCols), sec.title) });
             }
             return;
@@ -8902,30 +8975,58 @@ function CharacterScreen({
         });
       });
       data.sections.forEach(function (sec, si) {
-        if (matcher(_strip(sec.title))) out.push({ kind: "section", sectionTitle: "Section", catKey: group.catOf[si], label: sec.title, value: "", score: score(sec.title, "", sec.title) + 35 });
+        if (matcher(_strip(sec.title))) out.push({ kind: "section", sectionTitle: "Section", catKey: group.catOf[si], el: "sec-" + sec.id, label: sec.title, value: "", score: score(sec.title, "", sec.title) + 35 });
       });
       if (matcher(_strip(data.name) + " " + _strip(data.system))) out.push({ kind: "profile", sectionTitle: "Character", catKey: null, label: data.name || "Character", value: data.system || "", score: 200 });
       (data.sessionNotes || []).forEach(function (note) {
-        if (note && note.text && matcher(_strip(note.text))) { var txt = String(note.text); out.push({ kind: "note", sectionTitle: "Journal", catKey: "journal", label: "Session note", value: txt.length > 200 ? txt.slice(0, 200) + "…" : txt, score: score("", note.text, "Journal") + 8 }); }
+        if (note && note.text && matcher(_strip(note.text))) { var txt = String(note.text), low = txt.toLowerCase(), at = -1; _tokens.forEach(function (tk) { var k = low.indexOf(tk); if (k >= 0 && (at < 0 || k < at)) at = k; });
+          var from = at > 90 ? at - 60 : 0; if (from) { var sp = txt.indexOf(" ", from); if (sp > 0 && sp < at) from = sp + 1; }
+          out.push({ kind: "note", sectionTitle: "Journal", catKey: "journal", el: "note-" + note.id, label: ssDay(note.timestamp) || "Session note", value: (from ? "…" : "") + txt.slice(from, from + 200) + (txt.length > from + 200 ? "…" : ""), score: score("", note.text, "Journal") + 8 }); }
       });
       return out;
     };
-    var out = build(matchAll);
-    if (out.length === 0 && _tokens.length > 1) out = build(matchAny);
+    var out = build(matchAll), near = false;
+    if (out.length === 0) { hit = ssNearHit(_tokens, _alts); out = build(matchAll); near = out.length > 0; hit = exact; }
+    if (_tokens.length > 1 && (near || out.length === 0)) {   /* also anything with one of the words in it, after the close ones */
+      const big = _tokens.map(function (t, i) { return i; }).filter(function (i) { return _tokens[i].length >= 3 && !/^(?:the|and|for|with|from)$/.test(_tokens[i]); });
+      const some = build(big.length ? function (hay) { return big.some(function (i) { return exact(hay, i); }); } : matchAny);
+      const idOf = function (o) { return o.kind + "|" + (o.el || o.fid || ""); }, have = Object.create(null); out.forEach(function (o) { o.score += 150; have[idOf(o)] = 1; });
+      const more = some.filter(function (o) { return !have[idOf(o)]; }); if (more.length) near = false; out = out.concat(more);
+    }
     if (_syn) { var rawHits = build(function (hay) { return (" " + hay + " ").replace(/[^a-z0-9]+/g, " ").indexOf(" " + _qRaw + " ") >= 0; }); rawHits.forEach(function (r) { if (!out.some(function (o) { return o.fid && o.fid === r.fid && o.kind === r.kind; })) { r.score += 90; out.push(r); } }); }
     out.sort(function (a, b) { return b.score - a.score; });
-    return out.slice(0, 40);
+    out.near = near; return out;   /* v124 (K31): the count is the real count; the list opens with the first 40 */
   })(), [_qRaw, data]);
   const _ssdlDiceHits = (!_q ? [] : SSDL_CATALOG.filter(function (e) { var hay = (e.name + " " + e.aliases).toLowerCase(); for (var i = 0; i < _tokens.length; i++) { if (hay.indexOf(_tokens[i]) < 0) return false; } return true; }).slice(0, 8).map(function (e) { return { catKey: "__dice", tool: e.id, sectionTitle: "Dice Library & Calculator", label: e.name, value: e.family }; }));
-  const searchResults = _ssdlFieldResults.concat(_ssdlDiceHits);   /* UX-11: the character's own values first */
+  const _places = _qRaw.length < 3 ? [] : SS_PLACES.filter(function (p) { if (p.k === "scan" && !onAddScan) return false; var ws = p.w.split(" "); return _qRaw.split(/\s+/).every(function (t) { return ws.some(function (w) { return w.indexOf(t) === 0; }); }); }).map(function (p) { return { place: p.k, catKey: null, sectionTitle: "Go to", label: p.label, value: "" }; });   /* v124 (K31) */
+  const openPlace = function (k) { if (k === "journal") setActiveCat("journal"); else if (k === "album") setActiveCat("__album"); else if (k === "dice") { ssdlPendingOpen = null; setActiveCat("__dice"); } else { setQuery(""); if (k === "export") requestExport(); else if (k === "backup") doBackup(); else if (k === "scan") onAddScan(); else if (k === "theme") { try { window.scrollTo(0, 0); if (swipeRef.current) swipeRef.current.scrollTop = 0; } catch (_) {} setThemeOpen(true); } } };
+  const doBackup = () => { const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }); ssDownload(blob, `${(data.name || "character").replace(/[^a-z0-9]/gi, "_")}.json`); };
+  const openHit = function (r) {
+    if (r.place) return openPlace(r.place);
+    if (r.kind === "profile") { setQuery(""); try { window.scrollTo(0, 0); if (swipeRef.current) swipeRef.current.scrollTop = 0; } catch (_) {} return; }
+    if (r.tool) ssdlPendingOpen = r.tool;
+    if (r.el) window.__ssRowJump = Date.now();
+    setActiveCat(r.catKey); if (r.el || r.fid) setPendingJump({ el: r.el || "fld-" + r.fid, fid: r.el ? null : r.fid, catKey: r.catKey, q: _tokens });
+  };
+  const [allHits, setAllHits] = useState(false);
+  useEffect(() => { setAllHits(false); }, [_qRaw]);
+  const _placeWord = _places.length && SS_PLACES.some(function (p) { return p.w.split(" ").indexOf(_qRaw) >= 0 || p.label.toLowerCase() === _qRaw; });   /* a whole word goes first; half a word after the character's own values */
+  const searchResults = _placeWord ? _places.concat(_ssdlFieldResults, _ssdlDiceHits) : _ssdlFieldResults.concat(_places, _ssdlDiceHits);   /* UX-11: the character's own values first */
   useEffect(function () {
     if (!pendingJump) return;
-    var id = pendingJump.fid;
+    var pj = pendingJump, id = pj.fid;
     var t = setTimeout(function () {
-      var el = document.getElementById("fld-" + id);
-      if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "center" });
-      setHlField(id);
-      setTimeout(function () { setHlField(function (v) { return v === id ? null : v; }); }, 1900);
+      var el = document.getElementById(pj.el || "fld-" + id);
+      if (el && el.scrollIntoView) {
+        var sc = el.tagName === "TR" ? el.closest("[data-ss-table-scroll]") : null;
+        if (sc) { var tds = Array.prototype.slice.call(el.children), td = tds.filter(function (d) { var x = (d.textContent || "").toLowerCase(); return (pj.q || []).some(function (q) { return x.indexOf(q) >= 0; }); })[0]; sc.scrollLeft = td && td !== tds[0] ? Math.max(0, td.offsetLeft - (tds[0].offsetWidth || 0) - 12) : 0; }
+        var far = Math.abs(el.getBoundingClientRect().top) > window.innerHeight * 2.5, tall = el.offsetHeight > window.innerHeight * 0.7;
+        var spot = null; if (tall && /^note-/.test(pj.el || "")) try { var tw = document.createTreeWalker(el, 4), nd; while (!spot && (nd = tw.nextNode())) { var lt = nd.nodeValue.toLowerCase(), k = -1; (pj.q || []).slice().sort(function (a, b) { return b.length - a.length; }).some(function (q) { k = lt.indexOf(q); return k >= 0; }); if (k >= 0) { var rg = document.createRange(); rg.setStart(nd, k); rg.setEnd(nd, k + 1); spot = rg.getBoundingClientRect(); } } } catch (_) {}
+        if (spot) { el.scrollIntoView({ block: "start" }); var sr = swipeRef.current, dy = 0; try { rg.getBoundingClientRect && (dy = rg.getBoundingClientRect().top - window.innerHeight * 0.45); } catch (_) {} if (dy > 0) { var y0 = window.scrollY; window.scrollBy(0, dy); if (window.scrollY === y0 && sr) sr.scrollTop += dy; } }
+        else el.scrollIntoView({ behavior: far ? "auto" : "smooth", block: tall ? "start" : "center" });
+        if (!id && !/^sec-/.test(pj.el || "")) { el.classList.add("ss-jump"); setTimeout(function () { el.classList.remove("ss-jump"); }, 2700); }
+      }
+      if (id) { setHlField(id); setTimeout(function () { setHlField(function (v) { return v === id ? null : v; }); }, 1900); }
       setPendingJump(null);
     }, 70);
     return function () { clearTimeout(t); };
@@ -8960,8 +9061,10 @@ function CharacterScreen({
     if (catBackRef && catBackRef.current) {
       catBackRef.current.open = activeCat !== null;
       catBackRef.current.close = () => setActiveCat(null);
+      catBackRef.current.search = activeCat === null && query.trim() ? () => setQuery("") : null;   /* v124 (K31): Back closes the results first */
     }
   });
+  useEffect(() => () => { if (catBackRef && catBackRef.current) catBackRef.current.search = null; }, []);
   useEffect(() => {
     if (activeCat !== null && !catPushedRef.current) {
       catPushedRef.current = true;
@@ -9380,6 +9483,8 @@ function CharacterScreen({
   const delField = (si, fi) => { const sec = data.sections[si]; const lbl = sec && sec.fields[fi] ? (sec.fields[fi].label || sec.fields[fi].title || "Field") : "Field"; setMenuKey(null); askConfirm("Delete field?", "Are you sure? “" + lbl + "” will be deleted.", () => { removeField(si, fi); showToast('"' + lbl + '" deleted', true); }); };
   const delHeader = (si, fi) => { const sec = data.sections[si]; const lbl = sec && sec.fields[fi] ? sec.fields[fi].label : "Header"; setMenuKey(null); askConfirm("Delete header?", "Remove the “" + lbl + "” header? The fields under it stay. Only the divider is removed.", () => { removeField(si, fi); showToast('"' + lbl + '" removed', true); }); };
   const delSection = si => { const sec = data.sections[si]; const lbl = sec ? sec.title : "Section"; const n = sec ? sec.fields.length : 0; setMenuKey(null); askConfirm("Remove section?", "Are you sure? All content in “" + lbl + "” (" + n + " item" + (n === 1 ? "" : "s") + ") will be deleted.", () => { removeSection(si); showToast('"' + lbl + '" deleted', true); }); };
+  const joinSection = si => { const tw = ssTwinSec(data.sections, si); if (tw < 0) return; const to = data.sections[Math.min(si, tw)], from = data.sections[Math.max(si, tw)], ck = group.catOf[Math.min(si, tw)], gc = group.cats.find(c => c.key === ck), away = ck !== activeCat; setMenuKey(null);
+    askConfirm("Join the two “" + to.title + "” sections?", "Everything goes into the first one" + (away && gc ? ", in " + ((data.catLabels && data.catLabels[ck]) || gc.label) : "") + ", and an entry that is exactly the same in both is kept once. If the same name has two different values, you'll see both side by side.", () => { setData(p => { const n = JSON.parse(JSON.stringify(p)); if (!ssMergeInto(n, [{ from: from.id, to: to.id }])) return p; snap(p); return n; }); if (away) setActiveCat(ck); showToast("“" + to.title + "” is one section now", true); }, "Join them"); };
   const delNote = nid => askConfirm("Delete note?", "Are you sure? This session note will be deleted.", () => { if (noteEdit && noteEdit.id === nid) { setNoteEdit(null); dropND(); } removeNote(nid); showToast("Journal entry deleted", true); });   /* v94 (P1-07) */
   /* Grouped-pill item controls (labels shown as headings in the pill layout) */
   const renameGroupLabel = (si, oldLabel, name) => {
@@ -9415,7 +9520,7 @@ function CharacterScreen({
     const members = (cat.members || []).length;
     setMenuKey(null);
     const msg = members
-      ? "Remove the “" + label + "” group? Its " + members + " section" + (members === 1 ? "" : "s") + " will move back to their default categories. Nothing is deleted."
+      ? "Remove the “" + label + "” group? Its " + members + " section" + (members === 1 ? "" : "s") + " will move back to their default groups. Nothing is deleted."
       : "Remove the empty “" + label + "” group?";
     askConfirm("Remove group?", msg, () => {
       setData(p => {
@@ -9438,7 +9543,7 @@ function CharacterScreen({
     const nSec = members.length;
     const nFld = members.reduce((a, i) => a + ((data.sections[i] && data.sections[i].fields.filter(f => f.type !== "header" && f.type !== "table").length) || 0), 0);
     setMenuKey(null);
-    askConfirm("Delete category?", "Are you sure? The “" + label + "” category (" + nSec + " section" + (nSec === 1 ? "" : "s") + " and " + nFld + " field" + (nFld === 1 ? "" : "s") + ") will be deleted.", () => { removeSections(members); showToast('"' + label + '" deleted', true); });
+    askConfirm("Delete group?", "Are you sure? The “" + label + "” group (" + nSec + " section" + (nSec === 1 ? "" : "s") + " and " + nFld + " field" + (nFld === 1 ? "" : "s") + ") will be deleted.", () => { removeSections(members); showToast('"' + label + '" deleted', true); });
   };
   const moveCategory = (cat, dir) => {
     setMenuKey(null);
@@ -9635,7 +9740,7 @@ function CharacterScreen({
       color: T.textSoft,
       lineHeight: 1.6
     }
-  }, /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", null, hb(T, "Double-check card"), ": Tap it if it appears, then \u2713 Looks right or \u270e Edit each flagged value. If we couldn't read a value, Fill it in or Leave blank."), /*#__PURE__*/React.createElement("div", null, hb(T, "Search this character\u2026"), ": Find any field, value, note or dice tool. Tap a result to jump there."), /*#__PURE__*/React.createElement("div", null, hb(T, "Category cards"), ": Tap Combat, Skills or any card to open it. Back returns; swipe to change groups."), /*#__PURE__*/React.createElement("div", null, hb(T, "Tap to edit"), ": Tap a field to open its writing view. \u2713 Save keeps it; \u21b6 Undo steps back."), /*#__PURE__*/React.createElement("div", null, hb(T, "The \u22ee menu"), ": On any field, header, section or category: \u270e Edit, \u2191 Move up, \u2193 Move down. Edit renames titles."), /*#__PURE__*/React.createElement("div", null, hb(T, "Drag to reorder"), ": Press and hold a field or header, then drag it up or down within its section. Move up and Move down in the \u22ee menu still work."), /*#__PURE__*/React.createElement("div", null, hb(T, "Move or merge"), ": Fields use Move to section\u2026, sections Move to group\u2026, categories Merge into\u2026. Delete always offers \u21b6 Undo."), /*#__PURE__*/React.createElement("div", null, hb(T, "Add fields and headers"), ": At a section's bottom, + Add Field or + Add Header (a titled divider)."), /*#__PURE__*/React.createElement("div", null, hb(T, "Add sections and groups"), ": On the hub, + Add Section adds a section; + Add Group makes your own category."), /*#__PURE__*/React.createElement("div", null, hb(T, "Tables"), ": Open a table's \u22ee \u2192 \u270e Edit, then + Add row or + Add column."), /*#__PURE__*/React.createElement("div", null, hb(T, "Portrait"), ": Tap Add a portrait, or Adjust/Replace Photo to drag, zoom or swap. \u2713 Done locks it."), /*#__PURE__*/React.createElement("div", null, hb(T, "Journal"), ": Keep session notes here. Add one after each game."), /*#__PURE__*/React.createElement("div", null, hb(T, "Photo Album"), ": + Add Photo keeps maps, minis and art. Needs a signed-in account; syncs across devices."), /*#__PURE__*/React.createElement("div", null, hb(T, "Dice Library & Calculator"), ": Rollers, cards, oracles, calculator. Tap one; \u2039 All Dice returns."), /*#__PURE__*/React.createElement("div", null, hb(T, "+ Scan more pages"), ": New pages arrive as fresh sections. Uses one Character Scan, up to 10 pages."), /*#__PURE__*/React.createElement("div", null, hb(T, "Export / Share"), ": \u2913 builds a polished PDF. Backup file saves a re-importable copy."), /*#__PURE__*/React.createElement("div", null, hb(T, "Retire"), ": On Home, Retire moves a character to Fallen Heroes. Nothing is deleted; Restore brings it back."))), /*#__PURE__*/React.createElement("button", {
+  }, /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", null, hb(T, "Double-check card"), ": Tap it if it appears, then \u2713 Looks right or \u270e Edit each flagged value. If we couldn't read a value, Fill it in or Leave blank."), /*#__PURE__*/React.createElement("div", null, hb(T, "Search this character\u2026"), ": Find any field, value, note, table row or dice tool. Tap a result to jump there; Back returns to your results."), /*#__PURE__*/React.createElement("div", null, hb(T, "Group cards"), ": Tap Combat, Skills or any card to open it. Back returns; swipe to change groups."), /*#__PURE__*/React.createElement("div", null, hb(T, "Tap to edit"), ": Tap a field to open its writing view. \u2713 Save keeps it; \u21b6 Undo steps back."), /*#__PURE__*/React.createElement("div", null, hb(T, "The \u22ee menu"), ": On any field, header, section or group: \u270e Edit, \u2191 Move up, \u2193 Move down. Edit renames titles."), /*#__PURE__*/React.createElement("div", null, hb(T, "Drag to reorder"), ": Press and hold a field or header, then drag it up or down within its section. Move up and Move down in the \u22ee menu still work."), /*#__PURE__*/React.createElement("div", null, hb(T, "Move or merge"), ": Fields use Move to section\u2026, sections Move to group\u2026, groups Merge into\u2026. Two sections with the same name can be joined. Delete always offers \u21b6 Undo."), /*#__PURE__*/React.createElement("div", null, hb(T, "Add fields and headers"), ": At a section's bottom, + Add Field or + Add Header (a titled divider)."), /*#__PURE__*/React.createElement("div", null, hb(T, "Add sections and groups"), ": On the hub, + Add Section adds a section; + Add Group makes your own group."), /*#__PURE__*/React.createElement("div", null, hb(T, "Tables"), ": Open a table's \u22ee \u2192 \u270e Edit, then + Add row or + Add column."), /*#__PURE__*/React.createElement("div", null, hb(T, "Portrait"), ": Tap Add a portrait, or Adjust/Replace Photo to drag, zoom or swap. \u2713 Done locks it."), /*#__PURE__*/React.createElement("div", null, hb(T, "Journal"), ": Keep session notes here. Add one after each game."), /*#__PURE__*/React.createElement("div", null, hb(T, "Photo Album"), ": + Add Photo keeps maps, minis and art. Needs a signed-in account; syncs across devices."), /*#__PURE__*/React.createElement("div", null, hb(T, "Dice Library & Calculator"), ": Rollers, cards, oracles, calculator. Tap one; \u2039 All Dice returns."), /*#__PURE__*/React.createElement("div", null, hb(T, "+ Add pages"), ": New pages arrive as fresh sections. Uses one Character Scan, up to 10 pages."), /*#__PURE__*/React.createElement("div", null, hb(T, "Export / Share"), ": \u2913 builds a polished PDF. Backup file saves a re-importable copy."), /*#__PURE__*/React.createElement("div", null, hb(T, "Retire"), ": On Home, Retire moves a character to Fallen Heroes. Nothing is deleted; Restore brings it back."))), /*#__PURE__*/React.createElement("button", {
     onClick: () => setShowHelp(false),
     className: "ss-press",
     style: {
@@ -9882,7 +9987,7 @@ function CharacterScreen({
   }), confirm && /*#__PURE__*/React.createElement(ConfirmDialog, {
     T: T, title: confirm.title, message: confirm.message, confirmLabel: confirm.confirmLabel, onConfirm: confirm.run, onClose: () => setConfirm(null)
   }), renameCat && /*#__PURE__*/React.createElement(RenameModal, {
-    T: T, title: "Rename category", initial: renameCat.current, onSave: name => renameCategory(renameCat.cat, name), onClose: () => setRenameCat(null)
+    T: T, title: "Rename group", initial: renameCat.current, onSave: name => renameCategory(renameCat.cat, name), onClose: () => setRenameCat(null)
   }), renameGroup && /*#__PURE__*/React.createElement(RenameModal, {
     T: T, title: "Rename item", initial: renameGroup.label, onSave: name => renameGroupLabel(renameGroup.si, renameGroup.label, name), onClose: () => setRenameGroup(null)
   }), editField && /*#__PURE__*/React.createElement(FieldEditModal, {
@@ -10063,7 +10168,7 @@ function CharacterScreen({
         lineHeight: 1.45
       }
     });
-  })(), activeCat === null && /*#__PURE__*/React.createElement("div", { className: "hub-col", style: { marginTop: 16, textAlign: "left" } }, /*#__PURE__*/React.createElement("div", { style: { position: "relative" } }, /*#__PURE__*/React.createElement("svg", { width: 19, height: 19, viewBox: "0 0 24 24", fill: "none", stroke: T.accent, strokeWidth: 2.2, "aria-hidden": true, style: { position: "absolute", left: 15, top: "50%", transform: "translateY(-50%)", pointerEvents: "none" } }, /*#__PURE__*/React.createElement("circle", { cx: 11, cy: 11, r: 7 }), /*#__PURE__*/React.createElement("line", { x1: 16.5, y1: 16.5, x2: 21, y2: 21 })), /*#__PURE__*/React.createElement("input", { value: query, onChange: function (e) { setQuery(e.target.value); }, placeholder: "Search this character…", style: { width: "100%", padding: "12px 40px 12px 44px", borderRadius: 12, border: `2px solid ${T.accent}`, background: T.accentFaint, color: T.text, fontSize: 15.5, boxSizing: "border-box", fontFamily: "'EB Garamond',Georgia,serif", boxShadow: `0 2px 12px rgba(0,0,0,0.18)` } }), query.trim() && /*#__PURE__*/React.createElement("button", { onClick: function () { setQuery(""); }, "aria-label": "Clear search", className: "smx-srch-x", style: { position: "absolute", right: 6, top: "50%", transform: "translateY(-50%)", width: 30, height: 30, borderRadius: "50%", border: "none", background: T.accentFaint, color: T.text, fontSize: 15, lineHeight: 1, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" } }, "✕")), _qRaw && /*#__PURE__*/React.createElement("div", { style: { marginTop: 8,   /* v94 (R4-06): the results panel opens with the first results, never as "0 results" */ border: `1px solid ${T.borderLight}`, borderRadius: 12, background: T.surface, overflow: "hidden" } }, /*#__PURE__*/React.createElement("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 8px 8px 12px", background: T.accentFaint, borderBottom: `1px solid ${T.accentFaint}` } }, /*#__PURE__*/React.createElement("span", { style: { fontSize: 12, color: T.accent, fontFamily: "'Cinzel',Georgia,serif", letterSpacing: ".5px" } }, searchResults.length + (searchResults.length === 1 ? " result" : " results")), /*#__PURE__*/React.createElement("button", { onClick: function () { setQuery(""); }, "aria-label": "Close search results", className: "ss-press smx-srch-close", style: { display: "flex", alignItems: "center", gap: 5, padding: "7px 14px", minHeight: 36, background: T.surface, border: `1px solid ${T.borderLight}`, borderRadius: 18, color: T.text, fontSize: 13, cursor: "pointer", fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700 } }, "✕ Close")), /*#__PURE__*/React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 6, padding: 8, maxHeight: "50vh", overflowY: "auto", overscrollBehavior: "contain" } }, searchResults.length === 0 ? /*#__PURE__*/React.createElement("div", { className: "smx-empty smx-empty-search", style: { padding: "10px", textAlign: "center", color: T.textMuted, fontSize: 14, fontStyle: "italic" } }, "No matches. Try fewer or different words") : searchResults.map(function (r, idx) { return /*#__PURE__*/React.createElement("button", { key: idx, className: "ss-press", onClick: function () { if (r.tool) ssdlPendingOpen = r.tool; setActiveCat(r.catKey); setQuery(""); if (r.fid) setPendingJump({ fid: r.fid, catKey: r.catKey }); }, style: { textAlign: "left", display: "block", width: "100%", padding: "10px 12px", background: T.surface, border: `1px solid ${T.accentFaint}`, borderRadius: 10, cursor: "pointer" } }, /*#__PURE__*/React.createElement("div", { style: { fontSize: 12, color: T.accent, textTransform: "uppercase", letterSpacing: ".5px", marginBottom: 2 } }, r.sectionTitle), /*#__PURE__*/React.createElement("div", { style: { fontSize: 14, color: T.text } }, hl(r.label), r.value != null && r.value !== "" ? /*#__PURE__*/React.createElement("span", { style: { color: T.textMuted } }, ": ") : null, r.value != null && r.value !== "" ? hl(r.value) : null)); })))), activeCat === null && /*#__PURE__*/React.createElement("div", { className: "smx-quick hub-col" }, /*#__PURE__*/React.createElement("button", {
+  })(), activeCat === null && /*#__PURE__*/React.createElement("div", { className: "hub-col", style: { marginTop: 16, textAlign: "left" } }, /*#__PURE__*/React.createElement("div", { style: { position: "relative" } }, /*#__PURE__*/React.createElement("svg", { width: 19, height: 19, viewBox: "0 0 24 24", fill: "none", stroke: T.accent, strokeWidth: 2.2, "aria-hidden": true, style: { position: "absolute", left: 15, top: "50%", transform: "translateY(-50%)", pointerEvents: "none" } }, /*#__PURE__*/React.createElement("circle", { cx: 11, cy: 11, r: 7 }), /*#__PURE__*/React.createElement("line", { x1: 16.5, y1: 16.5, x2: 21, y2: 21 })), /*#__PURE__*/React.createElement("input", { value: query, onChange: function (e) { setQuery(e.target.value); }, placeholder: "Search this character…", style: { width: "100%", padding: "12px 40px 12px 44px", borderRadius: 12, border: `2px solid ${T.accent}`, background: T.accentFaint, color: T.text, fontSize: 15.5, boxSizing: "border-box", fontFamily: "'EB Garamond',Georgia,serif", boxShadow: `0 2px 12px rgba(0,0,0,0.18)` } }), query.trim() && /*#__PURE__*/React.createElement("button", { onClick: function () { setQuery(""); }, "aria-label": "Clear search", className: "smx-srch-x", style: { position: "absolute", right: 6, top: "50%", transform: "translateY(-50%)", width: 30, height: 30, borderRadius: "50%", border: "none", background: T.accentFaint, color: T.text, fontSize: 15, lineHeight: 1, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" } }, "✕")), _qRaw && /*#__PURE__*/React.createElement("div", { style: { marginTop: 8,   /* v94 (R4-06): the results panel opens with the first results, never as "0 results" */ border: `1px solid ${T.borderLight}`, borderRadius: 12, background: T.surface, overflow: "hidden" } }, /*#__PURE__*/React.createElement("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 8px 8px 12px", background: T.accentFaint, borderBottom: `1px solid ${T.accentFaint}` } }, /*#__PURE__*/React.createElement("span", { style: { fontSize: 12, color: T.accent, fontFamily: "'Cinzel',Georgia,serif", letterSpacing: ".5px" } }, searchResults.length + (_ssdlFieldResults.near && !_places.length && !_ssdlDiceHits.length ? (searchResults.length === 1 ? " close match" : " close matches") : (searchResults.length === 1 ? " result" : " results"))), /*#__PURE__*/React.createElement("button", { onClick: function () { setQuery(""); }, "aria-label": "Close search results", className: "ss-press smx-srch-close", style: { display: "flex", alignItems: "center", gap: 5, padding: "7px 14px", minHeight: 36, background: T.surface, border: `1px solid ${T.borderLight}`, borderRadius: 18, color: T.text, fontSize: 13, cursor: "pointer", fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700 } }, "✕ Close")), /*#__PURE__*/React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 6, padding: 8, maxHeight: "50vh", overflowY: "auto", overscrollBehavior: "contain" } }, searchResults.length === 0 ? /*#__PURE__*/React.createElement("div", { className: "smx-empty smx-empty-search", style: { padding: "10px", textAlign: "center", color: T.textMuted, fontSize: 14, fontStyle: "italic" } }, "No matches. Try fewer or different words") : searchResults.slice(0, allHits ? 400 : 40).map(function (r, idx) { return /*#__PURE__*/React.createElement("button", { key: idx, className: "ss-press", onClick: function () { openHit(r); }, style: { textAlign: "left", display: "block", width: "100%", padding: "10px 12px", background: T.surface, border: `1px solid ${T.accentFaint}`, borderRadius: 10, cursor: "pointer" } }, /*#__PURE__*/React.createElement("div", { style: { fontSize: 12, color: T.accent, textTransform: "uppercase", letterSpacing: ".5px", marginBottom: 2 } }, r.sectionTitle), /*#__PURE__*/React.createElement("div", { style: { fontSize: 14, color: T.text } }, hl(r.label), r.value != null && r.value !== "" ? /*#__PURE__*/React.createElement("span", { style: { color: T.textMuted } }, ": ") : null, r.value != null && r.value !== "" ? hl(r.value) : null)); }), !allHits && searchResults.length > 40 ? /*#__PURE__*/React.createElement("button", { onClick: function () { setAllHits(true); }, className: "ss-press", style: { minHeight: 44, borderRadius: 10, border: `1px solid ${T.borderLight}`, background: T.accentFaint, color: T.accent, fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: 13.5, cursor: "pointer" } }, searchResults.length > 400 ? "Show the first 400" : "Show all " + searchResults.length) : null))), activeCat === null && /*#__PURE__*/React.createElement("div", { className: "smx-quick hub-col" }, /*#__PURE__*/React.createElement("button", {
     onClick: () => { ssdlPendingOpen = null; setActiveCat("__dice"); }, className: "ss-press",   /* v97: the Dice Library list, not the single-die roller */
     style: { display: "flex", alignItems: "center", justifyContent: "center", gap: 8, padding: "10px 8px", background: T.cardGrad || T.surface, border: `1px solid ${T.borderLight}`, borderRadius: 12, cursor: "pointer", boxShadow: T.cardShadow, color: T.text, fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: 14, letterSpacing: 0.4 }
   }, /*#__PURE__*/React.createElement("span", { "aria-hidden": "true", style: { display: "flex" }, dangerouslySetInnerHTML: { __html: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="' + T.accent + '" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5" fill="' + T.accent + '" stroke="none"/><circle cx="15.5" cy="8.5" r="1.5" fill="' + T.accent + '" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="' + T.accent + '" stroke="none"/><circle cx="8.5" cy="15.5" r="1.5" fill="' + T.accent + '" stroke="none"/><circle cx="15.5" cy="15.5" r="1.5" fill="' + T.accent + '" stroke="none"/></svg>' } }), "Dice"), /*#__PURE__*/React.createElement("button", {
@@ -10137,7 +10242,7 @@ function CharacterScreen({
     setActiveCat: setActiveCat,
     onAddScan: onAddScan,
     onExport: requestExport,
-    onBackup: () => { const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }); ssDownload(blob, `${(data.name || "character").replace(/[^a-z0-9]/gi, "_")}.json`); },
+    onBackup: doBackup,
     onAddSection: addSection,
     onAddGroup: () => setAddGroup(true),
     menuKey: menuKey,
@@ -10184,7 +10289,7 @@ function CharacterScreen({
        is a one-line change. hasHdr/getSectionStyle stay computed and untouched. */
     void hasHdr;
     return /*#__PURE__*/React.createElement("div", {
-      key: sec.id,
+      key: sec.id, id: "sec-" + sec.id,
       className: "smx-sec",
       style: {
         padding: "24px 18px 40px",
@@ -10206,13 +10311,14 @@ function CharacterScreen({
       T: T, k: "s" + si, menuKey: menuKey, setMenuKey: setMenuKey, onEdit: () => setEditKey("s" + si),
       onMoveUp: () => moveSection(si, -1), onMoveDown: () => moveSection(si, 1),
       onMoveToSection: group.cats.filter(c => c.key !== "journal").length > 1 ? (() => setMoveItem({ kind: "section", si: si })) : null, moveToLabel: "Move to group…",
+      onJoin: ssTwinSec(data.sections, si) >= 0 ? () => joinSection(si) : null, joinLabel: "Join the two…",
       onDelete: () => delSection(si), canUp: group.catOf.some((c, i) => c === group.catOf[si] && i < si), canDown: group.catOf.some((c, i) => c === group.catOf[si] && i > si)
     })), (function () {
       /* v76: the ornament / ornament / "N fields" stack is replaced by one italic
          subtitle (class-level line, else the section's first header) and one gradient
          rule. Field counts live on the hub landing cards. */
       var _first = group.catOf.indexOf(activeCat) === si;
-      var _sub = _first ? v76Sub(data, sec) : "";
+      var _sub = _first ? v76Sub(data, sec, group.catOf) : "";
       void nReal;
       return _sub ? /*#__PURE__*/React.createElement("div", {
         style: { fontSize: 14, color: T.textMuted, fontStyle: "italic", margin: "3px 0 0" }
@@ -10502,7 +10608,7 @@ function CharacterScreen({
   }, "No entries yet. Add your first after a session."), (data.sessionNotes || []).length > 0 && /*#__PURE__*/React.createElement("p", {
     style: { fontSize: 13, color: T.textMuted, margin: 0, textAlign: "center" }
   }, "Tap an entry to change it."), [...(data.sessionNotes || [])].reverse().map(note => /*#__PURE__*/React.createElement("div", {
-    key: note.id,
+    key: note.id, id: "note-" + note.id,
     style: {
       padding: "12px 14px",
       background: T.accentFaint,
@@ -11017,6 +11123,7 @@ function Sheetmancer() {
         if (catBackRef.current.close) catBackRef.current.close();
         return;
       }
+      if ((viewRef.current === "character" || viewRef.current === "sample") && catBackRef.current && catBackRef.current.search) { const f = catBackRef.current.search; catBackRef.current.search = null; try { window.history.pushState({ ssInApp: true }, ""); } catch (_) {} f(); return; }
       setScanAddIdx(null);
       setView(v => v === "home" || v === "loading" ? v : "home");
     };
@@ -11093,7 +11200,7 @@ function Sheetmancer() {
     }
     const _firstEver = !characters.length;
     const _u = Object.create(null); characters.concat(fallenHeroes).forEach(c => { if (c && c.cid) _u[c.cid] = 1; });
-    charData = ssSanitizeChar(Object.assign({}, charData, { layoutV: 3, sections: ssStampCats(charData && charData.sections, null, 3) }), _u, { freshCid: true }) || charData;   /* v95 (105b) */
+    charData = ssSanitizeChar(Object.assign({}, charData, { layoutV: 4, sections: ssStampCats(charData && charData.sections, null, 4) }), _u, { freshCid: true }) || charData;   /* v95 (105b) */
     try { if (charData && typeof charData.cid === "string") ssFlAdd(charData.cid); } catch (_) {}   /* v95 (105a) */
     const nc = [...characters, charData];
     setCharacters(nc);
@@ -11195,14 +11302,15 @@ function Sheetmancer() {
     const c = charsRef.current[idx]; if (!c) return;
     const nm = c.name || "this character";
     askAppConfirm("Retire " + nm + "?", "It moves to Fallen Heroes at the bottom of Home. Nothing is deleted, and Restore brings it back any time.", () => {
-      const r = ssMoveChar(c, true); if (!r) return;
+      const was = charsRef.current; const r = ssMoveChar(c, true); if (!r) return;
+      ssRpKeep(was, r.from);
       setUndoNote({ msg: nm + " moved to Fallen Heroes.", undo: () => { ssMoveChar(r.moved, false, r.from); } });
       if (after) after();
     }, "Retire");
   };
   const handleRestoreChar = idx => {
     const c = fallenRef.current[idx]; if (!c) return;
-    const r = ssMoveChar(c, false); if (!r) return;
+    const r = ssMoveChar(c, false, ssRpPlace(c.cid, charsRef.current)); if (!r) return;
     setUndoNote({ msg: (c.name || "Your character") + " is back in Your Characters.", undo: null });
   };
   const handleDeleteFallen = idx => { const c0 = fallenRef.current[idx]; if (!c0) return; askAppConfirm("Delete character?", delAsk(c0), () => delRun(c0, true)); };
@@ -12969,7 +13077,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
   window.ssResolveForeign=function(choice){
    if(!foreign||!user||user.uid!==foreign.uid)return;var u=user;
    if(choice==="remove"){
-    try{["ss-chars","ss-fallen","ss-nav",DIRTY_KEY,"ss-ai-ok","ss-pup","ss-field-draft","ss-note-draft","ss-box-draft","ss-newnote-draft","ss-sync-kept","ss-sync-both"].forEach(function(k){localStorage.removeItem(k);});localStorage.setItem("ss-cleared",String(Date.now()));localStorage.setItem(OWNER_KEY,u.uid);}catch(e){}   /* v86: the typing draft and the kept-both note go with the characters */
+    try{["ss-chars","ss-fallen","ss-nav",DIRTY_KEY,"ss-ai-ok","ss-pup","ss-field-draft","ss-note-draft","ss-box-draft","ss-newnote-draft","ss-retired-place","ss-sync-kept","ss-sync-both"].forEach(function(k){localStorage.removeItem(k);});localStorage.setItem("ss-cleared",String(Date.now()));localStorage.setItem(OWNER_KEY,u.uid);}catch(e){}   /* v86: the typing draft and the kept-both note go with the characters */
     try{ssIdb.del("capture","draft");ssIdb.all("scans").then(function(a){a.forEach(function(x){ssIdb.del("scans",x[0]);});});}catch(e){}
     dropBase();try{ssIdb.del("capture",HOLD_KEY);}catch(e){}try{window.ssShelfClear(function(e){return e.uid===u.uid;});}catch(e){}foreign=null;reloading=true;setTimeout(function(){location.reload();},300);return;}
    foreignOk[u.uid]=1;foreign=null;
@@ -12985,7 +13093,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
   window.ssSignOutAndClear=function(){
    return new Promise(function(res){var done=false,t0=Date.now();
     function finish(){if(done)return;done=true;reloading=true;
-     try{["ss-chars","ss-fallen","ss-nav",DIRTY_KEY,OWNER_KEY,"ss-ai-ok","ss-pup","ss-field-draft","ss-note-draft","ss-box-draft","ss-newnote-draft","ss-sync-kept","ss-sync-both"].forEach(function(k){localStorage.removeItem(k);});localStorage.setItem("ss-cleared",String(Date.now()));}catch(e){}   /* v86: the typing draft and the kept-both note go with the characters */
+     try{["ss-chars","ss-fallen","ss-nav",DIRTY_KEY,OWNER_KEY,"ss-ai-ok","ss-pup","ss-field-draft","ss-note-draft","ss-box-draft","ss-newnote-draft","ss-retired-place","ss-sync-kept","ss-sync-both"].forEach(function(k){localStorage.removeItem(k);});localStorage.setItem("ss-cleared",String(Date.now()));}catch(e){}   /* v86: the typing draft and the kept-both note go with the characters */
      try{ssIdb.del("capture","draft");ssIdb.all("scans").then(function(a){a.forEach(function(x){ssIdb.del("scans",x[0]);});});}catch(e){}
      dropBase();try{ssIdb.del("capture",HOLD_KEY);}catch(e){}try{window.ssShelfClear(function(){return false;});}catch(e){}setTimeout(function(){res(true);location.reload();},300);}
     /* v108 (K04): online with a change still on its way up? Give it up to 5 seconds before signing out. */
