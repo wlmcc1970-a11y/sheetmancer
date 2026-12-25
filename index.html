@@ -3,7 +3,7 @@
 <head>
 <style>html{background:#0A0A0C}</style>
 <style>:root{--fb-accent:#8a6a2f;--fb-accent-ink:#ffffff}</style>
-<script>window.SS_BUILD='v126';window.DIGIRUNE_FEEDBACK={app:'Sheetmancer',version:'build '+window.SS_BUILD,endpoint:'https://digirune-feedback.will-6d6.workers.dev/report',siteKey:'0x4AAAAAAFW88K0K9FyRmEzA',fallbackEmail:'will@digirunestudios.com',aiNotice:'I understand my note may be read with help from an AI service (Anthropic).'};</script>
+<script>window.SS_BUILD='v127';window.DIGIRUNE_FEEDBACK={app:'Sheetmancer',version:'build '+window.SS_BUILD,endpoint:'https://digirune-feedback.will-6d6.workers.dev/report',siteKey:'0x4AAAAAAFW88K0K9FyRmEzA',fallbackEmail:'will@digirunestudios.com',aiNotice:'I understand my note may be read with help from an AI service (Anthropic).'};</script>
 <script src="digirune-feedback.js?v=89"></script>
 
 <!-- Sheetmancer (formerly SheetSnap) v1.1.0-chassis — DigiRune Studios. Self-contained PWA: precompiled React (no Babel/CDN), data-URI manifest + icons, offline service worker (sw-v1.js), install prompt, safe-area + back-button. Built 2026-06-06. -->
@@ -6097,7 +6097,7 @@ function AvatarEditor({
     name: "camera",
     size: 17,
     color: "#0A0A0C"
-  }))), img && /*#__PURE__*/React.createElement("div", {
+  }))), img && !adjust && /*#__PURE__*/React.createElement("button", { type: "button", onClick: () => setAdjust(true), "aria-label": "Adjust/Replace Photo", title: "Adjust or replace photo", className: "ss-press", style: { position: "absolute", right: -20, bottom: -14, width: 48, height: 48, padding: 0, border: "none", background: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 3 } }, /*#__PURE__*/React.createElement("span", { "aria-hidden": "true", style: { width: 36, height: 36, borderRadius: "50%", background: T.surface, border: "2px solid " + T.accent, boxShadow: "0 2px 8px rgba(0,0,0,0.4)", display: "flex", alignItems: "center", justifyContent: "center" } }, /*#__PURE__*/React.createElement(CatIcon, { name: "camera", size: 18, color: T.accent }))), img && adjust && /*#__PURE__*/React.createElement("div", {
     style: {
       textAlign: "center",
       marginTop: 8,
@@ -6111,7 +6111,7 @@ function AvatarEditor({
       fontSize: 12,
       color: T.textMuted
     }
-  }, "Drag to move · pinch or ± to zoom"), pill("✓ Done", () => setAdjust(false), true)) : pill("Adjust/Replace Photo", () => setAdjust(true), false)));
+  }, "Drag to move · pinch or ± to zoom"), pill("✓ Done", () => setAdjust(false), true)) : null));
 }
 
 /* ====== Sheetmancer Character Hub patch (Option B: grouped categories) ====== */
@@ -6340,10 +6340,130 @@ function hubRow(n, max, i) {
   const rows = Math.ceil(n / max), base = Math.floor(n / rows), extra = n % rows, first = (rows - extra) * base;
   return i < first ? base : base + 1;
 }
+/* ━━━━ v127 (K22, K23): KEY NUMBERS AND THE NUMBER PAD ━━━━
+   Up to four numbers under the character's name. The player picks them (c.keyNums = field ids; an empty list hides the strip).
+   Until then the app only shows what it is sure of by name (hit points, armor, then initiative, speed and the like) and
+   shows nothing at all when it finds neither hit points nor armor. */
+const SS_KN_MAX = 4;
+const SS_KN = {
+  hp: /^(hit points?|hps?|health|health points?|wounds?|wound points?|vitality|vitality points?|life|life points?)$/,
+  hpMax: /^(hit points? max(imum)?|max(imum)? hit points?|hp max(imum)?|max(imum)? hp|max(imum)? health|health max(imum)?|max(imum)? wounds?|wounds? max(imum)?)$/,
+  ac: /^(armou?r class|ac|armou?r rating|ar|armou?r|armou?r value|defen[cs]e|defen[cs]e rating|guard)$/,
+  more: [/^(initiative|init|initiative (bonus|modifier|mod))$/, /^(speed|walking speed|movement|move|movement rate|pace)$/, /^(sdc|structural damage capacity)$/, /^(ppe|isp|mana|magic points?|mp|spell points?|power points?|psi points?)$/, /^(sanity|sanity points?|stress|strain|corruption)$/, /^(luck|luck points?|fate|fate points?|hero points?|inspiration|bennies|momentum)$/, /^(spell save dc|passive perception|proficiency bonus)$/]
+};
+const SS_KN_NOT = /\b(ships?|vessel|starship|star|runner|vehicle|mech|drone|robot|mounts?|horse|steed|companions?|familiar|pets?|animal|beast|wolf|bear|crew|hirelings?|followers?|minions?|summon(s|ed)?|npcs?|wild shape|forms?|weapons?|attacks?|spells?|skills?|shields?|items?|gear|equipment|inventory|locations?|head|arms?|legs?|torso|logs?|level up|advancement|race|ancestry|feats?|enem(y|ies)|monsters?)\b/i;
+const SS_KN_SURE = /^\d{1,6}$|^[+\-\u2212]\d{1,3}$|^\d{1,4}\s?(ft|feet|m|meters|metres|squares|sq|hexes|yd|yds|yards|in|inches|["'])\.?$/i;   /* what the app may show by itself: a number, or a distance */
+const ssKnKey = x => x.s.id + "/" + x.f.id;   /* a field id is only unique inside its section */
+const ssKnFind = (all, key) => { const hit = all.find(x => ssKnKey(x) === key); if (hit) return hit; const id = String(key).split("/").pop(), m = all.filter(x => String(x.f.id) === id); return m.length === 1 ? m[0] : null; };   /* moved to another section: still found when there is only one */
+const ssKnName = f => { let s = String((f && f.label) || "").toLowerCase(); const br = s.match(/[([]([^)\]]*)[)\]]/); if (br && !/^\s*(h\.?p\.?s?|a\.?c\.?|a\.?r\.?|s\.?d\.?c\.?|current|now|total|points?|pts|normal|ranged\/melee)\s*$/.test(br[1])) return ""; s = s.replace(/\([^)]*\)|\[[^\]]*\]/g, " "); s = s.replace(/\./g, "").replace(/[^a-z0-9\u00c0-\uffff]+/g, " ").trim(); const t = s.replace(/\b(current|total|now)\b/g, " ").replace(/\s+/g, " ").trim(); return t || s; };
+/* what a value is: "max" (38 / 44), "num" (17, +2), "blank", "text" (short words and dice), or null when it can't be a key number */
+function ssKnKind(f) {
+  if (!f || !f.id || ssIsHeader(f) || ssIsTable(f) || typeof f.value === "boolean") return null;
+  const v = v76s(f.value).trim(); if (!v) return "blank"; if (v.length > 12 || v.indexOf("\n") >= 0) return null;
+  return v96CurMaxOk(f) ? "max" : v94Num(f) ? "num" : "text";
+}
+function ssKnAll(data) { const out = []; (data.sections || []).forEach((s, si) => ((s && s.fields) || []).forEach((f, fi) => { const k = ssKnKind(f); if (k) out.push({ f: f, si: si, fi: fi, k: k, s: s }); })); return out; }
+function ssKeyNums(data) {
+  try {
+    const all = ssKnAll(data);
+    if (Array.isArray(data.keyNums)) { if (!data.keyNums.length) return []; const got = data.keyNums.map(k => ssKnFind(all, k)).filter((x, i, a) => x && a.indexOf(x) === i).slice(0, SS_KN_MAX); if (got.length) return got; }
+    /* by itself: only from the character's own vitals, combat and identity pages, only plain numbers, and nothing at all when two places disagree */
+    const cat = buildGroups(data.sections, data.catOrder, data.groups, data).catOf || [];
+    const mine = all.filter(x => (cat[x.si] === "vitals" || cat[x.si] === "combat" || cat[x.si] === "identity") && !SS_KN_NOT.test(String(x.s.title || "")) && (x.k === "max" || SS_KN_SURE.test(v76s(x.f.value).trim())));
+    let unsure = false; const same = x => v76s(x.f.value).replace(/\s+/g, "");
+    const main = re => { const m = mine.filter(x => re.test(ssKnName(x.f)) && /^[-\u2212]?\d/.test(v76s(x.f.value).trim())); if (m.some(x => same(x) !== same(m[0]))) unsure = true; return m[0]; };
+    const hp = main(SS_KN.hp) || main(SS_KN.hpMax), ac = main(SS_KN.ac); if (unsure || (!hp && !ac)) return [];
+    const near = mine.filter(x => cat[x.si] !== "identity" || (hp && x.si === hp.si) || (ac && x.si === ac.si));
+    return [hp, ac].concat(SS_KN.more.map(re => near.find(x => re.test(ssKnName(x.f))))).filter((x, i, a) => x && a.indexOf(x) === i).slice(0, SS_KN_MAX);
+  } catch (_) { return []; }
+}
+/* the value after taking away, adding or setting n; null when it can't be done */
+function ssKnApply(f, how, n) {
+  const t = v76s(f.value).trim();
+  if (!t) return how === "set" ? String(n) : null;
+  const c = v96CurMaxOk(f);
+  if (c) { const r = how === "set" ? n : how === "less" ? Math.max(0, c.cur - n) : c.cur >= c.max ? c.cur : Math.min(c.max, c.cur + n), w = /^\s*\d+(\s*\/\s*)(\d+)\s*$/.exec(v76s(f.value)); return w ? r + w[1] + w[2] : r + " / " + c.max; }
+  const q = v94Num(f); if (!q) return null;
+  const r = how === "set" ? n : how === "less" ? q.n - n : q.n + n;
+  return r < 0 ? (q.sign === "\u2212" ? "\u2212" : "-") + Math.abs(r) : q.sign === "+" ? "+" + r : String(r);
+}
+/* a second tap that lands just after a sheet closed must not press what is underneath */
+function ssShield() { try { const d = document.createElement("div"); d.setAttribute("data-shield", "1"); d.style.cssText = "position:fixed;inset:0;z-index:2147483000;background:transparent;touch-action:none"; ["click", "mousedown", "touchstart", "touchend", "pointerdown"].forEach(n => d.addEventListener(n, e => { e.stopPropagation(); if (e.cancelable) e.preventDefault(); }, { passive: false })); document.body.appendChild(d); setTimeout(() => d.remove(), 420); } catch (_) {} }
+function SsSheet({ T, title, onClose, children, size }) {
+  useSsBack(true, onClose);
+  const box = useRef(null), t0 = useRef(Date.now());
+  useEffect(() => {
+    const was = document.activeElement; try { box.current && box.current.focus({ preventScroll: true }); } catch (_) {}
+    const k = e => { if (e.key === "Escape") { e.preventDefault(); onCloseRef.current(); return; } if (e.key !== "Tab" || !box.current) return; const q = [...box.current.querySelectorAll("button:not(:disabled),input")], i = q.indexOf(document.activeElement); if (q.length && (i < 0 || (e.shiftKey ? i === 0 : i === q.length - 1))) { e.preventDefault(); q[e.shiftKey ? q.length - 1 : 0].focus(); } };
+    document.addEventListener("keydown", k); return () => { document.removeEventListener("keydown", k); ssShield(); try { if (was && was.isConnected) was.focus({ preventScroll: true }); } catch (_) {} };
+  }, []);
+  const onCloseRef = useRef(onClose); onCloseRef.current = onClose;
+  return ReactDOM.createPortal(/*#__PURE__*/React.createElement("div", { onClick: () => { if (Date.now() - t0.current > 350) onClose(); }, style: { position: "fixed", inset: 0, zIndex: 1200, background: "rgba(0,0,0,0.6)", display: "flex", alignItems: "center", justifyContent: "center", padding: "calc(env(safe-area-inset-top,0px) + 10px) 12px calc(env(safe-area-inset-bottom,0px) + 10px)" } },
+    /*#__PURE__*/React.createElement("div", { ref: box, tabIndex: -1, role: "dialog", "aria-modal": "true", "aria-label": title, onClick: e => e.stopPropagation(), style: { width: "100%", maxWidth: size || 440, maxHeight: "100%", boxSizing: "border-box", display: "flex", flexDirection: "column", background: T.surface, border: T.frame || "2px solid " + T.borderLight, borderRadius: 18, boxShadow: T.surfaceShadow + ", 0 0 30px " + T.accentFaint, color: T.text, fontFamily: "'EB Garamond',Georgia,serif", outline: "none", overflow: "hidden" } }, children)), document.body);
+}
+const ssKnBtn = (T, gold) => ({ flex: "1 1 0", minWidth: 0, minHeight: 50, padding: "6px 4px", borderRadius: 12, border: gold ? "none" : "1px solid " + T.borderLight, background: gold ? T.metalGrad : "none", color: gold ? T.bg : T.text, fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: 14, lineHeight: 1.2, cursor: "pointer" });
+function NumPad({ T, f, onSave, onFull, onClose }) {
+  const [s, setS] = useState(""), n = s === "" ? null : parseInt(s, 10), blank = !v76s(f.value).trim(), done = useRef(false);
+  const key = d => { setS(p => d === "del" ? p.slice(0, -1) : (p === "0" ? "" : p).length >= 5 ? p : (p === "0" ? "" : p) + d); buzz(8); };
+  useEffect(() => { const k = e => { if (e.ctrlKey || e.metaKey || e.altKey) return; if (/^\d$/.test(e.key)) { e.preventDefault(); key(e.key); } else if (e.key === "Backspace") { e.preventDefault(); key("del"); } }; document.addEventListener("keydown", k); return () => document.removeEventListener("keydown", k); }, []);
+  const run = how => { if (done.current || n == null) return; const v = ssKnApply(f, how, n); if (v == null) return; done.current = true; buzz(15); onSave(v); };
+  const act = (how, label, gold) => { const v = n == null ? null : ssKnApply(f, how, n), off = v == null; return /*#__PURE__*/React.createElement("button", { key: how, onClick: off ? undefined : () => run(how), "aria-disabled": off ? "true" : undefined, "aria-label": label + (off ? "" : " " + n + ", makes " + v), className: "ss-press", style: Object.assign(ssKnBtn(T, gold), { minHeight: low ? 44 : 58, opacity: off ? 0.45 : 1, cursor: off ? "default" : "pointer" }) }, label, /*#__PURE__*/React.createElement("span", { style: { display: "block", fontFamily: "'EB Garamond',Georgia,serif", fontWeight: 600, fontSize: 14.5, marginTop: 2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } }, off ? "\u00a0" : v)); };
+  const [low, setLow] = useState(() => window.innerHeight < 520 && window.innerWidth > 560);
+  useEffect(() => { const r = () => setLow(window.innerHeight < 520 && window.innerWidth > 560); window.addEventListener("resize", r); return () => window.removeEventListener("resize", r); }, []);
+  const name = String(f.label || "").trim() || "This number", dig = d => /*#__PURE__*/React.createElement("button", { key: d, onClick: () => key(d), "aria-label": d === "del" ? "Erase last digit" : d, className: "ss-press", style: { minHeight: low ? 46 : 52, borderRadius: 12, border: "1px solid " + T.borderLight, background: T.cardGrad || T.accentFaint, color: T.text, fontFamily: "'EB Garamond',Georgia,serif", fontWeight: 600, fontSize: 24, cursor: "pointer", touchAction: "manipulation" } }, d === "del" ? "\u232b" : d);
+  return /*#__PURE__*/React.createElement(SsSheet, { T: T, title: "Change " + name, onClose: onClose, size: low ? 560 : 340 },
+    /*#__PURE__*/React.createElement("div", { style: { padding: "14px 16px 16px", overflowY: "auto" } },
+      /*#__PURE__*/React.createElement("div", { style: { textAlign: "center", fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: 16, color: T.accent, overflowWrap: "anywhere" } }, name),
+      /*#__PURE__*/React.createElement("div", { style: { display: "flex", alignItems: "baseline", justifyContent: "center", gap: 14, margin: "4px 0 10px", minHeight: 44 } },
+        /*#__PURE__*/React.createElement("span", { style: { fontSize: 20, color: T.textSoft || T.text } }, blank ? "Not set yet" : "Now " + v76s(f.value).trim()),
+        /*#__PURE__*/React.createElement("span", { role: "status", "aria-live": "polite", "aria-label": n == null ? "No number typed" : s, style: { fontSize: 36, fontWeight: 700, lineHeight: 1.1, minWidth: 40, textAlign: "center", color: T.text, borderBottom: "2px solid " + T.accent } }, s || "\u00a0")),
+      /*#__PURE__*/React.createElement("div", { style: low ? { display: "flex", gap: 14 } : null }, /*#__PURE__*/React.createElement("div", { style: { flex: "1 1 0", display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 8 } }, ["1", "2", "3", "4", "5", "6", "7", "8", "9"].map(dig),
+        /*#__PURE__*/React.createElement("button", { onClick: onFull, className: "ss-press", style: { minHeight: 52, padding: "4px 2px", borderRadius: 12, border: "1px solid " + T.borderLight, background: "none", color: T.textSoft || T.text, fontFamily: "'EB Garamond',Georgia,serif", fontWeight: 600, fontSize: 14.5, lineHeight: 1.15, cursor: "pointer" } }, "Edit name or text"), dig("0"), dig("del")),
+      /*#__PURE__*/React.createElement("div", { style: low ? { flex: "1 1 0", display: "flex", flexDirection: "column", gap: 8 } : null }, /*#__PURE__*/React.createElement("div", { style: low ? { flex: 1, display: "flex", flexDirection: "column", gap: 8 } : { display: "flex", gap: 8, marginTop: 12 } }, !blank && act("less", "Take away", true), !blank && act("more", "Add", true), act("set", "Set to", true)),
+      /*#__PURE__*/React.createElement("button", { onClick: onClose, className: "ss-press", style: Object.assign(ssKnBtn(T, false), { flex: "none", width: "100%", marginTop: low ? 0 : 8, minHeight: 46 }) }, "Cancel")))));
+}
+function KeyNumPicker({ T, data, onSave, onClose }) {
+  const all = ssKnAll(data), auto = ssKeyNums(data).map(ssKnKey), [ids, setIds] = useState(auto), [q, setQ] = useState("");
+  const low = v => String(v || "").toLowerCase(), show = all.filter(x => ids.indexOf(ssKnKey(x)) >= 0 || !q.trim() || low(x.f.label + " " + x.s.title).includes(low(q).trim())), full = ids.length >= SS_KN_MAX;
+  const tog = id => { setIds(p => p.indexOf(id) >= 0 ? p.filter(x => x !== id) : p.length >= SS_KN_MAX ? p : p.concat([id])); buzz(8); };
+  let sec = null; const rows = [];
+  show.forEach(x => {
+    if (x.s !== sec) { sec = x.s; rows.push(/*#__PURE__*/React.createElement("div", { key: "s" + x.si, style: { fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: 14, color: T.accent, padding: "14px 0 4px", overflowWrap: "anywhere" } }, String(x.s.title || "").trim() || "Section")); }
+    const at = ids.indexOf(ssKnKey(x)), off = at < 0 && full;
+    rows.push(/*#__PURE__*/React.createElement("button", { key: ssKnKey(x), role: "checkbox", "aria-checked": at >= 0 ? "true" : "false", "aria-disabled": off ? "true" : undefined, onClick: () => tog(ssKnKey(x)), style: { display: "flex", alignItems: "center", gap: 12, width: "100%", minHeight: 48, padding: "6px 2px", background: "none", border: "none", borderBottom: "1px solid " + T.accentFaint, color: T.text, opacity: off ? 0.5 : 1, fontFamily: "'EB Garamond',Georgia,serif", fontSize: 17, textAlign: "left", cursor: off ? "default" : "pointer" } },
+      /*#__PURE__*/React.createElement("span", { "aria-hidden": "true", style: { width: 26, height: 26, flex: "none", borderRadius: 7, boxSizing: "border-box", border: "2px solid " + T.accent, background: at >= 0 ? T.accent : "transparent", color: T.bg, display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700, fontSize: 16, lineHeight: 1 } }, at >= 0 ? at + 1 : ""),
+      /*#__PURE__*/React.createElement("span", { style: { flex: 1, minWidth: 0, overflowWrap: "anywhere" } }, String(x.f.label || "").trim() || "No name"),
+      /*#__PURE__*/React.createElement("span", { style: { flex: "none", fontWeight: 700 } }, v76s(x.f.value).trim() || "\u2013")));
+  });
+  return /*#__PURE__*/React.createElement(SsSheet, { T: T, title: "Key numbers", onClose: onClose },
+    /*#__PURE__*/React.createElement("div", { style: { padding: "16px 18px 10px", borderBottom: "1px solid " + T.borderLight } },
+      /*#__PURE__*/React.createElement("div", { style: { textAlign: "center", fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: 18, color: T.accent } }, "Key numbers"),
+      /*#__PURE__*/React.createElement("div", { role: "status", className: "smx-pretty", style: { textAlign: "center", fontSize: 15.5, lineHeight: 1.45, color: T.textSoft || T.text, marginTop: 4 } }, "Choose up to " + SS_KN_MAX + " to keep under your character's name.", /*#__PURE__*/React.createElement("div", { style: { fontWeight: 700 } }, ids.length + " of " + SS_KN_MAX + " chosen")),
+      all.length > 12 && /*#__PURE__*/React.createElement("input", { type: "search", value: q, onChange: e => setQ(e.target.value), placeholder: "Find a number", "aria-label": "Find a number", autoComplete: "off", style: { width: "100%", boxSizing: "border-box", minHeight: 46, marginTop: 10, padding: "8px 12px", borderRadius: 12, border: "1px solid " + T.borderLight, background: T.surface, color: T.text, fontFamily: "'EB Garamond',Georgia,serif", fontSize: 16 } })),
+    /*#__PURE__*/React.createElement("div", { style: { flex: 1, minHeight: 80, overflowY: "auto", overscrollBehavior: "contain", padding: "0 18px 12px" } }, rows.length ? rows : /*#__PURE__*/React.createElement("div", { className: "smx-pretty", style: { textAlign: "center", fontSize: 16, padding: "26px 0", color: T.textSoft || T.text } }, all.length ? "Nothing with that name." : "This character has no short values yet. Add a field such as Hit Points first.")),
+    /*#__PURE__*/React.createElement("div", { style: { padding: "12px 18px 16px", borderTop: "1px solid " + T.borderLight, display: "flex", flexDirection: "column", gap: 8 } },
+      /*#__PURE__*/React.createElement("button", { onClick: !ids.length && !auto.length ? onClose : () => onSave(ids), className: "ss-press", style: Object.assign(ssKnBtn(T, true), { flex: "none", width: "100%" }) }, ids.length ? "Show these" : auto.length ? "Hide the numbers" : "Not now"),
+      /*#__PURE__*/React.createElement("div", { style: { display: "flex", gap: 8 } }, /*#__PURE__*/React.createElement("button", { onClick: () => setIds([]), className: "ss-press", style: Object.assign(ssKnBtn(T, false), { minHeight: 46 }) }, "Clear all"), /*#__PURE__*/React.createElement("button", { onClick: onClose, className: "ss-press", style: Object.assign(ssKnBtn(T, false), { minHeight: 46 }) }, "Cancel"))));
+}
+function KeyNumStrip({ T, data, onTap, onChoose, hint }) {
+  const list = ssKeyNums(data); if (!list.length) return null;
+  const line = "1px solid " + T.borderLight;
+  return /*#__PURE__*/React.createElement("div", { className: "hub-col", style: { marginTop: 12 } },
+    /*#__PURE__*/React.createElement("div", { role: "group", "aria-label": "Key numbers", style: { display: "flex", alignItems: "stretch", background: T.cardGrad || T.surface, border: line, borderRadius: 14, boxShadow: T.cardShadow, overflow: "hidden" } },
+      list.map((x, i) => { const cm0 = v96CurMaxOk(x.f), v = cm0 ? v76s(x.f.value).replace(/\s+/g, "") : v76s(x.f.value).trim() || "\u2013", cm = cm0, nm = String(x.f.label || "").trim();
+        return /*#__PURE__*/React.createElement("button", { key: ssKnKey(x), onClick: () => onTap(x), className: "ss-press", "data-kn": x.f.id, "aria-label": nm + ", " + (v === "\u2013" ? "not set" : v) + (x.f.confidence === "low" ? ", needs a check" : "") + ". Tap to change", style: { flex: "1 1 0", minWidth: 0, minHeight: 74, padding: "9px 3px 8px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-start", background: "none", border: "none", borderLeft: i ? line : "none", cursor: "pointer", color: T.text, fontFamily: "'EB Garamond',Georgia,serif", touchAction: "manipulation" } },
+          /*#__PURE__*/React.createElement("span", { className: "v76-num", style: { fontWeight: 700, fontSize: v.length <= 5 ? "max(13px,min(23px,calc(13.5vw - 25.6px)))" : "max(11px,min(" + (v.length <= 7 ? 19 : 15) + "px," + Math.round(300 / v.length) / 10 + "vw))", lineHeight: "28px", whiteSpace: "nowrap", maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis" } }, v),
+          cm && /*#__PURE__*/React.createElement("span", { "aria-hidden": "true", style: { width: "70%", height: 4, borderRadius: 2, background: T.accentFaint, overflow: "hidden", margin: "1px 0 2px" } }, /*#__PURE__*/React.createElement("span", { style: { display: "block", height: "100%", width: Math.round(100 * Math.max(0, Math.min(1, cm.max > 0 ? cm.cur / cm.max : 1))) + "%", background: "linear-gradient(90deg," + (T.accentDim || T.accent) + "," + (T.accentBright || T.accent) + ")" } })),
+          /*#__PURE__*/React.createElement("span", { style: { fontSize: /[^\s-]{8}/.test(nm) ? "min(14px,3.45vw)" : 14, fontWeight: 600, lineHeight: 1.15, color: T.textSoft || T.text, textAlign: "center", maxWidth: "100%", overflow: "hidden", overflowWrap: "break-word", hyphens: "auto", display: "-webkit-box", WebkitBoxOrient: "vertical", WebkitLineClamp: 2 } }, nm, x.f.confidence === "low" && /*#__PURE__*/React.createElement("span", { title: "Needs a check", style: { color: T.yellow } }, " ?"))); }),
+      /*#__PURE__*/React.createElement("button", { onClick: onChoose, "aria-label": "Choose key numbers", className: "ss-press", style: { flex: "none", width: 36, background: "none", border: "none", borderLeft: line, cursor: "pointer", color: T.accent, fontSize: 21, fontWeight: 700, lineHeight: 1 } }, "\u22ee")),
+    hint && list.some(x => x.k !== "text") && /*#__PURE__*/React.createElement("div", { style: { textAlign: "center", fontSize: 14.5, color: T.textSoft || T.text, marginTop: 7 } }, "Tap a number to change it."));
+}
+
 function HubNav({
   T,
   onExport,
   onBackup,
+  onKeyNums,
   data,
   group,
   activeCat,
@@ -6378,15 +6498,6 @@ function HubNav({
         padding: "2px 16px 8px"
       }
     }, /*#__PURE__*/React.createElement("div", {
-      style: {
-        textAlign: "center",
-        fontSize: 12.5,   /* v94 (R4-10) */
-        color: T.textMuted,
-        letterSpacing: 1,
-        textTransform: "uppercase",
-        margin: "0 0 12px"
-      }
-    }, "Navigate"), /*#__PURE__*/React.createElement("div", {
       className: "v76-navgrid"
     }, cards.map((cat, i) => {
       if (cat.key === "__album") return /*#__PURE__*/React.createElement("div", Object.assign({ key: "__album" }, cell(i)), /*#__PURE__*/React.createElement("button", { onClick: () => setActiveCat("__album"), className: "ss-press v76-navcard", style: { display: "flex", alignItems: "center", gap: 12, textAlign: "left", width: "100%", background: T.cardGrad, border: `1px solid ${T.borderLight}`, borderLeft: `3px solid ${T.accent}`, borderRadius: "0 12px 12px 0", padding: "12px", cursor: "pointer", boxShadow: T.cardShadow } }, /*#__PURE__*/React.createElement("span", { style: { width: 42, height: 42, flex: "none", borderRadius: "50%", border: `1px solid ${T.borderLight}`, background: T.accentFaint, display: "flex", alignItems: "center", justifyContent: "center" } }, /*#__PURE__*/React.createElement(CatIcon, { name: "camera", size: 22, color: T.accent })), /*#__PURE__*/React.createElement("span", { style: { flex: 1, minWidth: 0 } }, /*#__PURE__*/React.createElement("span", { style: { display: "block", fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: 15, letterSpacing: 0.5, color: T.text } }, "Photo Album"), /*#__PURE__*/React.createElement("span", { style: { display: "block", fontSize: 12, color: T.textMuted, marginTop: 2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } }, "Battle maps, minis, character art"))));
@@ -6485,7 +6596,7 @@ function HubNav({
         style: { position: "absolute", top: "50%", right: 4, transform: "translateY(-50%)" }
       }));
     })), /*#__PURE__*/React.createElement("div", { className: "hub-acts" },
-      onAddScan && act("scan", "+ Add pages", onAddScan, "line", true),
+      onAddScan && act("scan", "+ Add pages", onAddScan, "line"), act("nums", "Key numbers", onKeyNums, undefined, !onAddScan),
       act("sec", "+ Add Section", onAddSection), act("grp", "+ Add Group", onAddGroup),
       act("exp", "Export / Share", onExport, "gold"), act("bak", "Backup file", onBackup)));
   }
@@ -8132,10 +8243,11 @@ function V76Body(props) {
       forceEdit: props.editKey === mk(fi), onClose: function () { props.setEditKey(null); }, T: T, noTranslate: true,
       style: Object.assign({ fontFamily: "'EB Garamond',Georgia,serif", fontWeight: 600, fontVariantNumeric: "lining-nums tabular-nums", color: T.text, borderBottom: "none", padding: 0 }, st || {}) });
   };
-  var tap = function (fi) { return function () { props.setEditField({ si: si, fi: fi }); }; };
+  var pad = function (fi) { var f = fields[fi]; return !!(v94Num(f) || v96CurMaxOk(f)); };   /* v127 (K23): a plain number opens the number pad */
+  var tap = function (fi) { return function () { props.setEditField({ si: si, fi: fi, pad: pad(fi), key: sec.id + "/" + (fields[fi] || {}).id }); }; };
   /* v77: rows and long-text fields open Edit Field too; taps on the ⋮, the check marker or any
      other control inside the row keep doing their own thing. */
-  var tapRow = function (fi) { return function (e) { try { var t = e && e.target; if (t && t.closest && t.closest('button,a,input,textarea,select,[role="button"]')) return; } catch (_) {} props.setEditField({ si: si, fi: fi }); }; };
+  var tapRow = function (fi) { return function (e) { try { var t = e && e.target; if (t && t.closest && t.closest('button,a,input,textarea,select,[role="button"]')) return; } catch (_) {} props.setEditField({ si: si, fi: fi, pad: pad(fi), key: sec.id + "/" + (fields[fi] || {}).id }); }; };
   var out = [];
   segs.forEach(function (sg) {
     var gkey = "v76_" + sg.t + "_" + sg.a;
@@ -9462,6 +9574,15 @@ function CharacterScreen({
       return n;
     });
   };
+  /* v127 (K22, K23): saved by the field's own id, so a change arriving meanwhile can't put the number in another field */
+  const saveNumber = (key, v) => {
+    setEditField(null); const at = ssKnFind(ssKnAll(data), key); if (!at) return;
+    const f = at.f, si = at.si, fi = at.fi, was = v76s(f.value).trim(); if (was === v) return;
+    updateField(si, fi, "value", v); if (!numHint) return void showToast((String(f.label || "").trim() || "Number") + (was ? ": " + was + " to " : ": ") + v, true);
+    try { localStorage.setItem("ss-seenNums", "1"); } catch (_) {} setNumHint(false); showToast((String(f.label || "").trim() || "Number") + (was ? ": " + was + " to " : ": ") + v, true);
+  };
+  const [numHint, setNumHint] = useState(() => { try { return !localStorage.getItem("ss-seenNums"); } catch (_) { return false; } });
+  const [pickNums, setPickNums] = useState(false);
   const updateFieldBoth = (si, fi, label, value) => {
     setData(p => {
       snap(p);
@@ -9635,6 +9756,8 @@ function CharacterScreen({
   const [renameCat, setRenameCat] = useState(null);
   const [renameGroup, setRenameGroup] = useState(null);
   const [editField, setEditField] = useState(null);
+  const padAt = editField && editField.pad ? ssKnFind(ssKnAll(data), editField.key) : null;
+  useEffect(() => { if (editField && editField.pad && !padAt) setEditField(null); }, [editField, !!padAt]);   /* the field is gone */
   const [exportPrompt, setExportPrompt] = useState(false);
   const askConfirm = (title, message, run, confirmLabel) => setConfirm({ title: title, message: message, confirmLabel: confirmLabel, run: () => { run(); setConfirm(null); } });
   const [toast, setToast] = useState(null);
@@ -9901,7 +10024,7 @@ function CharacterScreen({
       color: T.textSoft,
       lineHeight: 1.6
     }
-  }, /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", null, hb(T, "Double-check card"), ": Tap it if it appears, then \u2713 Looks right or \u270e Edit each flagged value. If we couldn't read a value, Fill it in or Leave blank."), /*#__PURE__*/React.createElement("div", null, hb(T, "Search this character\u2026"), ": Find any field, value, note, table row or dice tool. Tap a result to jump there; Back returns to your results."), /*#__PURE__*/React.createElement("div", null, hb(T, "Group cards"), ": Tap Combat, Skills or any card to open it. Back returns; swipe to change groups."), /*#__PURE__*/React.createElement("div", null, hb(T, "Tap to edit"), ": Tap a field to open its writing view. \u2713 Save keeps it; \u21b6 Undo steps back."), /*#__PURE__*/React.createElement("div", null, hb(T, "The \u22ee menu"), ": On any field, header, section or group: \u270e Edit, \u2191 Move up, \u2193 Move down. Edit renames titles."), /*#__PURE__*/React.createElement("div", null, hb(T, "Drag to reorder"), ": Press and hold a field or header, then drag it up or down within its section. Move up and Move down in the \u22ee menu still work."), /*#__PURE__*/React.createElement("div", null, hb(T, "Move or merge"), ": Fields use Move to section\u2026, sections Move to group\u2026, groups Merge into\u2026. Two sections with the same name can be joined. Delete always offers \u21b6 Undo."), /*#__PURE__*/React.createElement("div", null, hb(T, "Add fields and headers"), ": At a section's bottom, + Add Field or + Add Header (a titled divider)."), /*#__PURE__*/React.createElement("div", null, hb(T, "Add sections and groups"), ": On the hub, + Add Section adds a section; + Add Group makes your own group."), /*#__PURE__*/React.createElement("div", null, hb(T, "Tables"), ": Open a table's \u22ee \u2192 \u270e Edit, then + Add row or + Add column."), /*#__PURE__*/React.createElement("div", null, hb(T, "Portrait"), ": Tap Add a portrait, or Adjust/Replace Photo to drag, zoom or swap. \u2713 Done locks it."), /*#__PURE__*/React.createElement("div", null, hb(T, "Journal"), ": Keep session notes here. Add one after each game."), /*#__PURE__*/React.createElement("div", null, hb(T, "Photo Album"), ": + Add Photo keeps maps, minis and art. Needs a signed-in account; syncs across devices."), /*#__PURE__*/React.createElement("div", null, hb(T, "Dice Library & Calculator"), ": Rollers, cards, oracles, calculator. Tap one; \u2039 All Dice returns."), /*#__PURE__*/React.createElement("div", null, hb(T, "+ Add pages"), ": New pages arrive as fresh sections. Uses one Character Scan, up to 10 pages."), /*#__PURE__*/React.createElement("div", null, hb(T, "Export / Share"), ": \u2913 builds a polished PDF. Backup file saves a re-importable copy."), /*#__PURE__*/React.createElement("div", null, hb(T, "Retire"), ": On Home, tap ⋮ on a card, then Retire, to move a character to Fallen Heroes. Nothing is deleted; Restore brings it back."))), /*#__PURE__*/React.createElement("button", {
+  }, /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", null, hb(T, "Double-check card"), ": Tap it if it appears, then \u2713 Looks right or \u270e Edit each flagged value. If we couldn't read a value, Fill it in or Leave blank."), /*#__PURE__*/React.createElement("div", null, hb(T, "Search this character\u2026"), ": Find any field, value, note, table row or dice tool. Tap a result to jump there; Back returns to your results."), /*#__PURE__*/React.createElement("div", null, hb(T, "Group cards"), ": Tap Combat, Skills or any card to open it. Back returns; swipe to change groups."), /*#__PURE__*/React.createElement("div", null, hb(T, "Key numbers"), ": Up to four sit under the name. Tap one, type how much, then Take away, Add or Set to. Tap \u22ee beside them to choose which ones show, or to hide them."), /*#__PURE__*/React.createElement("div", null, hb(T, "Tap to edit"), ": Tap a number to open the number pad, or the small \u2212 and + to change it by one. Tap other fields to open their writing view. \u2713 Save keeps it; \u21b6 Undo steps back."), /*#__PURE__*/React.createElement("div", null, hb(T, "The \u22ee menu"), ": On any field, header, section or group: \u270e Edit, \u2191 Move up, \u2193 Move down. Edit renames titles."), /*#__PURE__*/React.createElement("div", null, hb(T, "Drag to reorder"), ": Press and hold a field or header, then drag it up or down within its section. Move up and Move down in the \u22ee menu still work."), /*#__PURE__*/React.createElement("div", null, hb(T, "Move or merge"), ": Fields use Move to section\u2026, sections Move to group\u2026, groups Merge into\u2026. Two sections with the same name can be joined. Delete always offers \u21b6 Undo."), /*#__PURE__*/React.createElement("div", null, hb(T, "Add fields and headers"), ": At a section's bottom, + Add Field or + Add Header (a titled divider)."), /*#__PURE__*/React.createElement("div", null, hb(T, "Add sections and groups"), ": On the hub, + Add Section adds a section; + Add Group makes your own group."), /*#__PURE__*/React.createElement("div", null, hb(T, "Tables"), ": Open a table's \u22ee \u2192 \u270e Edit, then + Add row or + Add column."), /*#__PURE__*/React.createElement("div", null, hb(T, "Portrait"), ": Tap Add a portrait, or Adjust/Replace Photo to drag, zoom or swap. \u2713 Done locks it."), /*#__PURE__*/React.createElement("div", null, hb(T, "Journal"), ": Keep session notes here. Add one after each game."), /*#__PURE__*/React.createElement("div", null, hb(T, "Photo Album"), ": + Add Photo keeps maps, minis and art. Needs a signed-in account; syncs across devices."), /*#__PURE__*/React.createElement("div", null, hb(T, "Dice Library & Calculator"), ": Rollers, cards, oracles, calculator. Tap one; \u2039 All Dice returns."), /*#__PURE__*/React.createElement("div", null, hb(T, "+ Add pages"), ": New pages arrive as fresh sections. Uses one Character Scan, up to 10 pages."), /*#__PURE__*/React.createElement("div", null, hb(T, "Export / Share"), ": \u2913 builds a polished PDF. Backup file saves a re-importable copy."), /*#__PURE__*/React.createElement("div", null, hb(T, "Retire"), ": On Home, tap ⋮ on a card, then Retire, to move a character to Fallen Heroes. Nothing is deleted; Restore brings it back."))), /*#__PURE__*/React.createElement("button", {
     onClick: () => setShowHelp(false),
     className: "ss-press",
     style: {
@@ -10151,7 +10274,9 @@ function CharacterScreen({
     T: T, title: "Rename group", initial: renameCat.current, onSave: name => renameCategory(renameCat.cat, name), onClose: () => setRenameCat(null)
   }), renameGroup && /*#__PURE__*/React.createElement(RenameModal, {
     T: T, title: "Rename item", initial: renameGroup.label, onSave: name => renameGroupLabel(renameGroup.si, renameGroup.label, name), onClose: () => setRenameGroup(null)
-  }), editField && /*#__PURE__*/React.createElement(FieldEditModal, {
+  }), editField && editField.pad ? (padAt ? /*#__PURE__*/React.createElement(NumPad, {
+    key: editField.key, T: T, f: padAt.f, onClose: () => setEditField(null), onFull: () => setEditField({ si: padAt.si, fi: padAt.fi }), onSave: v => saveNumber(editField.key, v)
+  }) : null) : editField && /*#__PURE__*/React.createElement(FieldEditModal, {
     T: T, data: data, si: editField.si, fi0: editField.fi, isHeader: !!editField.header, updateBoth: updateFieldBoth, moveField: moveField, moveToSection: (s, f) => setMoveItem({ si: s, fi: f }), onClose: () => setEditField(null)
   }), exportPrompt && /*#__PURE__*/React.createElement(ExportInfoDialog, {
     T: T, name: data.name, nNotes: (data.sessionNotes || []).filter(n => n && n.text).length, onConfirm: (dontShow, withJ) => { if (dontShow) store.set("ss_export_ok", true); setExportPrompt(false); exportSheet(withJ === true); }, onClose: () => setExportPrompt(false)
@@ -10170,7 +10295,7 @@ function CharacterScreen({
     key: activeCat === null ? "hub" : activeCat,
     className: "smx-page",
     style: {
-      padding: "30px 20px 20px",
+      padding: activeCat === null ? "20px 20px 14px" : "30px 20px 20px",
       display: "flex",
       flexDirection: "column",
       alignItems: "center",
@@ -10178,32 +10303,6 @@ function CharacterScreen({
       animation: (smxNav.current.back ? "smxCatBack" : "ssCatIn") + " 0.26s ease"
     }
   }, activeCat === null && /*#__PURE__*/React.createElement(React.Fragment, null, firstLook && !arrangeIntro && /*#__PURE__*/React.createElement(FirstLookCard, { T: T, onDone: doneFirstLook }) /* v95 (105a) */, /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "flex",
-      alignItems: "center",
-      gap: 10,
-      width: "70%",
-      margin: "0 auto 16px"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      flex: 1,
-      height: 1,
-      background: T.sectionRule
-    }
-  }), /*#__PURE__*/React.createElement("span", {
-    style: {
-      color: T.accent,
-      fontSize: 14,
-      opacity: 0.5
-    }
-  }, T.ornChar), /*#__PURE__*/React.createElement("div", {
-    style: {
-      flex: 1,
-      height: 1,
-      background: T.sectionRule
-    }
-  })), /*#__PURE__*/React.createElement("div", {
     className: "v76-portrait",
     style: { width: "100%" }
   }, /*#__PURE__*/React.createElement(AvatarEditor, {
@@ -10274,32 +10373,6 @@ function CharacterScreen({
       width: 5,
       height: 5
     }
-  })), /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "flex",
-      alignItems: "center",
-      gap: 10,
-      width: "50%",
-      margin: "14px auto"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      flex: 1,
-      height: 1,
-      background: T.sectionRule
-    }
-  }), /*#__PURE__*/React.createElement("span", {
-    style: {
-      color: T.accent,
-      fontSize: 10,
-      opacity: 0.4
-    }
-  }, T.ornChar), /*#__PURE__*/React.createElement("div", {
-    style: {
-      flex: 1,
-      height: 1,
-      background: T.sectionRule
-    }
   })), (() => {
     const si = data.sections.findIndex(s => s.id === "identity" || s.title.toLowerCase().includes("info"));
     if (si < 0) return null;
@@ -10329,13 +10402,13 @@ function CharacterScreen({
         lineHeight: 1.45
       }
     });
-  })(), activeCat === null && /*#__PURE__*/React.createElement("div", { className: "hub-col", style: { marginTop: 16, textAlign: "left" } }, /*#__PURE__*/React.createElement("div", { style: { position: "relative" } }, /*#__PURE__*/React.createElement("svg", { width: 19, height: 19, viewBox: "0 0 24 24", fill: "none", stroke: T.accent, strokeWidth: 2.2, "aria-hidden": true, style: { position: "absolute", left: 15, top: "50%", transform: "translateY(-50%)", pointerEvents: "none" } }, /*#__PURE__*/React.createElement("circle", { cx: 11, cy: 11, r: 7 }), /*#__PURE__*/React.createElement("line", { x1: 16.5, y1: 16.5, x2: 21, y2: 21 })), /*#__PURE__*/React.createElement("input", { value: query, onChange: function (e) { setQuery(e.target.value); }, placeholder: "Search this character…", style: { width: "100%", padding: "12px 40px 12px 44px", borderRadius: 12, border: `2px solid ${T.accent}`, background: T.accentFaint, color: T.text, fontSize: 15.5, boxSizing: "border-box", fontFamily: "'EB Garamond',Georgia,serif", boxShadow: `0 2px 12px rgba(0,0,0,0.18)` } }), query.trim() && /*#__PURE__*/React.createElement("button", { onClick: function () { setQuery(""); }, "aria-label": "Clear search", className: "smx-srch-x", style: { position: "absolute", right: 6, top: "50%", transform: "translateY(-50%)", width: 30, height: 30, borderRadius: "50%", border: "none", background: T.accentFaint, color: T.text, fontSize: 15, lineHeight: 1, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" } }, "✕")), _qRaw && /*#__PURE__*/React.createElement("div", { style: { marginTop: 8,   /* v94 (R4-06): the results panel opens with the first results, never as "0 results" */ border: `1px solid ${T.borderLight}`, borderRadius: 12, background: T.surface, overflow: "hidden" } }, /*#__PURE__*/React.createElement("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 8px 8px 12px", background: T.accentFaint, borderBottom: `1px solid ${T.accentFaint}` } }, /*#__PURE__*/React.createElement("span", { style: { fontSize: 12, color: T.accent, fontFamily: "'Cinzel',Georgia,serif", letterSpacing: ".5px" } }, searchResults.length + (_ssdlFieldResults.near && !_places.length && !_ssdlDiceHits.length ? (searchResults.length === 1 ? " close match" : " close matches") : (searchResults.length === 1 ? " result" : " results"))), /*#__PURE__*/React.createElement("button", { onClick: function () { setQuery(""); }, "aria-label": "Close search results", className: "ss-press smx-srch-close", style: { display: "flex", alignItems: "center", gap: 5, padding: "7px 14px", minHeight: 36, background: T.surface, border: `1px solid ${T.borderLight}`, borderRadius: 18, color: T.text, fontSize: 13, cursor: "pointer", fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700 } }, "✕ Close")), /*#__PURE__*/React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 6, padding: 8, maxHeight: "50vh", overflowY: "auto", overscrollBehavior: "contain" } }, searchResults.length === 0 ? /*#__PURE__*/React.createElement("div", { className: "smx-empty smx-empty-search", style: { padding: "10px", textAlign: "center", color: T.textMuted, fontSize: 14, fontStyle: "italic" } }, "No matches. Try fewer or different words") : searchResults.slice(0, allHits ? 400 : 40).map(function (r, idx) { return /*#__PURE__*/React.createElement("button", { key: idx, className: "ss-press", onClick: function () { openHit(r); }, style: { textAlign: "left", display: "block", width: "100%", padding: "10px 12px", background: T.surface, border: `1px solid ${T.accentFaint}`, borderRadius: 10, cursor: "pointer" } }, /*#__PURE__*/React.createElement("div", { style: { fontSize: 12, color: T.accent, textTransform: "uppercase", letterSpacing: ".5px", marginBottom: 2 } }, r.sectionTitle), /*#__PURE__*/React.createElement("div", { style: { fontSize: 14, color: T.text } }, hl(r.label), r.value != null && r.value !== "" ? /*#__PURE__*/React.createElement("span", { style: { color: T.textMuted } }, ": ") : null, r.value != null && r.value !== "" ? hl(r.value) : null)); }), !allHits && searchResults.length > 40 ? /*#__PURE__*/React.createElement("button", { onClick: function () { setAllHits(true); }, className: "ss-press", style: { minHeight: 44, borderRadius: 10, border: `1px solid ${T.borderLight}`, background: T.accentFaint, color: T.accent, fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: 13.5, cursor: "pointer" } }, searchResults.length > 400 ? "Show the first 400" : "Show all " + searchResults.length) : null))), activeCat === null && /*#__PURE__*/React.createElement("div", { className: "smx-quick hub-col" }, /*#__PURE__*/React.createElement("button", {
+  })(), activeCat === null && /*#__PURE__*/React.createElement(KeyNumStrip, { T: T, data: data, hint: numHint && !isFallen, onChoose: () => setPickNums(true), onTap: x => setEditField({ si: x.si, fi: x.fi, key: ssKnKey(x), pad: x.k !== "text" }) }), pickNums && /*#__PURE__*/React.createElement(KeyNumPicker, { T: T, data: data, onClose: () => setPickNums(false), onSave: ids => { setPickNums(false); if (JSON.stringify(ids) === JSON.stringify(ssKeyNums(data).map(ssKnKey)) && (ids.length || Array.isArray(data.keyNums))) return; setData(p => { snap(p); return { ...p, keyNums: ids }; }); showToast(ids.length ? "Key numbers saved" : "Key numbers hidden. Bring them back any time with Key numbers, near the bottom of this page.", true); } }), activeCat === null && /*#__PURE__*/React.createElement("div", { className: "hub-col", style: { marginTop: 12, textAlign: "left" } }, /*#__PURE__*/React.createElement("div", { style: { position: "relative" } }, /*#__PURE__*/React.createElement("svg", { width: 19, height: 19, viewBox: "0 0 24 24", fill: "none", stroke: T.accent, strokeWidth: 2.2, "aria-hidden": true, style: { position: "absolute", left: 15, top: "50%", transform: "translateY(-50%)", pointerEvents: "none" } }, /*#__PURE__*/React.createElement("circle", { cx: 11, cy: 11, r: 7 }), /*#__PURE__*/React.createElement("line", { x1: 16.5, y1: 16.5, x2: 21, y2: 21 })), /*#__PURE__*/React.createElement("input", { value: query, onChange: function (e) { setQuery(e.target.value); }, placeholder: "Search this character…", style: { width: "100%", padding: "12px 40px 12px 44px", borderRadius: 12, border: `2px solid ${T.accent}`, background: T.accentFaint, color: T.text, fontSize: 15.5, boxSizing: "border-box", fontFamily: "'EB Garamond',Georgia,serif", boxShadow: `0 2px 12px rgba(0,0,0,0.18)` } }), query.trim() && /*#__PURE__*/React.createElement("button", { onClick: function () { setQuery(""); }, "aria-label": "Clear search", className: "smx-srch-x", style: { position: "absolute", right: 6, top: "50%", transform: "translateY(-50%)", width: 30, height: 30, borderRadius: "50%", border: "none", background: T.accentFaint, color: T.text, fontSize: 15, lineHeight: 1, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" } }, "✕")), _qRaw && /*#__PURE__*/React.createElement("div", { style: { marginTop: 8,   /* v94 (R4-06): the results panel opens with the first results, never as "0 results" */ border: `1px solid ${T.borderLight}`, borderRadius: 12, background: T.surface, overflow: "hidden" } }, /*#__PURE__*/React.createElement("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 8px 8px 12px", background: T.accentFaint, borderBottom: `1px solid ${T.accentFaint}` } }, /*#__PURE__*/React.createElement("span", { style: { fontSize: 12, color: T.accent, fontFamily: "'Cinzel',Georgia,serif", letterSpacing: ".5px" } }, searchResults.length + (_ssdlFieldResults.near && !_places.length && !_ssdlDiceHits.length ? (searchResults.length === 1 ? " close match" : " close matches") : (searchResults.length === 1 ? " result" : " results"))), /*#__PURE__*/React.createElement("button", { onClick: function () { setQuery(""); }, "aria-label": "Close search results", className: "ss-press smx-srch-close", style: { display: "flex", alignItems: "center", gap: 5, padding: "7px 14px", minHeight: 36, background: T.surface, border: `1px solid ${T.borderLight}`, borderRadius: 18, color: T.text, fontSize: 13, cursor: "pointer", fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700 } }, "✕ Close")), /*#__PURE__*/React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 6, padding: 8, maxHeight: "50vh", overflowY: "auto", overscrollBehavior: "contain" } }, searchResults.length === 0 ? /*#__PURE__*/React.createElement("div", { className: "smx-empty smx-empty-search", style: { padding: "10px", textAlign: "center", color: T.textMuted, fontSize: 14, fontStyle: "italic" } }, "No matches. Try fewer or different words") : searchResults.slice(0, allHits ? 400 : 40).map(function (r, idx) { return /*#__PURE__*/React.createElement("button", { key: idx, className: "ss-press", onClick: function () { openHit(r); }, style: { textAlign: "left", display: "block", width: "100%", padding: "10px 12px", background: T.surface, border: `1px solid ${T.accentFaint}`, borderRadius: 10, cursor: "pointer" } }, /*#__PURE__*/React.createElement("div", { style: { fontSize: 12, color: T.accent, textTransform: "uppercase", letterSpacing: ".5px", marginBottom: 2 } }, r.sectionTitle), /*#__PURE__*/React.createElement("div", { style: { fontSize: 14, color: T.text } }, hl(r.label), r.value != null && r.value !== "" ? /*#__PURE__*/React.createElement("span", { style: { color: T.textMuted } }, ": ") : null, r.value != null && r.value !== "" ? hl(r.value) : null)); }), !allHits && searchResults.length > 40 ? /*#__PURE__*/React.createElement("button", { onClick: function () { setAllHits(true); }, className: "ss-press", style: { minHeight: 44, borderRadius: 10, border: `1px solid ${T.borderLight}`, background: T.accentFaint, color: T.accent, fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: 13.5, cursor: "pointer" } }, searchResults.length > 400 ? "Show the first 400" : "Show all " + searchResults.length) : null))), activeCat === null && /*#__PURE__*/React.createElement("div", { className: "smx-quick hub-col" }, /*#__PURE__*/React.createElement("button", {
     onClick: () => { ssdlPendingOpen = null; setActiveCat("__dice"); }, className: "ss-press",   /* v97: the Dice Library list, not the single-die roller */
     style: { display: "flex", alignItems: "center", justifyContent: "center", gap: 8, padding: "10px 8px", background: T.cardGrad || T.surface, border: `1px solid ${T.borderLight}`, borderRadius: 12, cursor: "pointer", boxShadow: T.cardShadow, color: T.text, fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: 14, letterSpacing: 0.4 }
   }, /*#__PURE__*/React.createElement("span", { "aria-hidden": "true", style: { display: "flex" }, dangerouslySetInnerHTML: { __html: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="' + T.accent + '" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5" fill="' + T.accent + '" stroke="none"/><circle cx="15.5" cy="8.5" r="1.5" fill="' + T.accent + '" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="' + T.accent + '" stroke="none"/><circle cx="8.5" cy="15.5" r="1.5" fill="' + T.accent + '" stroke="none"/><circle cx="15.5" cy="15.5" r="1.5" fill="' + T.accent + '" stroke="none"/></svg>' } }), "Dice"), /*#__PURE__*/React.createElement("button", {
     onClick: () => setActiveCat("journal"), className: "ss-press",
     style: { display: "flex", alignItems: "center", justifyContent: "center", gap: 8, padding: "10px 8px", background: T.cardGrad || T.surface, border: `1px solid ${T.borderLight}`, borderRadius: 12, cursor: "pointer", boxShadow: T.cardShadow, color: T.text, fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: 14, letterSpacing: 0.4 }
-  }, /*#__PURE__*/React.createElement(CatIcon, { name: "journal", size: 19, color: T.accent }), "Journal")), /*#__PURE__*/React.createElement(ScanCheck, {
+  }, /*#__PURE__*/React.createElement(CatIcon, { name: "journal", size: 19, color: T.accent }), "Journal")), lowConfCount > 0 && /*#__PURE__*/React.createElement(ScanCheck, {
     T: T,
     low: lowConfCount,
     totalFields: totalFields,
@@ -10377,25 +10450,7 @@ function CharacterScreen({
           background: "linear-gradient(90deg," + (T.accentDim || T.accent) + "," + (T.accentBright || T.accent) + ")" }
       })) : null);
     }));
-  })(), /*#__PURE__*/React.createElement("div", {
-    className: "v76-num",
-    style: {
-      fontFamily: "'EB Garamond',Georgia,serif",
-      fontVariant: "small-caps",
-      letterSpacing: ".14em",
-      fontSize: 12.5,
-      fontWeight: 600,
-      color: T.textMuted,
-      marginTop: 12
-    }
-  }, (function () {
-    /* v76: the scan date replaces "N fields \xB7 N sections" (counts moved to the cards). */
-    void totalFields;
-    var d = data.createdAt ? new Date(data.createdAt) : null;
-    if (!d || isNaN(d.getTime())) return "";   /* v117: no bare "Scanned" without a date */
-    try { return "Scanned " + d.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" }); }
-    catch (e) { return "Scanned " + d.toDateString(); }
-  })()))), /*#__PURE__*/React.createElement(HubNav, {
+  })(), null)), /*#__PURE__*/React.createElement(HubNav, {
     T: T,
     data: data,
     group: group,
@@ -10411,13 +10466,37 @@ function CharacterScreen({
     onDeleteCategory: delCategory,
     onRenameCategory: openRenameCategory,
     onMoveCategory: moveCategory,
-    onMergeCategory: openMergeCategory
+    onMergeCategory: openMergeCategory, onKeyNums: () => setPickNums(true)
   }), activeCat === null && /*#__PURE__*/React.createElement("div", {
     style: { width: "100%", maxWidth: 340, margin: "4px auto 0", padding: "0 0 calc(env(safe-area-inset-bottom, 0px) + 56px)", boxSizing: "border-box", display: "flex", flexDirection: "column", gap: 10 }
   }, /*#__PURE__*/React.createElement("div", {
     className: "smx-balance",
     style: { textAlign: "center", fontSize: 12.5, color: T.textMuted, opacity: 0.8, marginTop: 2, padding: "0 12px", lineHeight: 1.45 }
-  }, "Share or save a polished PDF, or back up this\u00a0character."), !isSample && /*#__PURE__*/React.createElement("button", {
+  }, "Share or save a polished PDF, or back up this\u00a0character."), lowConfCount === 0 && /*#__PURE__*/React.createElement("div", { style: { position: "relative", left: -4, margin: "0 auto", width: "min(332px, 100vw - 62px)" } }, /*#__PURE__*/React.createElement(ScanCheck, {
+    T: T,
+    low: lowConfCount,
+    totalFields: totalFields,
+    secCount: data.sections.length,
+    onOpen: () => { verifyTotalRef.current = lowConfCount; setShowVerify(true); }
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "v76-num",
+    style: {
+      fontFamily: "'EB Garamond',Georgia,serif",
+      fontVariant: "small-caps",
+      letterSpacing: ".14em",
+      fontSize: 14,
+      fontWeight: 600,
+      color: T.textMuted,
+      textAlign: "center", marginTop: 6
+    }
+  }, (function () {
+    /* v76: the scan date replaces "N fields \xB7 N sections" (counts moved to the cards). */
+    void totalFields;
+    var d = data.createdAt ? new Date(data.createdAt) : null;
+    if (!d || isNaN(d.getTime())) return "";   /* v117: no bare "Scanned" without a date */
+    try { return "Scanned " + d.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" }); }
+    catch (e) { return "Scanned " + d.toDateString(); }
+  })()), !isSample && /*#__PURE__*/React.createElement("button", {
     onClick: () => setReportOpen(true), className: "ss-press",
     style: { display: "block", margin: "2px auto 0", minHeight: 44, padding: "8px 14px", background: "none", border: "none", color: T.textMuted, fontSize: 13.5, textDecoration: "underline", cursor: "pointer" }
   }, "Report a scan problem")), mergeAsk && /*#__PURE__*/React.createElement(SsNoticeSheet, {   /* v94 (P3-10) */
