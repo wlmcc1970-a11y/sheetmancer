@@ -3,7 +3,7 @@
 <head>
 <style>html{background:#0A0A0C}</style>
 <style>:root{--fb-accent:#8a6a2f;--fb-accent-ink:#ffffff}</style>
-<script>window.SS_BUILD='v128';window.DIGIRUNE_FEEDBACK={app:'Sheetmancer',version:'build '+window.SS_BUILD,endpoint:'https://digirune-feedback.will-6d6.workers.dev/report',siteKey:'0x4AAAAAAFW88K0K9FyRmEzA',fallbackEmail:'will@digirunestudios.com',aiNotice:'I understand my note may be read with help from an AI service (Anthropic).'};</script>
+<script>window.SS_BUILD='v129';window.DIGIRUNE_FEEDBACK={app:'Sheetmancer',version:'build '+window.SS_BUILD,endpoint:'https://digirune-feedback.will-6d6.workers.dev/report',siteKey:'0x4AAAAAAFW88K0K9FyRmEzA',fallbackEmail:'will@digirunestudios.com',aiNotice:'I understand my note may be read with help from an AI service (Anthropic).'};</script>
 <script src="digirune-feedback.js?v=89"></script>
 
 <!-- Sheetmancer (formerly SheetSnap) v1.1.0-chassis — DigiRune Studios. Self-contained PWA: precompiled React (no Babel/CDN), data-URI manifest + icons, offline service worker (sw-v1.js), install prompt, safe-area + back-button. Built 2026-06-06. -->
@@ -1101,6 +1101,48 @@ html[data-smx-theme="candlelit"] .v94-onmetal{text-shadow:0 0 1px rgba(255,240,1
 .smx-pretty,.smx-pretty>*{text-wrap:pretty}
 .smx-quick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;width:100%;max-width:360px;margin:12px auto 0}
 .smx-quick>button{min-height:48px}
+</style>
+<style id="smx-arrive">
+/* v129 (K20): the arrival. Every rule below is the END picture; the animations only lead up to it, so skipping is just "no animation". */
+.ar{position:fixed;inset:0;z-index:100650;overflow:hidden auto;overscroll-behavior:contain;outline:none;-webkit-user-select:none;user-select:none;font-family:'EB Garamond',Georgia,serif}
+.ar-in{position:relative;z-index:2;min-height:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;overflow:hidden;padding:calc(env(safe-area-inset-top,0px) + 20px) 20px calc(env(safe-area-inset-bottom,0px) + 20px);text-align:center}
+.ar-left{position:relative;flex:none;width:min(210px,26vh)}
+.ar-card,.ar-flip{width:100%;aspect-ratio:3/4}
+.ar-card{position:relative;z-index:1;-webkit-perspective:900px;perspective:900px}
+.ar-br{opacity:0}
+.ar-ghost{position:absolute!important;z-index:1!important;pointer-events:none}
+.ar-flip{position:relative;transform-style:preserve-3d;-webkit-transform-style:preserve-3d}
+.ar-face{position:absolute;inset:0;box-sizing:border-box;overflow:hidden;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.ar-page{transform:rotateY(180deg);border-radius:10px}
+.ar-light{position:absolute;left:50%;top:50%;width:340%;aspect-ratio:1;margin:-170% 0 0 -170%;border-radius:50%;opacity:.55;pointer-events:none}
+.ar-motes{position:absolute;inset:0;pointer-events:none;z-index:2}
+.ar-motes i{position:absolute;bottom:8%;border-radius:50%;opacity:0}
+.ar-right{position:relative;width:100%;max-width:400px}
+.ar-strip .hub-col{width:100%!important}
+.ar-btns{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+@media (max-height:519px) and (min-width:560px){.ar-in{flex-direction:row;gap:34px}.ar-left{width:min(210px,44vh)}.ar-btns{flex-direction:row;margin-top:12px}.ar-btns>button{flex:1 1 0;min-width:0}}
+@media (min-width:700px) and (min-height:900px){.ar-left{width:270px}}
+.ar:not(.ar-done) .ar-card{animation:arFly 1s cubic-bezier(.3,.7,.2,1) both}
+.ar:not(.ar-done) .ar-flip{animation:arFlip 1.05s .85s cubic-bezier(.55,.05,.2,1) both}
+.ar:not(.ar-done) .ar-page{animation:arPage 1s cubic-bezier(.3,.7,.2,1) both}
+.ar:not(.ar-done) .ar-br{animation:arBr .5s ease-out both}
+.ar .ar-ghost{animation:arGone .4s .05s ease-out both!important}
+.ar-nopic:not(.ar-done) .ar-card{animation:arUp .8s .3s cubic-bezier(.2,.8,.3,1) both}
+.ar-nopic:not(.ar-done) .ar-flip{animation:none}
+.ar:not(.ar-done) .ar-light{animation:arLight 2.2s .25s ease-out both}
+.ar:not(.ar-done) .ar-motes i{animation:arMote 1.5s ease-out both}
+.ar:not(.ar-done) .ar-ink{animation:arInk .42s ease-out both}
+.ar:not(.ar-done) .ar-up{animation:arUp .5s cubic-bezier(.2,.8,.3,1) both}
+.ar:not(.ar-go):not(.ar-done) *{animation-play-state:paused!important}
+@keyframes arFly{from{transform:translate(var(--x,0px),var(--y,24px)) scale(var(--s,.96))}to{transform:none}}
+@keyframes arPage{from{top:4.3%;bottom:4.3%}to{top:0;bottom:0}}
+@keyframes arBr{from{opacity:1}to{opacity:0}}
+@keyframes arGone{from{opacity:1}to{opacity:0}}
+@keyframes arFlip{from{transform:rotateY(-180deg)}to{transform:none}}
+@keyframes arLight{from{opacity:0;transform:scale(.3)}45%{opacity:1;transform:scale(1.05)}to{opacity:.55;transform:none}}
+@keyframes arMote{from{opacity:0;transform:none}25%{opacity:.95}to{opacity:0;transform:translateY(-190px)}}
+@keyframes arInk{from{opacity:0;filter:brightness(2.4)}to{opacity:1;filter:none}}
+@keyframes arUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 </style>
 <style id="smx-textsize">
 /* v128 (K32): the smallest phones. Larger text there goes to the reading, and the tight bars and card titles stay as they are. */
@@ -4201,7 +4243,7 @@ function PortraitPic({ c, ct, big }) {
   const img = typeof c.avatarImg === "string" && c.avatarImg ? c.avatarImg : null;
   const seen = e => { const im = e.currentTarget; if (im.naturalWidth > 0 && im.naturalHeight > 0) setNat({ img: img, w: im.naturalWidth, h: im.naturalHeight }); };
   if (!img || broke === img) return /*#__PURE__*/React.createElement("div", { "aria-hidden": "true", style: { position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", paddingBottom: big ? 0 : "62%", background: "radial-gradient(ellipse 90% 60% at 50% 27%," + ct.accentFaint + ",transparent 75%)" } },
-    /*#__PURE__*/React.createElement("div", { style: { width: big ? "62%" : "36%", aspectRatio: "1", borderRadius: "50%", border: "2px solid " + ct.accent, boxShadow: "inset 0 0 0 4px " + ct.surface + ",inset 0 0 0 5px " + ct.accent + ",0 0 22px " + ct.accentFaint, background: "linear-gradient(150deg," + ct.surface + "," + ct.accentFaint + ")", display: "flex", alignItems: "center", justifyContent: "center", color: ct.accent, fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: big ? 34 : 24, lineHeight: 1 } }, ssInitial(c.name)));
+    /*#__PURE__*/React.createElement("div", { style: { width: big ? "62%" : "36%", aspectRatio: "1", borderRadius: "50%", border: "2px solid " + ct.accent, boxShadow: "inset 0 0 0 4px " + ct.surface + ",inset 0 0 0 5px " + ct.accent + ",0 0 22px " + ct.accentFaint, background: "linear-gradient(150deg," + ct.surface + "," + ct.accentFaint + ")", display: "flex", alignItems: "center", justifyContent: "center", color: ct.accent, fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: typeof big === "number" ? big : big ? 34 : 24, lineHeight: 1 } }, ssInitial(c.name)));
   let box = null; const f0 = ssFitOf(c), pan = c.avatarPan || {};
   /* a picture the player never framed fills the card, a little above the middle, where faces are */
   if (f0 ? f0.z === 1 && !f0.x && !f0.y : (c.avatarZoom || 1) === 1 && !pan.x && !pan.y) box = { inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 15%" };
@@ -5650,7 +5692,7 @@ function ProcessingScreen({
     }
   }, "Back to my pages")); }
   return /*#__PURE__*/React.createElement("div", {
-    style: {
+    "data-scanscreen": 1, style: {
       position: "fixed",
       inset: 0,
       zIndex: 6,
@@ -5672,11 +5714,11 @@ function ProcessingScreen({
   }, /*#__PURE__*/React.createElement(Logo, {
     T: T,
     size: 30
-  }), images && images[0] && images[0].dataUrl && elapsed < 120 ? /*#__PURE__*/React.createElement("div", {
-    style: {
+  }), images && images[0] && images[0].dataUrl && (elapsed < 120 || window.innerHeight >= 760) ? /*#__PURE__*/React.createElement("div", {
+    "data-scanpage": 1, style: {
       position: "relative",
-      width: 200,
-      height: 244,
+      width: elapsed < 120 ? 200 : 118,
+      height: elapsed < 120 ? 244 : 144,
       borderRadius: 10,
       overflow: "hidden",
       border: `1px solid ${T.borderLight}`,
@@ -6483,7 +6525,7 @@ function KeyNumPicker({ T, data, onSave, onClose }) {
       /*#__PURE__*/React.createElement("button", { onClick: !ids.length && !auto.length ? onClose : () => onSave(ids), className: "ss-press", style: Object.assign(ssKnBtn(T, true), { flex: "none", width: "100%" }) }, ids.length ? "Show these" : auto.length ? "Hide the numbers" : "Not now"),
       /*#__PURE__*/React.createElement("div", { style: { display: "flex", gap: 8 } }, /*#__PURE__*/React.createElement("button", { onClick: () => setIds([]), className: "ss-press", style: Object.assign(ssKnBtn(T, false), { minHeight: 46 }) }, "Clear all"), /*#__PURE__*/React.createElement("button", { onClick: onClose, className: "ss-press", style: Object.assign(ssKnBtn(T, false), { minHeight: 46 }) }, "Cancel"))));
 }
-function KeyNumStrip({ T, data, onTap, onChoose, hint }) {
+function KeyNumStrip({ T, data, onTap, onChoose, hint, still }) {   /* still: the same numbers, only to look at (the arrival) */
   const list = ssKeyNums(data), line = "1px solid " + T.borderLight;
   if (!list.length) return Array.isArray(data.keyNums) || !onChoose || !ssKnAll(data).some(x => x.k === "num" || x.k === "max") ? null : /*#__PURE__*/React.createElement("div", { className: "hub-col", style: { marginTop: 12 } },   /* the player hid them: stays hidden */
     /*#__PURE__*/React.createElement("button", { onClick: onChoose, "data-kn-add": "1", className: "ss-press", style: { width: "100%", minHeight: 62, padding: "8px 12px", borderRadius: 14, border: line, background: T.cardGrad || T.surface, boxShadow: T.cardShadow, cursor: "pointer", color: T.text, fontFamily: "'EB Garamond',Georgia,serif", textAlign: "center" } },
@@ -6492,11 +6534,11 @@ function KeyNumStrip({ T, data, onTap, onChoose, hint }) {
   return /*#__PURE__*/React.createElement("div", { className: "hub-col", style: { marginTop: 12 } },
     /*#__PURE__*/React.createElement("div", { role: "group", "aria-label": "Key numbers", style: { display: "flex", alignItems: "stretch", background: T.cardGrad || T.surface, border: line, borderRadius: 14, boxShadow: T.cardShadow, overflow: "hidden" } },
       list.map((x, i) => { const cm0 = v96CurMaxOk(x.f), v = cm0 ? v76s(x.f.value).replace(/\s+/g, "") : v76s(x.f.value).trim() || "\u2013", cm = cm0, nm = String(x.f.label || "").trim();
-        return /*#__PURE__*/React.createElement("button", { key: ssKnKey(x), onClick: () => onTap(x), className: "ss-press", "data-kn": x.f.id, "aria-label": nm + ", " + (v === "\u2013" ? "not set" : v) + (x.f.confidence === "low" ? ", needs a check" : "") + ". Tap to change", style: { flex: "1 1 0", minWidth: 0, minHeight: 74, padding: "9px 3px 8px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-start", background: "none", border: "none", borderLeft: i ? line : "none", cursor: "pointer", color: T.text, fontFamily: "'EB Garamond',Georgia,serif", touchAction: "manipulation" } },
+        return /*#__PURE__*/React.createElement(still ? "div" : "button", { key: ssKnKey(x), onClick: still ? undefined : () => onTap(x), className: still ? undefined : "ss-press", "data-kn": still ? undefined : x.f.id, "aria-label": nm + ", " + (v === "\u2013" ? "not set" : v) + (x.f.confidence === "low" ? ", needs a check" : "") + (still ? "" : ". Tap to change"), role: still ? "text" : undefined, style: { flex: "1 1 0", boxSizing: "border-box", minWidth: 0, minHeight: 74, padding: "9px 3px 8px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-start", background: "none", border: "none", borderLeft: i ? line : "none", cursor: still ? "inherit" : "pointer", color: T.text, fontFamily: "'EB Garamond',Georgia,serif", touchAction: "manipulation" } },
           /*#__PURE__*/React.createElement("span", { className: "v76-num", style: { fontWeight: 700, fontSize: v.length <= 5 ? "calc(max(13px,min(23px,calc(13.5vw - 25.6px))) + var(--fk,0px))" : "calc(max(11px,min(" + (v.length <= 7 ? 19 : 15) + "px," + Math.round(300 / v.length) / 10 + "vw)) + var(--fw,0px))", lineHeight: "28px", whiteSpace: "nowrap", maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis" } }, v),
           cm && /*#__PURE__*/React.createElement("span", { "aria-hidden": "true", style: { width: "70%", height: 4, borderRadius: 2, background: T.accentFaint, overflow: "hidden", margin: "1px 0 2px" } }, /*#__PURE__*/React.createElement("span", { style: { display: "block", height: "100%", width: Math.round(100 * Math.max(0, Math.min(1, cm.max > 0 ? cm.cur / cm.max : 1))) + "%", background: "linear-gradient(90deg," + (T.accentDim || T.accent) + "," + (T.accentBright || T.accent) + ")" } })),
           /*#__PURE__*/React.createElement("span", { style: { fontSize: /[^\s-]{8}/.test(nm) ? "calc(min(14px,3.45vw) + var(--fw,0px))" : "calc(14px + var(--fk,0px))", fontWeight: 600, lineHeight: 1.15, color: T.textSoft || T.text, textAlign: "center", maxWidth: "100%", overflow: "hidden", overflowWrap: "break-word", hyphens: "auto", display: "-webkit-box", WebkitBoxOrient: "vertical", WebkitLineClamp: 2 } }, nm, x.f.confidence === "low" && /*#__PURE__*/React.createElement("span", { title: "Needs a check", style: { color: T.yellow } }, " ?"))); }),
-      /*#__PURE__*/React.createElement("button", { onClick: onChoose, "aria-label": "Choose key numbers", className: "ss-press", style: { flex: "none", width: 36, background: "none", border: "none", borderLeft: line, cursor: "pointer", color: T.accent, fontSize: "calc(21px + var(--fa,0px))", fontWeight: 700, lineHeight: 1 } }, "\u22ee")),
+      !still && /*#__PURE__*/React.createElement("button", { onClick: onChoose, "aria-label": "Choose key numbers", className: "ss-press", style: { flex: "none", width: 36, background: "none", border: "none", borderLeft: line, cursor: "pointer", color: T.accent, fontSize: "calc(21px + var(--fa,0px))", fontWeight: 700, lineHeight: 1 } }, "\u22ee")),
     hint && list.some(x => x.k !== "text") && /*#__PURE__*/React.createElement("div", { className: "smx-balance", style: { textAlign: "center", fontSize: "calc(14.5px + var(--fa,0px))", color: T.textSoft || T.text, marginTop: 7 } }, "Tap a number to change it, or \u22ee to pick others."));
 }
 
@@ -8801,42 +8843,63 @@ function Toast({
   }, "↶ Undo"));
 }
 
-function ArrangeIntroModal({ T, onClose, onHelp, lowCount, onCheck }) {
-  useSsBack(true, onClose);
-  const B = (hero, head, body) => /*#__PURE__*/React.createElement("div", {
-    style: { background: T.cardGrad || ("linear-gradient(158deg," + T.surface + "," + T.accentFaint + ")"), border: "1px solid " + T.borderLight, borderLeft: (hero ? "4px" : "3px") + " solid " + T.accent, borderRadius: "0 11px 11px 0", padding: "11px 13px", margin: "0 0 10px", boxShadow: hero ? ("0 2px 7px " + T.accentFaint) : "none" }
-  }, /*#__PURE__*/React.createElement("span", {
-    style: { fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: "calc(14px + var(--fa,0px))", color: T.accent }
-  }, head), /*#__PURE__*/React.createElement("span", {
-    className: "smx-pretty", style: { fontSize: "calc(14px + var(--fa,0px))", lineHeight: 1.5, color: T.text }
-  }, body));
-  return /*#__PURE__*/React.createElement("div", {
-    "data-ss-cover": 1,
-    onClick: onClose,
-    style: { position: "fixed", inset: 0, background: "rgba(0,0,0,0.72)", zIndex: 100650, display: "flex", alignItems: "center", justifyContent: "center", padding: 20, overflowY: "auto", overscrollBehavior: "contain" }
-  }, /*#__PURE__*/React.createElement("div", {
-    onClick: e => e.stopPropagation(),
-    style: { background: T.surface, border: T.frame || ("2px solid " + T.borderLight), borderRadius: 16, padding: "22px 20px 18px", maxWidth: 340, width: "100%", maxHeight: "88vh", overflowY: "auto", overscrollBehavior: "contain", boxShadow: (T.surfaceShadow || "") + ", 0 0 30px " + T.accentFaint }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: { textAlign: "center", color: T.nameColor || T.accent, fontSize: "calc(20px + var(--fa,0px))", lineHeight: 1, margin: "0 0 8px" }
-  }, T.ornChar || "❖"), /*#__PURE__*/React.createElement("div", {
-    style: { fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: "calc(19px + var(--fa,0px))", lineHeight: 1.35, color: T.accent, textAlign: "center", letterSpacing: 0.3 }
-  }, "Your character’s ready"), /*#__PURE__*/React.createElement("div", {
-    style: { fontSize: "calc(15px + var(--fa,0px))", lineHeight: 1.5, color: T.textSoft, textAlign: "center", margin: "4px 0 18px" }
-  }, /*#__PURE__*/React.createElement("span", { className: "smx-pretty", style: { display: "block" } }, "Sheetmancer sorted it into groups, and it’s all yours to arrange.")), B(true, "Look through every card first.", " If something looks missing, it’s almost always filed under a different group."), B(false, "Grouped its way, not yours?", " Totally normal. Anything here can be moved, renamed, or merged."), B(false, "Tap the “⋮” on any section.", " Rename it, move it up or down, or send it to another group."), /*#__PURE__*/React.createElement("button", {
-    onClick: lowCount > 0 ? onCheck : onClose, className: "ss-press",
-    style: { width: "100%", minHeight: 48, padding: 14, borderRadius: 12, border: "none", cursor: "pointer", background: T.metalGrad, color: T.bg, fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: "calc(15px + var(--fa,0px))", letterSpacing: 0.4, margin: "6px 0 10px", boxShadow: "0 3px 14px " + T.accentFaint }
-  }, lowCount > 0 ? "Check " + lowCount + (lowCount === 1 ? " value now" : " values now") : "Got it"), lowCount > 0 && /*#__PURE__*/React.createElement("button", {
-    onClick: onClose, className: "ss-press",
-    style: { width: "100%", minHeight: 44, padding: 12, borderRadius: 12, border: "1px solid " + T.borderLight, background: "none", color: T.text, fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: "calc(14px + var(--fa,0px))", letterSpacing: 0.3, cursor: "pointer", marginBottom: 10 }
-  }, "Look around first"), /*#__PURE__*/React.createElement("button", {
-    onClick: onHelp, className: "ss-press",
-    style: { width: "100%", padding: 12, borderRadius: 12, border: "1px solid " + T.borderLight, background: "none", color: T.text, fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: "calc(14px + var(--fa,0px))", letterSpacing: 0.3, cursor: "pointer", marginBottom: 14 }
-  }, "Open the character guide →"), /*#__PURE__*/React.createElement("div", {
-    style: { display: "flex", alignItems: "center", justifyContent: "center", gap: 6, fontSize: "calc(12.5px + var(--fa,0px))", lineHeight: 1.45, color: T.textMuted, textAlign: "center" }
-  }, /*#__PURE__*/React.createElement("span", {
-    style: { display: "inline-flex", alignItems: "center", justifyContent: "center", width: 17, height: 17, borderRadius: "50%", background: T.metalGrad, color: T.bg, fontFamily: "'Cinzel',Georgia,serif", fontWeight: 900, fontSize: 10, flexShrink: 0 }
-  }, "?"), /*#__PURE__*/React.createElement("span", null, "Need more help? Tap the ", /*#__PURE__*/React.createElement("b", { style: { color: T.accent } }, "?"), " at the top of any character for the full guide."))));
+/* ━━━━ v129 (K20): A CHARACTER ARRIVES ━━━━
+   Shown once, right after a scan made a new character. It is already saved: this is only a cover over its own page.
+   The page that was being read stays where it was, a light comes up, it turns over into the character's card, the name
+   writes itself, the key numbers land. A tap skips to the end; with reduced motion only the end is shown. */
+function ssReadCount(c) {   /* how many values the scan filled in: fields and table boxes, never headers or blanks */
+  let n = 0; const has = v => { const s = String(v == null ? "" : v).trim(); return !!s && s !== "\u2013" && s !== "-" && !/^\(couldn't read this\)$/i.test(s) && !ssCellUnread(s); };
+  ((c && c.sections) || []).forEach(s => ((s && s.fields) || []).forEach(f => { if (!f || ssIsHeader(f)) return; if (ssIsTable(f)) (f.rows || []).forEach(r => (Array.isArray(r) ? r : []).forEach(x => { if (has(x)) n++; })); else if (has(v76s(f.value))) n++; }));
+  return n;
+}
+function ssMeet(name) {   /* the gold button: "Meet Tamsin", "Meet Dame Hollis"; long or missing names get plain words */
+  const w = String(name || "").replace(/^\s*unnamed( character)?\s*$/i, "").trim().split(/\s+/).filter(Boolean); if (!w.length) return "Meet your character";
+  const t = /^(the|a|an|sir|dame|lord|lady|king|queen|prince|princess|captain|capt\.?|commander|major|colonel|general|sergeant|sgt\.?|lieutenant|lt\.?|brother|sister|father|mother|old|big|little|dr\.?|doctor|professor|prof\.?|mr\.?|mrs\.?|ms\.?|miss|master|mistress|baron|baroness|count|countess|duke|duchess|saint|st\.?|van|von|de|el|al)$/i;
+  let i = 0; while (i < w.length - 1 && i < 2 && t.test(w[i])) i++;
+  const s = w.slice(0, i + 1).join(" ").replace(/[,;:]+$/, ""); return s.length > 16 || !/\p{L}/u.test(s) ? "Meet your character" : "Meet " + s;
+}
+const ssStill = () => { try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (_) { return false; } };
+let ssArrivedCid = null;   /* the one whose arrival has already played: a screen drawn again (a sync, another copy) shows only its end */
+function ArrivalReveal({ T, data, from, lowCount, onMeet, onCheck }) {
+  const [go, setGo] = useState(false), [done, setDone] = useState(() => ssStill() || (!!data.cid && ssArrivedCid === data.cid)), doneAt = useRef(0), card = useRef(null), gold = useRef(null), box = useRef(null), left = useRef(false);
+  const leave = f => { if (left.current) return; left.current = true; f(); };
+  const [armed, setArmed] = useState(false); useEffect(() => { setArmed(true); }, []);   /* after the screen has made its own Back step, so no press is ever lost */
+  useSsBack(armed, () => leave(onMeet));
+  const [pic, setPic] = useState((from && from.pic) || null);
+  const end = () => { if (doneAt.current) return; doneAt.current = Date.now(); ssArrivedCid = data.cid || null; setDone(true); };
+  React.useLayoutEffect(() => {   /* the page starts exactly where the reading screen had it */
+    const el = card.current, r = from && from.rect, gh = from && from.ghost;
+    if (gh && !done && box.current) { try { from.ghost = null; box.current.insertBefore(gh, box.current.firstChild.nextSibling); setTimeout(() => gh.remove(), 700); } catch (_) {} }   /* the reading screen's words fade away behind it */
+    if (!el || !r || !(r.width > 0)) return; el.style.animation = "none"; const b = el.getBoundingClientRect(); el.style.animation = ""; if (!b.width) return;
+    el.style.setProperty("--x", Math.round(r.left + r.width / 2 - b.left - b.width / 2) + "px"); el.style.setProperty("--y", Math.round(r.top + r.height / 2 - b.top - b.height / 2) + "px"); el.style.setProperty("--s", String(Math.round(1000 * r.width / b.width) / 1000));
+  }, []);
+  useEffect(() => { if (done) { ssArrivedCid = data.cid || null; return; } const a = setTimeout(() => setGo(true), 120), b = setTimeout(end, 3900), c = setTimeout(() => { if (!doneAt.current) buzz(18); }, 1750); return () => { clearTimeout(a); clearTimeout(b); clearTimeout(c); }; }, []);
+  useEffect(() => { try { (done ? gold.current : box.current).focus({ preventScroll: true }); } catch (_) {} }, [done]);
+  useEffect(() => { const k = e => { if (e.key === "Escape") { e.preventDefault(); if (done) leave(onMeet); else end(); return; } if (e.key !== "Tab") { if (!done && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); end(); } return; }
+      const q = box.current ? [...box.current.querySelectorAll("button")] : [], i = q.indexOf(document.activeElement); if (q.length && (i < 0 || (e.shiftKey ? i === 0 : i === q.length - 1))) { e.preventDefault(); q[e.shiftKey ? q.length - 1 : 0].focus(); } };
+    document.addEventListener("keydown", k); return () => document.removeEventListener("keydown", k); }, [done]);
+  const tap = f => e => { e.stopPropagation(); if (!done) return end(); if (doneAt.current && Date.now() - doneAt.current < 450) return; leave(f); };   /* a double tap that skips never also opens */
+  const own = String(data.name || "").replace(/^\s*unnamed( character)?\s*$/i, "").trim(), name = own || "Your character", tags = ssNameTags(data), n = ssReadCount(data), pages = (from && from.pages) || 0, long = name.length > 22;
+  let k = 0; const step = Math.min(45, 850 / Math.max(1, name.length));
+  const E = React.createElement;
+  return ReactDOM.createPortal(E("div", { ref: box, tabIndex: -1, role: "dialog", "aria-modal": "true", "aria-label": name + " is ready", "data-ss-cover": 1, "data-arrive": done ? "done" : "play", className: "ar" + (pic ? "" : " ar-nopic") + (go ? " ar-go" : "") + (done ? " ar-done" : ""), onClick: () => { if (!done) end(); }, style: { background: T.bg, color: T.text } },
+    E(AtmoBg, { T: T }),
+    E("div", { className: "ar-in" },
+      E("div", { className: "ar-left" },
+        E("div", { "aria-hidden": "true", className: "ar-light", style: { background: "radial-gradient(circle," + (T.accentBright || T.accent) + "66 0%," + T.accent + "26 38%,transparent 68%)" } }),
+        E("div", { "aria-hidden": "true", className: "ar-motes" }, [8, 20, 31, 42, 55, 63, 74, 86, 95].map((x, i) => E("i", { key: i, style: { left: x + "%", background: T.accentBright || T.accent, animationDelay: (1.45 + (i * 7 % 9) * 0.09) + "s", width: 3 + i % 3, height: 3 + i % 3 } }))),
+        E("div", { ref: card, "aria-hidden": "true", className: "ar-card" }, E("div", { className: "ar-flip" },
+          E("div", { className: "ar-face ar-page", style: { border: "1px solid " + T.borderLight, background: "#F3E8D0" } }, ["top left", "top right", "bottom left", "bottom right"].map(q => { const [v, h] = q.split(" "), B = "2px solid " + T.accent; return E("span", { key: q, className: "ar-br", style: { position: "absolute", zIndex: 1, width: 18, height: 18, [v]: 8, [h]: 8, ["border" + (v === "top" ? "Top" : "Bottom")]: B, ["border" + (h === "left" ? "Left" : "Right")]: B } }); }), pic && E("img", { src: pic, alt: "", onError: () => setPic(null), style: { width: "100%", height: "100%", objectFit: "cover", display: "block", filter: "contrast(1.03) saturate(0.9) brightness(0.88)" } })),
+          E("div", { className: "ar-face ar-hero", style: { border: "4px solid " + T.accent, background: T.surface, boxShadow: "0 14px 36px rgba(0,0,0,0.4),0 0 34px " + T.accentFaint } }, E(PortraitPic, { c: own ? data : Object.assign({}, data, { name: T.ornChar || "\u2756" }), ct: T, big: 66 }), !data.avatarImg && E("div", { style: { position: "absolute", inset: 8, borderRadius: 7, border: "1px solid " + T.accent, opacity: 0.55 } }), !data.avatarImg && ["top", "bottom"].map(v => E("div", { key: v, style: { position: "absolute", left: 0, right: 0, [v]: "7%", textAlign: "center", color: T.accent, fontSize: "20px", lineHeight: "20px" } }, T.ornChar || "\u2756"))) ))),
+      E("div", { className: "ar-right" },
+        E("h2", { "aria-label": name, dir: "auto", translate: "no", className: "smx-balance", style: { fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: long ? "min(24px,6.4vw)" : "min(32px,8.4vw)", lineHeight: 1.16, letterSpacing: "0.03em", color: T.nameColor || T.accent, textShadow: T.nameGlow, margin: 0, overflowWrap: "anywhere" } },
+          name.split(/(\s+)/).map((w, i) => /^\s+$/.test(w) ? " " : E("span", { key: i, "aria-hidden": "true", style: { display: "inline-block", maxWidth: "100%" } }, Array.from(w).map((ch, j) => E("span", { key: j, className: "ar-ink", style: { animationDelay: (1.75 + step * k++ / 1000).toFixed(3) + "s" } }, ch))))),
+        tags.length > 0 && E("div", { className: "ar-up smx-pretty", style: { animationDelay: "2.6s", fontSize: "calc(17px + var(--fa,0px))", lineHeight: 1.35, color: T.textSoft || T.text, marginTop: 6, overflowWrap: "anywhere" } }, tags.join(", ")),
+        E("div", { className: "ar-up ar-strip", style: { animationDelay: "2.75s" } }, E(KeyNumStrip, { T: T, data: data, still: true })),
+        n > 0 && E("div", { className: "ar-up smx-balance", style: { animationDelay: "3s", fontSize: "calc(15.5px + var(--fa,0px))", lineHeight: 1.4, color: T.textSoft || T.text, marginTop: 12 } }, n + (n === 1 ? " value" : " values") + " read" + (pages > 0 ? " from " + pages + (pages === 1 ? " page" : " pages") : "") + "."),
+        E("div", { className: "ar-up ar-btns", style: { animationDelay: "3.1s" } },
+          E("button", { ref: gold, onClick: tap(onMeet), className: "ss-press v94-onmetal", style: { width: "100%", minHeight: 52, padding: "10px 14px", borderRadius: 12, border: "none", cursor: "pointer", background: T.metalGrad, color: T.bg, fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: "calc(17px + var(--fa,0px))", boxShadow: "0 3px 14px " + T.accentFaint, overflowWrap: "anywhere" } }, ssMeet(data.name)),
+          lowCount > 0 && E("button", { onClick: tap(onCheck), className: "ss-press", style: { width: "100%", minHeight: 52, padding: "10px 14px", borderRadius: 12, border: "1px solid " + T.accent, cursor: "pointer", background: T.surface, color: T.text, fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: "calc(15px + var(--fa,0px))" } }, "Check " + lowCount + (lowCount === 1 ? " value first" : " values first")))))), document.body);
 }
 /* ━━━━ PHOTO ALBUM — a per-character visual scrapbook. Photos live in Firestore as
    per-photo docs (users/<uid>/album/<photoId>) via window.ssAlbum* — NOT in the synced
@@ -9130,7 +9193,7 @@ function FirstLookCard({ T, onDone }) {
     role: "note", "aria-label": "Make it yours", className: "smx-pretty ss-firstlook",
     style: { position: "relative", zIndex: 1, width: "100%", maxWidth: 420, boxSizing: "border-box", margin: "0 auto 16px", padding: "16px 18px 12px", borderRadius: 14, border: "1.5px solid " + T.accent, background: T.cardGrad || ("linear-gradient(158deg," + T.surface + "," + T.accentFaint + ")"), boxShadow: T.cardShadow || "none", color: T.text, textAlign: "center" }
   }, /*#__PURE__*/React.createElement("div", { style: { fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: "calc(18px + var(--fa,0px))", lineHeight: 1.3, color: T.accent, letterSpacing: 0.3, margin: "0 0 6px" } }, "Make it yours"),
-    /*#__PURE__*/React.createElement("p", { style: { fontSize: "calc(16px + var(--fa,0px))", lineHeight: 1.5, color: T.text, margin: "0 0 10px" } }, "Want a different layout? You can easily move, rename and edit almost anything. Tap the ", /*#__PURE__*/React.createElement("b", { "aria-label": "three dots menu", style: { color: T.accent, fontWeight: 900, padding: "0 1px" } }, "\u22ee"), " on any section or field."),
+    /*#__PURE__*/React.createElement("p", { style: { fontSize: "calc(16px + var(--fa,0px))", lineHeight: 1.5, color: T.text, margin: "0 0 10px" } }, "You can move, rename or edit almost anything: tap the ", /*#__PURE__*/React.createElement("b", { "aria-label": "three dots menu", style: { color: T.accent, fontWeight: 900, padding: "0 1px" } }, "\u22ee"), " on any section or field. Something missing? It may be in another group: try Search first."),
     /*#__PURE__*/React.createElement("button", { onClick: onDone, className: "ss-press v94-onmetal", style: { minHeight: 44, minWidth: 140, padding: "10px 22px", borderRadius: 12, border: "none", background: T.metalGrad || T.accent, color: T.bg, fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: "calc(15px + var(--fa,0px))", letterSpacing: 0.4, cursor: "pointer", boxShadow: "0 3px 12px " + T.accentFaint } }, "Got it"));
 }
 /* v124 (K31): plurals, hyphens and one wrong letter (two in a long word). Only used when the exact search finds nothing. */
@@ -9170,7 +9233,7 @@ const SS_PLACES = [
 ];
 function CharacterScreen({
   T,
-  showArrangeIntro,
+  arrive, onArriveSeen,
   character,
   isFallen,
   onBack,
@@ -9215,12 +9278,11 @@ function CharacterScreen({
     window.addEventListener("keydown", h);
     return () => window.removeEventListener("keydown", h);
   }, [themeOpen]);
-  const [arrangeIntro, setArrangeIntro] = useState(!!showArrangeIntro && !store.get("ss-seenArrangeIntro"));
+  const [reveal, setReveal] = useState(() => arrive && !isSample && !isFallen && character && arrive.cid === character.cid ? arrive : null);   /* v129 (K20) */
+  const endReveal = () => { setReveal(null); onArriveSeen && onArriveSeen(); try { window.scrollTo(0, 0); } catch (_) {} setTimeout(() => { try { const b = document.querySelector(".ss-firstlook button"); if (b && document.activeElement === document.body) b.focus({ preventScroll: true }); } catch (_) {} }, 80); };
   /* v95 (105a): the "Make it yours" card for a character just made from a scan */
   const [firstLook, setFirstLook] = useState(() => !isSample && !isFallen && ssFlHas(character && character.cid));
   const doneFirstLook = () => { ssFlDone(character && character.cid); setFirstLook(false); };
-  const dismissArrange = () => { try { store.set("ss-seenArrangeIntro", true); } catch (_) {} setArrangeIntro(false); if (firstLook) doneFirstLook(); };
-  useEffect(() => { if (arrangeIntro) { try { store.set("ss-seenArrangeIntro", true); } catch (_) {} } }, [arrangeIntro]);
   const [undoStack, setUndoStack] = useState([]);
   const [verifyOnly, setVerifyOnly] = useState(false);
   const [activeSec, setActiveSec] = useState(0);
@@ -9996,13 +10058,12 @@ function CharacterScreen({
     }
   }, /*#__PURE__*/React.createElement(AtmoBg, {
     T: T
-  }), arrangeIntro && /*#__PURE__*/React.createElement(ArrangeIntroModal, {
-    T: T,
-    onClose: dismissArrange,
-    onHelp: () => { dismissArrange(); setShowHelp(true); },
+  }), reveal && /*#__PURE__*/React.createElement(SsBoundary, { onFail: () => endReveal() }, /*#__PURE__*/React.createElement(ArrivalReveal, {
+    T: T, data: data, from: reveal,
     lowCount: lowConfCount,
-    onCheck: () => { dismissArrange(); verifyTotalRef.current = lowConfCount; setShowVerify(true); }
-  }), showHelp && /*#__PURE__*/React.createElement("div", {
+    onMeet: () => endReveal(),
+    onCheck: () => { endReveal(); verifyTotalRef.current = lowConfCount; setShowVerify(true); }
+  })), showHelp && /*#__PURE__*/React.createElement("div", {
     onClick: () => setShowHelp(false),
     style: {
       position: "fixed",
@@ -10344,7 +10405,7 @@ function CharacterScreen({
       gap: 4,
       animation: (smxNav.current.back ? "smxCatBack" : "ssCatIn") + " 0.26s ease"
     }
-  }, activeCat === null && /*#__PURE__*/React.createElement(React.Fragment, null, firstLook && !arrangeIntro && /*#__PURE__*/React.createElement(FirstLookCard, { T: T, onDone: doneFirstLook }) /* v95 (105a) */, /*#__PURE__*/React.createElement("div", {
+  }, activeCat === null && /*#__PURE__*/React.createElement(React.Fragment, null, firstLook && !reveal && /*#__PURE__*/React.createElement(FirstLookCard, { T: T, onDone: doneFirstLook }) /* v95 (105a) */, /*#__PURE__*/React.createElement("div", {
     className: "v76-portrait",
     style: { width: "100%" }
   }, /*#__PURE__*/React.createElement(AvatarEditor, {
@@ -11265,7 +11326,7 @@ function Sheetmancer() {
   useEffect(() => { if (view !== "home") setUndoNote(null); }, [view]);   /* review S-1: Undo shifts the list, so it exists only on Home */
   const [activeCharIdx, setActiveCharIdx] = useState(null);
   const [activeIsFallen, setActiveIsFallen] = useState(false);
-  const [introPending, setIntroPending] = useState(false);
+  const [arrive, setArrive] = useState(null);   /* v129 (K20): { cid, pic, rect, pages } of a character that has just been read */
   const [captureImages, setCaptureImages] = useState([]);
   const [capturePages, setCapturePages] = useState([]);
   const [scanAddIdx, setScanAddIdx] = useState(null);
@@ -11449,7 +11510,7 @@ function Sheetmancer() {
   const handleBack = () => {
     setScanAddIdx(null);
     setSsAddTag(null);
-    setIntroPending(false);
+    setArrive(null);
     setCapturePages([]);
     setView("home");
   };
@@ -11460,6 +11521,8 @@ function Sheetmancer() {
   };
   const handleExtracted = (charData, pagesHash) => {
     if (pagesHash) setLedgerDone(pagesHash);
+    const _free = !!window.__ssFreeScan, _from = { pic: (captureImages[0] || {}).dataUrl || null, pages: captureImages.length, rect: null };   /* v129 (K20) */
+    try { const el = document.querySelector("[data-scanpage]"), r = el && el.getBoundingClientRect(); if (r && r.width) _from.rect = { left: r.left, top: r.top, width: r.width, height: r.height }; const sc = el && el.closest("[data-scanscreen]"); if (sc) { const gh = sc.cloneNode(true), pg = gh.querySelector("[data-scanpage]"); if (pg) pg.style.visibility = "hidden"; gh.className = "ar-ghost"; gh.setAttribute("aria-hidden", "true"); gh.querySelectorAll("[role]").forEach(x => x.removeAttribute("role")); _from.ghost = gh; } } catch (_) {}
     try { ssIdb.del("capture", "draft"); } catch (_) {}
     setCapturePages([]); setCaptureImages([]);
     try { store.set("ss-scanCount", (store.get("ss-scanCount") || 0) + 1); } catch (_) {}
@@ -11482,7 +11545,6 @@ function Sheetmancer() {
       try { var _t = document.getElementById("ssToast"); if (_t && !_ssDupAsk) {   /* v94 r2 (S4): the merge question says it */ _t.onclick = null; _t.textContent = "Added " + _added + (_added === 1 ? " new section" : " new sections") + ". Find them in your character, ready to arrange."; _t.classList.add("show"); setTimeout(function () { _t.classList.remove("show"); }, 5000); } } catch (_) {}
       return;
     }
-    const _firstEver = !characters.length;
     const _u = Object.create(null); characters.concat(fallenHeroes).forEach(c => { if (c && c.cid) _u[c.cid] = 1; });
     charData = ssSanitizeChar(Object.assign({}, charData, { layoutV: 4, sections: ssStampCats(charData && charData.sections, null, 4) }), _u, { freshCid: true }) || charData;   /* v95 (105b) */
     try { if (charData && typeof charData.cid === "string") ssFlAdd(charData.cid); } catch (_) {}   /* v95 (105a) */
@@ -11490,7 +11552,7 @@ function Sheetmancer() {
     setCharacters(nc);
     setActiveCharIdx(nc.length - 1);
     setActiveIsFallen(false);
-    if (_firstEver && !store.get("ss-seenArrangeIntro")) setIntroPending(true);
+    if (charData && charData.cid && !_free && ssReadCount(charData) > 0) setArrive(Object.assign({ cid: charData.cid }, _from));
     setView("character");
   };
   const handleExtractedRef = useRef(null);
@@ -11710,7 +11772,7 @@ function Sheetmancer() {
     style: { minHeight: 44, padding: "8px 14px", borderRadius: 10, border: "1.5px solid " + T.bg, background: "rgba(255,255,255,0.18)", color: T.bg, fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: "calc(13.5px + var(--fa,0px))", cursor: "pointer", whiteSpace: "nowrap" }
   }, "Done")), view === "sample" && /*#__PURE__*/React.createElement(SsBoundary, { key: "sample", onFail: () => setView("home") }, /*#__PURE__*/React.createElement(CharacterScreen, {
     T: T, character: Object.assign({}, SS_SAMPLE, { sections: ssStampCats(SS_SAMPLE.sections) }), isFallen: false, isSample: true, onBack: () => setView("home"), onSave: () => {}, onAddScan: null, onArchive: null,
-    themeKey: themeKey, setThemeKey: setThemeKey, catBackRef: catBackRef, showArrangeIntro: false
+    themeKey: themeKey, setThemeKey: setThemeKey, catBackRef: catBackRef
   })), appConfirm && /*#__PURE__*/React.createElement(ConfirmDialog, {
     T: T, title: appConfirm.title, message: appConfirm.message, confirmLabel: appConfirm.confirmLabel, onConfirm: appConfirm.run, onClose: () => setAppConfirm(null)
   }), undoNote && view === "home" && !appConfirm && /*#__PURE__*/React.createElement(Toast, {
@@ -11800,7 +11862,7 @@ function Sheetmancer() {
     addCid: (scanAddIdx != null && characters[scanAddIdx]) ? characters[scanAddIdx].cid : null,
     onComplete: handleExtracted,
     onError: handleProcessError
-  }), view === "character" && activeCharIdx !== null && /*#__PURE__*/React.createElement(SsBoundary, { key: (activeIsFallen ? "f" : "c") + activeCharIdx + (twinTick ? "t" + twinTick : ""), onFail: () => { setView("home"); ssShowToast("That character couldn't open on this device. It is still saved. Try Back up all characters from the Help menu.", 7000); } }, /*#__PURE__*/React.createElement(CharacterScreen, {
+  }), view === "character" && activeCharIdx !== null && /*#__PURE__*/React.createElement(SsBoundary, { key: (activeIsFallen ? "f" : "c") + activeCharIdx + (twinTick ? "t" + twinTick : ""), onFail: () => { setArrive(null); setView("home"); ssShowToast("That character couldn't open on this device. It is still saved. Try Back up all characters from the Help menu.", 7000); } }, /*#__PURE__*/React.createElement(CharacterScreen, {
     T: T,
     character: activeIsFallen ? fallenHeroes[activeCharIdx] : characters[activeCharIdx],
     justAdded: activeIsFallen ? null : ssAddTag, onJustAddedSeen: () => setSsAddTag(null),   /* v94 (P3-10; r2 D6: ask once) */
@@ -11813,7 +11875,7 @@ function Sheetmancer() {
     setThemeKey: setThemeKey,
     catBackRef: catBackRef,
     extTick: extTick,
-    showArrangeIntro: introPending
+    arrive: arrive, onArriveSeen: () => setArrive(null)
   })));
 }
 ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.createElement(Sheetmancer, null));
@@ -13493,7 +13555,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
   function onKey(e) { if (e && e.key === "Escape") snooze(); }
   /* v94 (S16, P3-7) */
   var pendView = false;
-  function okView() { var v = window.__ssView; if (document.querySelector('[aria-modal="true"],.smx-modal,[data-ss-busy],[data-ss-cover]')) return false; return v === "home" || v === "character"; }   /* v94 (R2-M8): not over a dialog */
+  function okView() { var v = window.__ssView; if (document.querySelector('[aria-modal="true"],.smx-modal,[data-ss-busy],[data-ss-cover],.ss-firstlook')) return false; return v === "home" || v === "character"; }   /* v94 (R2-M8): not over a dialog */
   try { window.addEventListener("ss-view", function () { removeCard(); if (pendView && okView()) { pendView = false; setTimeout(function () { window.ssMaybeAskReview(); }, 800)   /* v94 (R3-3): it checks the screen itself and waits again if needed */; } }); } catch (_) {}
   /* v111 (K49): a box can close without a change of screen: look again every 2 s, for 2 minutes at most */
   var watchT = null;
