@@ -3,7 +3,7 @@
 <head>
 <style>html{background:#0A0A0C}</style>
 <style>:root{--fb-accent:#8a6a2f;--fb-accent-ink:#ffffff}</style>
-<script>window.SS_BUILD='v132';window.DIGIRUNE_FEEDBACK={app:'Sheetmancer',version:'build '+window.SS_BUILD,endpoint:'https://digirune-feedback.will-6d6.workers.dev/report',siteKey:'0x4AAAAAAFW88K0K9FyRmEzA',fallbackEmail:'will@digirunestudios.com',aiNotice:'I understand my note may be read with help from an AI service (Anthropic).'};</script>
+<script>window.SS_BUILD='v133';window.DIGIRUNE_FEEDBACK={app:'Sheetmancer',version:'build '+window.SS_BUILD,endpoint:'https://digirune-feedback.will-6d6.workers.dev/report',siteKey:'0x4AAAAAAFW88K0K9FyRmEzA',fallbackEmail:'will@digirunestudios.com',aiNotice:'I understand my note may be read with help from an AI service (Anthropic).'};</script>
 <script src="digirune-feedback.js?v=89"></script>
 
 <!-- Sheetmancer (formerly SheetSnap) v1.1.0-chassis — DigiRune Studios. Self-contained PWA: precompiled React (no Babel/CDN), data-URI manifest + icons, offline service worker (sw-v1.js), install prompt, safe-area + back-button. Built 2026-06-06. -->
@@ -12353,7 +12353,15 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
  var FB="https://www.gstatic.com/firebasejs/10.12.2/";
  var cfg={apiKey:"AIzaSyAikdOX-Fgp-KSTsKt4OJ-P-UDqFXtFTl8",authDomain:"sheetmancer.digirunestudios.com",projectId:"sheetmancer-app",storageBucket:"sheetmancer-app.firebasestorage.app",messagingSenderId:"993832930737",appId:"1:993832930737:web:cf3987936ec98c1ec44190"};
  var KEYS=["ss-chars","ss-fallen","ss-theme"];
- function gather(){var o={};KEYS.forEach(function(k){var v=localStorage.getItem(k);if(v!=null)o[k]=(k!=="ss-theme"&&v.indexOf("avatarRef")>=0&&v.indexOf("avatarImg")>=0)?dropStaleRefs(v):v;});return o;}
+ /* v133 (K45): the two background checks used to rebuild everything, pictures included, every two seconds. What was built is now kept together with
+    the exact stored text it was built from, and reused only while that text is still identical, character for character. The answer is always the
+    one a fresh build would give; only the repeated work is gone. */
+ var gMem=null;
+ function gNow(){var raw=KEYS.map(function(k){return localStorage.getItem(k);});if(gMem&&raw.every(function(v,i){return v===gMem.raw[i];}))return gMem;
+  var o={};KEYS.forEach(function(k,i){var v=raw[i];if(v!=null)o[k]=(k!=="ss-theme"&&v.indexOf("avatarRef")>=0&&v.indexOf("avatarImg")>=0)?dropStaleRefs(v):v;});
+  return gMem={raw:raw,o:o,s:JSON.stringify(o)};}
+ function gather(){return Object.assign({},gNow().o);}
+ function gatherS(){return gNow().s;}
  /* v85 (DS-05, item 10): portraits travel to the cloud as their own documents, users/<uid>/portraits/<ref>,
     and the one sync document carries only a short reference (avatarRef). On this device nothing changes:
     characters keep their picture in avatarImg exactly as before. The swap happens only at the cloud boundary:
@@ -12404,7 +12412,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
       screen idle 4 s or the app going to the background. Until then nothing is uploaded. */
  var DIRTY_KEY="ss-sync-dirty",UID_KEY="ss-sync-uid",RELOADS_KEY="ss-sync-reloads",RETRY_S=[2,5,10,20,30],MAX_RELOADS=4,RELOAD_WIN=120000;   /* v86 (R3-02): at most 4 sync refreshes in any 2 minutes (a loop), not 4 per session */
  var loadedUid="",loadingUid="",cloudCount=-1,acked=null,baseSnap=null,retryT=null,retryN=0,refusedFor="",authKnown=false,notedS=null,deferred=null,reloading=false,acted=false,actedAt=0;
- var bootSnap=null;try{bootSnap=JSON.stringify(gather());}catch(e){}
+ var bootSnap=null;try{bootSnap=gatherS();}catch(e){}
  /* v78 (DS-04, SEC-07): which account the characters on this device belong to. */
  var OWNER_KEY="ss-owner-uid",bootUid=null;try{bootUid=localStorage.getItem(UID_KEY);}catch(e){}
  var foreign=null,foreignOk={},tooBig=false,pushing=false,deviceFull=false,authCalls=0;
@@ -12446,7 +12454,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
   if(baseRec.ds&&hashStr(base)===baseRec.ds)return baseRec.h;}catch(e){}return "";}   /* a restart offline: the device still held exactly the agreed copy */
  /* Mark local changes against a baseline (what this account last read/acked, or local at sign-in). */
  function noteFor(uid,base,pre){if(!uid||base==null)return;
-  try{var o=gather(),s=JSON.stringify(o);if(s===base||s===notedS)return;notedS=s;
+  try{var g=gNow(),s=g.s,o=g.o;if(s===base||s===notedS)return;notedS=s;
    var r=readDirty(),same=!!(r&&r.uid===uid);var n=countChars(o),emptied=false;
    if(n===0){emptied=!!(same&&r.emptied);try{if(countChars(JSON.parse(base))>0)emptied=true;}catch(e){}}
    var m={uid:uid,at:same?r.at:Date.now(),pre:!!(pre||(same&&r.pre)),emptied:emptied,b:(same&&r.b)?r.b:baseHashes(base),c:(same&&r.c)?r.c:baseCids(base)};if(same&&r.nb)m.nb=1;
@@ -12499,7 +12507,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
  function m3O(b,l,c,lab,cf,cn,top){var w=cn?c:l,o=cn?l:c,keys=[],seen={},out={};
   [w,o,b].forEach(function(x){for(var k in x)if(Object.prototype.hasOwnProperty.call(x,k)&&!seen[k]){seen[k]=1;keys.push(k);}});
   keys.forEach(function(k){if(top&&(k==="cid"||k==="upd"||k==="sessionNotes"||k==="avatarImg"||k==="avatarRef"))return;
-   var kl=top?({name:"Name",system:"Game system",avatarPan:"Portrait position",avatarFit:"Portrait position",archivedAt:"Fallen Heroes date"}[k]||lab):lab;
+   var kl=top?({name:"Name",keyNums:"Key numbers",system:"Game system",avatarPan:"Portrait position",avatarFit:"Portrait position",archivedAt:"Fallen Heroes date"}[k]||lab):lab;
    var v=m3Val(b[k],l[k],c[k],kl,cf,cn);if(v!==undefined)out[k]=v;});return out;}
  function m3A(b,l,c,lab,cf,cn){var w=cn?c:l,o=cn?l:c,B0=Object.create(null),L0=Object.create(null),C0=Object.create(null),ids=[],seen=Object.create(null),out=[];/* v94 (R2-D4) */
   b.forEach(function(x){B0[x.id]=x;});l.forEach(function(x){L0[x.id]=x;});c.forEach(function(x){C0[x.id]=x;});
@@ -12869,7 +12877,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
     /* Put the cloud copy back from what is on this device, and REPORT whether it
        worked - never claim a restore that was only attempted. */
     function restoreDoc(){
-     var s=JSON.stringify(gather());
+     var s=gatherS();
      return cloudWrite(uid,s)
       .then(function(ds){if(user&&user.uid===uid){last=s;acked=s;ackedCloud=ds;setBase(uid,ds,s);lastSyncedAt=Date.now();errState=false;}return true;},function(){if(user&&user.uid===uid)errState=true;return false;});   /* R4-1: only the same account's state */
     }
@@ -13270,7 +13278,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
    try{return raceOut(fsM.runTransaction(db,function(tx){return tx.get(d).then(function(s){if(!s.exists())return {ok:true,none:true};var v=s.data()||{},t=v.at&&v.at.toMillis?v.at.toMillis():null;if(at!=null&&t!==at)return {ok:true,changed:true};if(at==null&&upd!=null){var o=null;try{o=JSON.parse(v.ch);}catch(x){}if(o&&+(o.upd||0)>+upd)return {ok:true,changed:true};}tx.delete(d);return {ok:true};});}),20000,new Error("shelf-timeout")).then(function(r){return r;},shErr);}catch(x){return Promise.resolve(shErr(x));}};
   /* what is alive in the account right now, from the server: ids and album keys; same = this device has nothing left to send */
   window.ssShelfAlive=function(){var uid=shUid();if(!uid)return Promise.resolve(null);
-   try{return raceOut(fsM.getDocFromServer(ref(uid)),20000,new Error("shelf-timeout")).then(function(s){var o={cid:Object.create(null),key:Object.create(null),same:loadedUid!==uid||(!pushing&&!errState&&acked!=null&&JSON.stringify(gather())===acked)},b=((s.exists()&&s.data())||{}).sheetsnap_blob;
+   try{return raceOut(fsM.getDocFromServer(ref(uid)),20000,new Error("shelf-timeout")).then(function(s){var o={cid:Object.create(null),key:Object.create(null),same:loadedUid!==uid||(!pushing&&!errState&&acked!=null&&gatherS()===acked)},b=((s.exists()&&s.data())||{}).sheetsnap_blob;
      if(typeof b==="string"){var p=JSON.parse(b);["ss-chars","ss-fallen"].forEach(function(k){var l=p[k]!=null?JSON.parse(p[k]):[];(Array.isArray(l)?l:[]).forEach(function(c){if(c&&c.cid){o.cid[c.cid]=1;o.key[(typeof c.albumOf==="string"&&c.albumOf)||c.cid]=1;}});});}return o;}).catch(function(){return null;});}catch(x){return Promise.resolve(null);}};
   window.ssShelfPic=function(c){if(!c||typeof c.avatarRef!=="string"||c.avatarImg!=null)return Promise.resolve(c);var uid=shUid(),r=c.avatarRef;function none(){var o=Object.assign({},c);delete o.avatarRef;return o;}
    if(!uid)return Promise.reject(new Error("signin"));if(!PREF_RE.test(r))return Promise.resolve(none());var k=uid+"|"+r;
@@ -13282,7 +13290,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
   window.ssCopyId=function(cid,tail,pic){return (pic?"p_":"c_")+cpCid(cid)+"_"+tail;};
   window.ssCopyRef=function(img){return PIMG_RE.test(img)&&img.length<990000?portraitRef(img):"";};
   /* this device and the account hold the same thing, nothing on its way */
-  window.ssCopyReady=function(){try{return !!(user&&shUid()===user.uid&&loadedUid===user.uid&&!errState&&!pushing&&!deviceFull&&!foreign&&acked!=null&&JSON.stringify(gather())===acked);}catch(e){return false;}};
+  window.ssCopyReady=function(){try{return !!(user&&shUid()===user.uid&&loadedUid===user.uid&&!errState&&!pushing&&!deviceFull&&!foreign&&acked!=null&&gatherS()===acked);}catch(e){return false;}};
   window.ssCopyMeta=function(){var uid=shUid();if(!uid||!user)return Promise.resolve({ok:false,err:"signin"});if(navigator.onLine===false)return Promise.resolve({ok:false,err:"offline"});
    var base="https://firestore.googleapis.com/v1/projects/"+encodeURIComponent(cfg.projectId)+"/databases/(default)/documents/users/"+encodeURIComponent(uid)+"/copies?pageSize=300"+["cid","name","fallen","at","h","pic"].map(function(k){return "&mask.fieldPaths="+k;}).join(""),out=[];
    function str(f,k){return f[k]&&typeof f[k].stringValue==="string"?f[k].stringValue:"";}
@@ -13299,7 +13307,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
   window.ssCopyGet=function(uid,id){if(!uid||shUid()!==uid)return Promise.resolve({ok:false,err:"signin"});
    try{return raceOut(fsM.getDocFromServer(cpDoc(uid,id)),20000,new Error("copies-timeout")).then(function(s){return s.exists()?{ok:true,d:s.data()||{}}:{ok:true,d:null};},shErr);}catch(x){return Promise.resolve(shErr(x));}};
   /* the account holds exactly what is on this device, this character included */
-  window.ssShelfSaved=function(cid){try{return !!(user&&loadedUid===user.uid&&!errState&&!pushing&&acked!=null&&JSON.stringify(gather())===acked&&acked.indexOf(JSON.stringify(JSON.stringify(String(cid))).slice(1,-1))>=0);}catch(e){return false;}};
+  window.ssShelfSaved=function(cid){try{return !!(user&&loadedUid===user.uid&&!errState&&!pushing&&acked!=null&&gatherS()===acked&&acked.indexOf(JSON.stringify(JSON.stringify(String(cid))).slice(1,-1))>=0);}catch(e){return false;}};
   /* v93 (S6, R3-05): album pictures from a backup restored while signed out. */
   var HOLD_KEY="albumhold",draining=false;
   window.ssHoldAlbum=function(list){if(!Array.isArray(list)||!list.length)return Promise.resolve(false);
@@ -13351,7 +13359,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
    var uu=user.uid;
    if(loadedUid!==uu)return;   /* DS-01: never upload before this uid's cloud copy has been read */
    if(deviceFull)return;   /* v86 (R3-01): a save on this device is failing, so its storage may be half-written: upload nothing until it saves */
-   var o=gather();var s=JSON.stringify(o);if(s===last)return;
+   var g=gNow(),s=g.s,o=g.o;if(s===last)return;
    if(cloudCount!==0&&countChars(o)===0){var dr=readDirty();
     if(!(dr&&dr.uid===uu&&dr.emptied)){if(refusedFor!==uu){refusedFor=uu;syncLog("refused to replace a non-empty cloud copy with an empty one");}if(!errState){errState=true;broadcast();}return;}}
    if(pushing)return;if(Date.now()<pushHold)return;pushing=true;
@@ -13366,7 +13374,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
    function done(){pushing=false;pushFails=0;pushHold=0;dropSent();
      if(user&&user.uid===uu){acked=s;ackedCloud=dh.s;cloudCount=countChars(o);var sb=setBase(uu,dh.s,s);try{localStorage.setItem(OWNER_KEY,uu);}catch(e){}
       sb.then(function(y){if(y&&user&&user.uid===uu&&acked===s)rebaseMark(uu,s,dh.s);});}
-     try{if(JSON.stringify(gather())===s)clearDirty(uu);}catch(e){}
+     try{if(gatherS()===s)clearDirty(uu);}catch(e){}
      tooBig=false;stale=false;lastSyncedAt=Date.now();syncing=false;errState=false;broadcast();}
    uploadPortraits(uu,dh.need).then(function(){
     if(!(user&&user.uid===uu)||reloading)return null;
@@ -13453,11 +13461,11 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
    try{localStorage.setItem(OWNER_KEY,u.uid);}catch(e){}
    if(dirty){
     last=(cloudS!=null)?cloudS:"";acked=last;
-    if(JSON.stringify(gather())===last)clearDirty(u.uid);
+    if(gatherS()===last)clearDirty(u.uid);
     else syncLog("uploading this device's unsynced changes (merged with the cloud copy)");
-   } else { last=JSON.stringify(gather());acked=(cloudS!=null)?cloudS:"";if((cloudS==null&&countChars(gather())>0)||idsOnly||repaired||gEd)last="";   /* v94 (review D1): send the kept edit back up */ }   /* R6-2: send the repaired copy once */   /* v78: no cloud copy yet: upload this device's characters once */
+   } else { last=gatherS();acked=(cloudS!=null)?cloudS:"";if((cloudS==null&&countChars(gather())>0)||idsOnly||repaired||gEd)last="";   /* v94 (review D1): send the kept edit back up */ }   /* R6-2: send the repaired copy once */   /* v78: no cloud copy yet: upload this device's characters once */
    setTimeout(function(){try{drainHeld(u.uid);}catch(e){}},1500);   /* v93 (S6) */
-   if(ackedCloud!=null){var dv0=acked;if(!dirty){try{dv0=JSON.stringify(gather());}catch(e){}}var sb0=setBase(u.uid,ackedCloud,dv0);
+   if(ackedCloud!=null){var dv0=acked;if(!dirty){try{dv0=gatherS();}catch(e){}}var sb0=setBase(u.uid,ackedCloud,dv0);
     if(dirty&&!(dr&&dr.nb))(function(dev,cs){sb0.then(function(y){if(y&&user&&user.uid===u.uid&&baseRec&&baseRec.h===hashStr(cs))rebaseMark(u.uid,dev,cs);});})(cloudS,ackedCloud);}   /* v93 (S4): dv0 = this device's copy when it is the agreed one */
    stale=false;lastSyncedAt=Date.now();syncing=false;errState=false;broadcast();push();
   }
@@ -13477,7 +13485,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
    var was={};KEYS.forEach(function(k){was[k]=localStorage.getItem(k);});   /* the synced theme is stored too; this page keeps its look until it is opened again */
    try{apply(target);}catch(e){KEYS.forEach(function(k){try{if(was[k]==null)localStorage.removeItem(k);else localStorage.setItem(k,was[k]);}catch(_){}});return false;}
    liveAt=now;liveLog.push([now,th]);storeConf(true);
-   acked=cloudS;try{notedS=JSON.stringify(gather());}catch(e){}   /* our own write is not a local edit */
+   acked=cloudS;try{notedS=gatherS();}catch(e){}   /* our own write is not a local edit */
    deferred=null;syncLog("brought in without a refresh");
    try{window.dispatchEvent(new CustomEvent("ss-twin",{detail:"cloud"}));}catch(e){}
    liveIn=true;try{settle(u,cloudS,cloudRaw);}finally{liveIn=false;}
@@ -13502,7 +13510,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
    if(keptNames){try{localStorage.setItem("ss-sync-kept",JSON.stringify(keptNames.slice(0,6)));}catch(e){}keptNames=null;}
    storeConf(false);   /* v93: told once after the refresh */   /* v86: the app says so once after the refresh */
    try{var dr0=readDirty();if(dr0&&dr0.uid===u.uid&&dr0.nb&&typeof cloudS==="string"){localStorage.setItem(DIRTY_KEY,JSON.stringify({uid:u.uid,at:dr0.at||Date.now(),pre:false,emptied:false,b:baseHashes(cloudS),c:baseCids(cloudS)}));}}catch(e){}   /* review r2 D2-3: the cloud copy just merged with is now the known baseline */
-   try{baseSnap=JSON.stringify(gather());notedS=baseSnap;}catch(e){}   /* our own write is not a local edit */
+   try{baseSnap=gatherS();notedS=baseSnap;}catch(e){}   /* our own write is not a local edit */
    deferred=null;reloading=true;location.reload();
   }
   function tryDeferred(){if(reloading||deviceFull)return;if(deferred&&user&&user.uid===deferred.uid&&!loadingUid&&loadedUid!==user.uid&&(safeToReload()||(liveSeen===user.uid&&(!deferred.no||Math.abs(Date.now()-deferred.no)>60000)&&liveOk()))){deferred=null;retryN=0;retryLoad();}}   /* re-read; never settle on an old snapshot */
@@ -13531,7 +13539,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
     var markUid="";try{var mk0=readDirty();markUid=(mk0&&mk0.uid)||"";}catch(e){}
     try{localStorage.setItem(UID_KEY,u.uid);}catch(e){}
     try{var dr=readDirty();if(dr&&dr.uid!==u.uid){localStorage.removeItem(DIRTY_KEY);syncLog("discarded an unsynced-changes marker that belonged to another account");}}catch(e){}
-    try{baseSnap=JSON.stringify(gather());}catch(e){baseSnap=null;}
+    try{baseSnap=gatherS();}catch(e){baseSnap=null;}
     /* v78 (DS-04): characters on this device that belong to no account (made while signed out) are
        added to this account. Characters that belong to a different account are never mixed in
        silently: the player chooses (add here, or remove from this device). */
@@ -13562,7 +13570,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
     dropBase();try{ssIdb.del("capture",HOLD_KEY);}catch(e){}try{window.ssShelfClear(function(e){return e.uid===u.uid;});}catch(e){}foreign=null;reloading=true;setTimeout(function(){location.reload();},300);return;}
    foreignOk[u.uid]=1;foreign=null;
    try{localStorage.setItem(DIRTY_KEY,JSON.stringify({uid:u.uid,at:Date.now(),pre:true,emptied:false,b:[]}));localStorage.setItem(OWNER_KEY,u.uid);}catch(e){}   /* both versions considered: newer wins, journals combined */
-   try{baseSnap=JSON.stringify(gather());}catch(e){baseSnap=null;}
+   try{baseSnap=gatherS();}catch(e){baseSnap=null;}
    loadingUid=u.uid;syncing=true;broadcast();
    reconcile(u).then(function(go){if(!go){if(loadingUid===u.uid)loadingUid="";syncing=false;broadcast();return;}return loadCloud(u);})
     .catch(function(){if(loadingUid===u.uid)loadingUid="";syncing=false;errState=navigator.onLine;broadcast();scheduleRetry(u);});
@@ -13577,12 +13585,12 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
      try{ssIdb.del("capture","draft");ssIdb.all("scans").then(function(a){a.forEach(function(x){ssIdb.del("scans",x[0]);});});}catch(e){}
      dropBase();try{ssIdb.del("capture",HOLD_KEY);}catch(e){}try{window.ssShelfClear(function(){return false;});}catch(e){}setTimeout(function(){res(true);location.reload();},300);}
     /* v108 (K04): online with a change still on its way up? Give it up to 5 seconds before signing out. */
-    var mayWait=function(){try{return !!(user&&navigator.onLine&&!deleting&&!deletedUids[user.uid]&&loadedUid===user.uid&&!foreign&&!deviceFull&&!tooBig&&(JSON.stringify(gather())!==acked||window.ssShelfWaiting()>0));}catch(e){return false;}};
+    var mayWait=function(){try{return !!(user&&navigator.onLine&&!deleting&&!deletedUids[user.uid]&&loadedUid===user.uid&&!foreign&&!deviceFull&&!tooBig&&(gatherS()!==acked||window.ssShelfWaiting()>0));}catch(e){return false;}};
     (function flush(){if(mayWait()&&Date.now()-t0<5000){try{push();}catch(e){}try{window.ssShelfFlush();}catch(e){}setTimeout(flush,200);return;}t0=Date.now();
     try{window.ssSignOut();}catch(e){}
     (function wait(){if(!user||Date.now()-t0>5000)finish();else setTimeout(wait,100);})();})();});
   };
-  setInterval(function(){if(user){tryDeferred();var s=JSON.stringify(gather());if(s!==last){if(timer)clearTimeout(timer);timer=setTimeout(push,1200);}}},2000);
+  setInterval(function(){if(user){tryDeferred();var s=gatherS();if(s!==last){if(timer)clearTimeout(timer);timer=setTimeout(push,1200);}}},2000);
   window.addEventListener("pagehide",push);
   document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"){tryDeferred();push();}});
   window.addEventListener("online",function(){pushFails=0;pushHold=0;if(user){broadcast();if(loadedUid!==user.uid){retryN=0;retryLoad();}else push();}else broadcast();});   /* R4-2: back online = no back-off */
