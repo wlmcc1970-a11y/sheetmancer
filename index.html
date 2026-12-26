@@ -3,7 +3,7 @@
 <head>
 <style>html{background:#0A0A0C}</style>
 <style>:root{--fb-accent:#8a6a2f;--fb-accent-ink:#ffffff}</style>
-<script>window.SS_BUILD='v131';window.DIGIRUNE_FEEDBACK={app:'Sheetmancer',version:'build '+window.SS_BUILD,endpoint:'https://digirune-feedback.will-6d6.workers.dev/report',siteKey:'0x4AAAAAAFW88K0K9FyRmEzA',fallbackEmail:'will@digirunestudios.com',aiNotice:'I understand my note may be read with help from an AI service (Anthropic).'};</script>
+<script>window.SS_BUILD='v132';window.DIGIRUNE_FEEDBACK={app:'Sheetmancer',version:'build '+window.SS_BUILD,endpoint:'https://digirune-feedback.will-6d6.workers.dev/report',siteKey:'0x4AAAAAAFW88K0K9FyRmEzA',fallbackEmail:'will@digirunestudios.com',aiNotice:'I understand my note may be read with help from an AI service (Anthropic).'};</script>
 <script src="digirune-feedback.js?v=89"></script>
 
 <!-- Sheetmancer (formerly SheetSnap) v1.1.0-chassis — DigiRune Studios. Self-contained PWA: precompiled React (no Babel/CDN), data-URI manifest + icons, offline service worker (sw-v1.js), install prompt, safe-area + back-button. Built 2026-06-06. -->
@@ -1101,6 +1101,41 @@ html[data-smx-theme="candlelit"] .v94-onmetal{text-shadow:0 0 1px rgba(255,240,1
 .smx-pretty,.smx-pretty>*{text-wrap:pretty}
 .smx-quick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;width:100%;max-width:360px;margin:12px auto 0}
 .smx-quick>button{min-height:48px}
+</style>
+<style id="smx-widescreen">
+/* v132 (K40): wide screens. Nothing here applies under 700 px, so phones held upright are untouched. */
+@media (min-width:700px){
+  .v76-row:not([data-v96stk])::after{content:"";order:1;flex:1 1 0;min-width:0;height:0;align-self:center;margin:4px 2px 0;border-bottom:2px dotted var(--smx-accent,currentColor);opacity:.34;pointer-events:none}
+  html:not([data-smx-scheme="dark"]) .v76-row:not([data-v96stk])::after{opacity:.55}
+  html[data-smx-theme="candlelit"] .smx-sec .v76-row:not([data-v96stk])::after{border-bottom-color:var(--smx-rubric);opacity:.42}
+  .v76-row:not([data-v96stk])>:first-child{order:0;flex-grow:0!important}
+  .v76-row:not([data-v96stk])>:not(:first-child){order:2}
+  [data-ss-table-scroll]>table{min-width:100%}
+  html[data-smx-theme] .ss-body>.smx-sec[data-col="w"] .v76-body{max-width:none!important}
+  .ss-jr{width:100%;max-width:760px;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box;padding-left:0!important;padding-right:0!important}
+}
+/* the character page: who it is on the left, everything about them on the right */
+@media (min-width:1000px) and (min-height:560px){
+  .ss-body[data-view="hub"]{display:grid;grid-template-columns:minmax(320px,400px) minmax(0,720px);grid-template-rows:auto auto auto auto auto auto auto 1fr;column-gap:36px;justify-content:center;align-items:start;padding:0 24px;box-sizing:border-box}
+  .ss-body[data-view="hub"]>*{grid-column:2}
+  .ss-body[data-view="hub"]>.smx-page{grid-column:1;grid-row:1/9;max-width:none;padding-left:0!important;padding-right:0!important;box-sizing:border-box}
+  .ss-body[data-view="hub"]>.hub-nav{padding:20px 0 8px!important;max-width:none}
+  .ss-body[data-view="hub"] .hub-col{width:100%!important}
+  .ss-body[data-view="hub"] .v76-navgrid>.hub-cell{grid-column:span var(--c,4)}
+  html:is([data-text="l"],[data-text="xl"]) .ss-body[data-view="hub"] .v76-navgrid>.hub-cell{grid-column:span var(--d,6)}
+  .ss-body[data-view="hub"] .hub-acts{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .ss-body[data-view="hub"] .hub-acts>button{grid-column:span 2}
+  .ss-body[data-view="hub"] .hub-acts:not(:has(>:nth-child(6)))>button:nth-child(n+4){grid-column:span 3}
+}
+/* a page with several sections: two columns, each section going to the shorter one. The side is chosen once (ssTwoCols), then the page flows by itself. */
+.ss-body[data-two]{padding:0 max(16px,calc(50% - 600px)) 24px;box-sizing:border-box}
+.ss-body[data-two]::after{content:"";display:block;clear:both}
+.ss-body[data-two]>.smx-cathead{max-width:none!important;padding-left:2px!important;padding-right:2px!important}
+.ss-body[data-two]>:not([data-col]):not(.smx-cathead){clear:both}
+html[data-smx-theme] .ss-body[data-two]>.smx-sec[data-col]{width:calc(50% - 10px)!important;max-width:none!important;margin:10px 0 10px!important;box-sizing:border-box}
+html[data-smx-theme] .ss-body[data-two]>.smx-sec[data-col="a"]{float:left;clear:left}
+html[data-smx-theme] .ss-body[data-two]>.smx-sec[data-col="b"]{float:right;clear:right}
+html[data-smx-theme] .ss-body[data-two]>.smx-sec[data-col="w"]{float:none;clear:both;width:100%!important}
 </style>
 <style id="smx-arrive">
 .sm-page{width:min(300px,76vw,41vh);aspect-ratio:1200/1460}
@@ -6589,7 +6624,7 @@ function HubNav({
     const albumCard = { key: "__album", label: "Photo Album", members: [], fields: 0, low: false };
     const diceCard = { key: "__dice", label: "Dice Library & Calculator", members: [], fields: 0, low: false };
     const cards = cats.concat([albumCard, diceCard, journalCard]);
-    const cell = i => { const a = hubRow(cards.length, 2, i); return { className: "hub-cell" + (a === 1 ? " hub-wide" : ""), style: { position: "relative", "--a": 2 / a, "--b": 12 / hubRow(cards.length, 4, i) } }; };
+    const cell = i => { const a = hubRow(cards.length, 2, i); return { className: "hub-cell" + (a === 1 ? " hub-wide" : ""), style: { position: "relative", "--a": 2 / a, "--b": 12 / hubRow(cards.length, 4, i), "--c": 12 / hubRow(cards.length, 3, i), "--d": 12 / hubRow(cards.length, 2, i) } }; };
     const act = (key, label, onClick, look, one) => /*#__PURE__*/React.createElement("button", { key: key, onClick: onClick, className: "ss-press" + (one ? " hub-one" : ""), style: look === "gold" ? { background: T.accent, color: T.bg, border: "1.5px solid " + T.accent } : look === "line" ? { background: T.accentFaint, color: T.accent, border: "1.5px solid " + T.accent } : { background: "none", color: T.textSoft, border: "1.5px solid " + T.borderLight } }, label);
     return /*#__PURE__*/React.createElement("div", {
       className: "hub-nav",
@@ -8071,9 +8106,9 @@ function v96FitRows(b) {
           if (vr.height > lh * 1.5) st = true;
         }
       }
-      if (st) need[list[i][1]] = 1;
+      if (st) { need[list[i][1]] = 1; list[i][2] = 1; }
     }
-    for (i = 0; i < list.length; i++) if (need[list[i][1]]) list[i][0].setAttribute("data-v96stk", "1");
+    for (i = 0; i < list.length; i++) if (window.innerWidth >= 700 ? list[i][2] : need[list[i][1]]) list[i][0].setAttribute("data-v96stk", "1");
   } catch (_) {}
 }
 function v76Segments(fields) {
@@ -8363,7 +8398,7 @@ function V76Body(props) {
       var hfi = sg.a, hf = fields[hfi];
       out.push(h("div", { key: hf.id, id: "fld-" + hf.id, className: (props.hlField === hf.id ? "ss-jump " : "") + "v76-sec",
         style: { display: "flex", alignItems: "center", gap: 10, margin: "22px 0 4px", minHeight: 34 } },
-        h("span", { style: { flex: "none", minWidth: 0 } },
+        h("span", { style: { flex: "0 1 auto", minWidth: 0, overflowWrap: "anywhere" } },   /* v132: a long heading wraps instead of pushing its menu off the page */
           h(EditableLabel, { value: hf.label, onChange: function (v) { props.updateField(si, hfi, "label", v); }, field: true,
             forceEdit: props.editKey === mk(hfi), onClose: function () { props.setEditKey(null); }, T: T,
             style: { fontFamily: "'EB Garamond',Georgia,serif", fontVariant: "normal", textTransform: "none", letterSpacing: ".06em", fontSize: "calc(15px + var(--fa,0px))", fontWeight: 600, color: T.textMuted }   /* v94 (P1-04) */ })),
@@ -9315,6 +9350,20 @@ const SS_PLACES = [
   { k: "scan", label: "Add pages", w: "add pages scan more photos" },
   { k: "dice", label: "Dice Library & Calculator", w: "dice library calculator roll roller" }
 ];
+/* v132 (K40): on a wide screen the sections of a page stand in two columns. Order is kept: each one goes to the column that is shorter so far,
+   and a table too wide for half the page gets the full width. Sides are set when a page opens, a section comes or goes, or the window changes width,
+   never while someone is typing, so nothing hops about. */
+function ssTwoCols(body) {
+  const secs = body ? [...body.children].filter(e => e.classList.contains("smx-sec")) : [];
+  if (!body) return;
+  secs.forEach(e => e.removeAttribute("data-col")); body.removeAttribute("data-two");
+  if (secs.length < 2 || body.clientWidth < 960) return;
+  body.setAttribute("data-two", "1"); secs.forEach(e => e.setAttribute("data-col", "a"));
+  const wide = secs.map(e => [...e.querySelectorAll("[data-ss-table-scroll]")].some(t => t.scrollWidth > t.clientWidth + 2));
+  if (secs.length === 2 && wide.some(Boolean)) { secs.forEach(e => e.removeAttribute("data-col")); body.removeAttribute("data-two"); return; }
+  const alone = wide.map((x, i) => !x && (i === 0 || wide[i - 1]) && (i === wide.length - 1 || wide[i + 1])); alone.forEach((x, i) => { if (x) wide[i] = true; });   /* never one alone beside an empty half */
+  let a = 0, b = 0; secs.forEach((e, i) => { const h = e.offsetHeight + 20; if (wide[i]) { e.setAttribute("data-col", "w"); a = b = Math.max(a, b) + e.offsetHeight + 20; } else if (b < a) { e.setAttribute("data-col", "b"); b += h; } else a += h; });
+}
 function CharacterScreen({
   T,
   arrive, onArriveSeen,
@@ -9537,6 +9586,11 @@ function CharacterScreen({
   const swipeRef = useRef(null);
   /* v117 (K30): a section opens at its top; coming back to the character page lands where it was left */
   const catSeen = useRef(activeCat), hubPos = useRef(null);
+  const secKey = activeCat === null ? "" : activeCat + "|" + data.sections.map(x => x.id).join() + "|" + data.sections.map(x => x.fields.filter(ssIsTable).map(t => (t.columns || t.cols || (t.rows || [[]])[0] || []).length)).join();
+  React.useLayoutEffect(() => { const el = swipeRef.current; if (!el) return; ssTwoCols(el); if (activeCat === null) return;
+    let w = window.innerWidth; const r = () => { if (window.innerWidth === w) return; w = window.innerWidth; ssTwoCols(el); }; window.addEventListener("resize", r);
+    let on = true; try { document.fonts && document.fonts.status !== "loaded" && document.fonts.ready.then(() => { if (on) ssTwoCols(el); }); } catch (_) {}
+    return () => { on = false; window.removeEventListener("resize", r); }; }, [secKey]);
   if (catSeen.current !== activeCat) { if (catSeen.current === null) hubPos.current = [window.scrollY || 0, swipeRef.current ? swipeRef.current.scrollTop : 0]; catSeen.current = activeCat; }
   React.useLayoutEffect(() => {
     const p = (activeCat === null && hubPos.current) || [0, 0];
@@ -10468,7 +10522,7 @@ function CharacterScreen({
   }), exportPrompt && /*#__PURE__*/React.createElement(ExportInfoDialog, {
     T: T, name: data.name, nNotes: (data.sessionNotes || []).filter(n => n && n.text).length, onConfirm: (dontShow, withJ) => { if (dontShow) store.set("ss_export_ok", true); setExportPrompt(false); exportSheet(withJ === true); }, onClose: () => setExportPrompt(false)
   }), /*#__PURE__*/React.createElement("div", {
-    ref: swipeRef,
+    ref: swipeRef, className: "ss-body", "data-view": activeCat === null ? "hub" : undefined,
     style: {
       flex: 1,
       overflowY: "auto",
@@ -10956,6 +11010,7 @@ function CharacterScreen({
       }
     }, "+ Add Field")), /*#__PURE__*/React.createElement("button", { onClick: () => addHeader(si), style: { display: "flex", alignItems: "center", justifyContent: "center", gap: 6, minHeight: 44, padding: "10px", background: "none", border: "1px dashed " + T.borderLight, borderRadius: 8, cursor: "pointer", width: "100%", marginTop: 8 } }, /*#__PURE__*/React.createElement("span", { style: { fontSize: "calc(14px + var(--fa,0px))", color: T.accentDim } }, "+ Add Header")));
   }), activeCat === "__dice" && /*#__PURE__*/React.createElement(DiceLibraryPage, { T: T, onScrollTop: function(){ var f=function(){ try { if (swipeRef.current) swipeRef.current.scrollTop = 0; } catch(e){} try { window.scrollTo(0,0); } catch(e){} }; f(); try { requestAnimationFrame(f); } catch(e){ setTimeout(f,0); } }, onSwipe: function(dir){ try { handleSwipeRef.current(dir); } catch(e){} } }), activeCat === "__album" && (isSample ? /*#__PURE__*/React.createElement(AlbumPage, { T: T, charId: "sample", signedIn: false, fixed: samplePics || [] }) : /*#__PURE__*/React.createElement(AlbumPage, { T: T, charId: charId, signedIn: signedIn })), activeCat === "journal" && /*#__PURE__*/React.createElement("div", {
+    className: "ss-jr",
     style: {
       padding: "24px 18px 40px",
       display: "flex",
