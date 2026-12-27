@@ -3,7 +3,7 @@
 <head>
 <style>html{background:#0A0A0C}</style>
 <style>:root{--fb-accent:#8a6a2f;--fb-accent-ink:#ffffff}</style>
-<script>window.SS_BUILD='v133';window.DIGIRUNE_FEEDBACK={app:'Sheetmancer',version:'build '+window.SS_BUILD,endpoint:'https://digirune-feedback.will-6d6.workers.dev/report',siteKey:'0x4AAAAAAFW88K0K9FyRmEzA',fallbackEmail:'will@digirunestudios.com',aiNotice:'I understand my note may be read with help from an AI service (Anthropic).'};</script>
+<script>window.SS_BUILD='v134';window.DIGIRUNE_FEEDBACK={app:'Sheetmancer',version:'build '+window.SS_BUILD,endpoint:'https://digirune-feedback.will-6d6.workers.dev/report',siteKey:'0x4AAAAAAFW88K0K9FyRmEzA',fallbackEmail:'will@digirunestudios.com',aiNotice:'I understand my note may be read with help from an AI service (Anthropic).'};</script>
 <script src="digirune-feedback.js?v=89"></script>
 
 <!-- Sheetmancer (formerly SheetSnap) v1.1.0-chassis — DigiRune Studios. Self-contained PWA: precompiled React (no Babel/CDN), data-URI manifest + icons, offline service worker (sw-v1.js), install prompt, safe-area + back-button. Built 2026-06-06. -->
@@ -2006,7 +2006,10 @@ function ssTwinMerge(mc, mf) {
   const read = r => { if (r == null) return null; try { const a = JSON.parse(r); return Array.isArray(a) ? a.filter(x => x && typeof x === "object") : null; } catch (_) { return null; } };
   let tc = read(rc), tf = read(rf);
   /* The other copy signed out, switched accounts or removed the characters on purpose (ss-cleared): what it left is the truth, and nothing from here is mixed in. */
-  if (ssTwinRaw("ss-cleared") !== ssTwin.cleared || (prevOwner && ow !== prevOwner)) return { c: tc || [], f: tf || [], changed: true };
+  /* v134: but when the lists AND that mark are all gone, the browser's stored data was wiped underneath; what is on screen is kept and written back. */
+  const wiped = rc === null && rf === null && ssTwinRaw("ss-cleared") === null && !(prevOwner && ow && ow !== prevOwner);
+  if (wiped) { try { window.ssMarkBack && window.ssMarkBack(); } catch (_) {} }   /* whose they are and what is not sent yet go back with them */
+  if (!wiped && (ssTwinRaw("ss-cleared") !== ssTwin.cleared || (prevOwner && ow !== prevOwner))) return { c: tc || [], f: tf || [], changed: true };
   /* A list that vanished or cannot be read, with the same account: never treated as "everything was deleted". */
   if (!tc) tc = ssTwin.c; if (!tf) tf = ssTwin.f;
   const idx = (c, f) => { const m = Object.create(null); c.forEach(x => { if (x && x.cid && !m[x.cid]) m[x.cid] = { x: x, l: "c" }; }); f.forEach(x => { if (x && x.cid && !m[x.cid]) m[x.cid] = { x: x, l: "f" }; }); return m; };
@@ -12360,6 +12363,17 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
  function gNow(){var raw=KEYS.map(function(k){return localStorage.getItem(k);});if(gMem&&raw.every(function(v,i){return v===gMem.raw[i];}))return gMem;
   var o={};KEYS.forEach(function(k,i){var v=raw[i];if(v!=null)o[k]=(k!=="ss-theme"&&v.indexOf("avatarRef")>=0&&v.indexOf("avatarImg")>=0)?dropStaleRefs(v):v;});
   return gMem={raw:raw,o:o,s:JSON.stringify(o)};}
+ /* v134: the lists are gone although this page has seen them: the browser's stored data was wiped while the app was open. A delete in the app always
+    leaves an empty list behind, so this is never "everything was deleted": nothing is noted or sent, and the app writes back what it has on screen. */
+ var hadC=false,hadF=false,marks={};
+ function gone(o){var c=o["ss-chars"]!=null,f=o["ss-fallen"]!=null;if(c)hadC=true;if(f)hadF=true;return !c&&(hadC||(hadF&&!f));}
+ /* the small notes that go with the lists: whose they are, what is not sent yet, the theme. Kept in step while the lists are there, put back with them. */
+ var MARKS=["ss-owner-uid","ss-sync-uid","ss-sync-dirty","ss-theme"];
+ function markKeep(){MARKS.forEach(function(k){marks[k]=localStorage.getItem(k);});}
+ try{gone(gNow().o);markKeep();}catch(e){}
+  /* never under another account's name */
+ window.ssMarkBack=function(){if(!user||!marks["ss-owner-uid"]||marks["ss-owner-uid"]===user.uid)markBack();};
+ function markBack(){MARKS.forEach(function(k){if(marks[k]!=null&&localStorage.getItem(k)==null)localStorage.setItem(k,marks[k]);});}
  function gather(){return Object.assign({},gNow().o);}
  function gatherS(){return gNow().s;}
  /* v85 (DS-05, item 10): portraits travel to the cloud as their own documents, users/<uid>/portraits/<ref>,
@@ -12454,7 +12468,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
   if(baseRec.ds&&hashStr(base)===baseRec.ds)return baseRec.h;}catch(e){}return "";}   /* a restart offline: the device still held exactly the agreed copy */
  /* Mark local changes against a baseline (what this account last read/acked, or local at sign-in). */
  function noteFor(uid,base,pre){if(!uid||base==null)return;
-  try{var g=gNow(),s=g.s,o=g.o;if(s===base||s===notedS)return;notedS=s;
+  try{var g=gNow(),s=g.s,o=g.o;if(gone(o))return;if(s===base||s===notedS)return;notedS=s;
    var r=readDirty(),same=!!(r&&r.uid===uid);var n=countChars(o),emptied=false;
    if(n===0){emptied=!!(same&&r.emptied);try{if(countChars(JSON.parse(base))>0)emptied=true;}catch(e){}}
    var m={uid:uid,at:same?r.at:Date.now(),pre:!!(pre||(same&&r.pre)),emptied:emptied,b:(same&&r.b)?r.b:baseHashes(base),c:(same&&r.c)?r.c:baseCids(base)};if(same&&r.nb)m.nb=1;
@@ -13357,9 +13371,10 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
    /* Blocked, not synced - a delete in flight or a tombstone standing. Say so. */
    if(deleting||deletedUids[user.uid]){if(!errState){errState=true;broadcast();}return;}
    var uu=user.uid;
+   var oh=localStorage.getItem(OWNER_KEY);if(oh&&oh!==uu)return;   /* v134: the lists here belong to another account */
    if(loadedUid!==uu)return;   /* DS-01: never upload before this uid's cloud copy has been read */
    if(deviceFull)return;   /* v86 (R3-01): a save on this device is failing, so its storage may be half-written: upload nothing until it saves */
-   var g=gNow(),s=g.s,o=g.o;if(s===last)return;
+   var g=gNow(),s=g.s,o=g.o;if(gone(o)||s===last)return;
    if(cloudCount!==0&&countChars(o)===0){var dr=readDirty();
     if(!(dr&&dr.uid===uu&&dr.emptied)){if(refusedFor!==uu){refusedFor=uu;syncLog("refused to replace a non-empty cloud copy with an empty one");}if(!errState){errState=true;broadcast();}return;}}
    if(pushing)return;if(Date.now()<pushHold)return;pushing=true;
@@ -13590,7 +13605,17 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
     try{window.ssSignOut();}catch(e){}
     (function wait(){if(!user||Date.now()-t0>5000)finish();else setTimeout(wait,100);})();})();});
   };
-  setInterval(function(){if(user){tryDeferred();var s=gatherS();if(s!==last){if(timer)clearTimeout(timer);timer=setTimeout(push,1200);}}},2000);
+  function wipeCheck(){try{
+   if(!gone(gNow().o)){markKeep();return false;}
+   if(reloading||deleting||localStorage.getItem("ss-cleared")!=null||(user&&deletedUids[user.uid]))return true;
+   var own=marks["ss-owner-uid"]||"";
+   if(user&&own!==user.uid){   /* somebody else has signed in since: put the lists back under their own name and start over, so the usual question is asked and nothing is mixed */
+    if(busyNow())return true;
+    var c=window.__ssLiveChars,f=window.__ssLiveFallen;if(!Array.isArray(c))return true;
+    reloading=true;try{markBack();if(own)localStorage.setItem("ss-owner-uid",own);else localStorage.removeItem("ss-owner-uid");localStorage.setItem("ss-chars",JSON.stringify(c));if(Array.isArray(f)&&f.length)localStorage.setItem("ss-fallen",JSON.stringify(f));}catch(e){reloading=false;return true;}
+    location.reload();return true;}
+   markBack();window.dispatchEvent(new Event("ss-twin"));return true;}catch(e){return true;}}
+  setInterval(function(){var lost=wipeCheck();if(user&&!lost){tryDeferred();var s=gatherS();if(s!==last){if(timer)clearTimeout(timer);timer=setTimeout(push,1200);}}},2000);
   window.addEventListener("pagehide",push);
   document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"){tryDeferred();push();}});
   window.addEventListener("online",function(){pushFails=0;pushHold=0;if(user){broadcast();if(loadedUid!==user.uid){retryN=0;retryLoad();}else push();}else broadcast();});   /* R4-2: back online = no back-off */
