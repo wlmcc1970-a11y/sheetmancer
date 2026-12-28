@@ -3,7 +3,7 @@
 <head>
 <style>html{background:#0A0A0C}</style>
 <style>:root{--fb-accent:#8a6a2f;--fb-accent-ink:#ffffff}</style>
-<script>window.SS_BUILD='v141';window.DIGIRUNE_FEEDBACK={app:'Sheetmancer',version:'build '+window.SS_BUILD,endpoint:'https://digirune-feedback.will-6d6.workers.dev/report',siteKey:'0x4AAAAAAFW88K0K9FyRmEzA',fallbackEmail:'will@digirunestudios.com',aiNotice:'I understand my note may be read with help from an AI service (Anthropic).'};</script>
+<script>window.SS_BUILD='v142';window.DIGIRUNE_FEEDBACK={app:'Sheetmancer',version:'build '+window.SS_BUILD,endpoint:'https://digirune-feedback.will-6d6.workers.dev/report',siteKey:'0x4AAAAAAFW88K0K9FyRmEzA',fallbackEmail:'will@digirunestudios.com',aiNotice:'I understand my note may be read with help from an AI service (Anthropic).'};</script>
 <script src="digirune-feedback.js?v=89"></script>
 
 <!-- Sheetmancer (formerly SheetSnap) v1.1.0-chassis — DigiRune Studios. Self-contained PWA: precompiled React (no Babel/CDN), data-URI manifest + icons, offline service worker (sw-v1.js), install prompt, safe-area + back-button. Built 2026-06-06. -->
@@ -172,691 +172,570 @@ body input,body textarea,body select,body [contenteditable="true"]{-webkit-user-
    which PDF's standard fonts don't include). SS_PAL = per-theme print-safe palettes. */
 var SSPDF_W={"Times-Roman":"250,333,408,500,500,833,778,180,333,333,500,564,250,333,250,278,500,500,500,500,500,500,500,500,500,500,278,278,564,564,564,444,921,722,667,667,722,611,556,722,722,333,389,722,611,889,722,722,556,722,667,556,611,722,722,944,722,722,611,333,278,333,469,500,333,444,500,444,500,444,333,500,500,278,278,500,278,778,500,500,500,500,333,389,278,500,500,722,500,500,444,480,200,480,541,350,500,350,333,500,444,1000,500,500,333,1000,556,333,889,350,611,350,350,333,333,444,444,350,500,1000,333,980,389,333,722,350,444,722,250,333,500,500,500,500,200,500,333,760,276,500,564,333,760,333,400,564,300,300,333,500,453,250,333,300,310,500,750,750,750,444,722,722,722,722,722,722,889,667,611,611,611,611,333,333,333,333,722,722,722,722,722,722,722,564,722,722,722,722,722,722,556,500,444,444,444,444,444,444,667,444,444,444,444,444,278,278,278,278,500,500,500,500,500,500,500,564,500,500,500,500,500,500,500,500","Times-Bold":"250,333,555,500,500,1000,833,278,333,333,500,570,250,333,250,278,500,500,500,500,500,500,500,500,500,500,333,333,570,570,570,500,930,722,667,722,722,667,611,778,778,389,500,778,667,944,722,778,611,778,722,556,667,722,722,1000,722,722,667,333,278,333,581,500,333,500,556,444,556,444,333,500,556,278,333,556,278,833,556,500,556,556,444,389,333,556,500,722,500,500,444,394,220,394,520,350,500,350,333,500,500,1000,500,500,333,1000,556,333,1000,350,667,350,350,333,333,500,500,350,500,1000,333,1000,389,333,722,350,444,722,250,333,500,500,500,500,220,500,333,747,300,500,570,333,747,333,400,570,300,300,333,556,540,250,333,300,330,500,750,750,750,500,722,722,722,722,722,722,1000,722,667,667,667,667,389,389,389,389,722,722,778,778,778,778,778,570,778,722,722,722,722,722,611,556,500,500,500,500,500,500,722,444,444,444,444,444,278,278,278,278,500,556,500,500,500,500,500,570,500,556,556,556,556,500,556,500","Times-Italic":"250,333,420,500,500,833,778,214,333,333,500,675,250,333,250,278,500,500,500,500,500,500,500,500,500,500,333,333,675,675,675,500,920,611,611,667,722,611,611,722,722,333,444,667,556,833,667,722,611,722,611,500,556,722,611,833,611,556,556,389,278,389,422,500,333,500,500,444,500,444,278,500,500,278,278,444,278,722,500,500,500,500,389,389,278,500,444,667,444,444,389,400,275,400,541,350,500,350,333,500,556,889,500,500,333,1000,500,333,944,350,556,350,350,333,333,556,556,350,500,889,333,980,389,333,667,350,389,556,250,389,500,500,500,500,275,500,333,760,276,500,675,333,760,333,400,675,300,300,333,500,523,250,333,300,310,500,750,750,750,500,611,611,611,611,611,611,889,667,611,611,611,611,333,333,333,333,722,667,722,722,722,722,722,675,722,722,722,722,722,556,611,500,500,500,500,500,500,500,667,444,444,444,444,444,278,278,278,278,500,500,500,500,500,500,500,675,500,500,500,500,500,444,500,444","Helvetica":"278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584,350,556,350,222,556,333,1000,556,556,333,1000,667,333,1000,350,611,350,350,222,222,333,333,350,556,1000,333,1000,500,333,944,350,500,667,278,333,556,556,556,556,260,556,333,737,370,556,584,333,737,333,400,584,333,333,333,556,537,278,333,333,365,556,834,834,834,611,667,667,667,667,667,667,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,500,556,556,556,556,278,278,278,278,556,556,556,556,556,556,556,584,611,556,556,556,556,500,556,500","Helvetica-Bold":"278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584,350,556,350,278,556,500,1000,556,556,333,1000,667,333,1000,350,611,350,350,278,278,500,500,350,556,1000,333,1000,556,333,944,350,500,667,278,333,556,556,556,556,280,556,333,737,370,556,584,333,737,333,400,584,333,333,333,611,556,278,333,333,365,556,834,834,834,611,722,722,722,722,722,722,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,556,556,556,556,556,278,278,278,278,611,611,611,611,611,611,611,584,611,611,611,611,611,556,611,556"};
 var SS_MARK={"A":{d:"354 720 m 681 6 l 501 6 l 293 527 l h 139 73 m 134 60 133 48 136 39 c 139 30 145 22 153 18 c 161 12 169 10 177 10 c 186 10 l 186 0 l -28 0 l -28 10 l -28 10 -26 10 -24 10 c -20 10 -19 10 -19 10 c -4 10 12 15 28 24 c 45 34 58 50 69 73 c h 354 720 m 358 598 l 110 3 l 37 3 l 296 589 l 298 593 302 600 306 612 c 312 622 317 635 322 649 c 328 663 333 676 338 690 c 343 702 345 713 345 720 c h 459 238 m 459 196 l 165 196 l 165 238 l h 474 73 m 649 73 l 660 50 674 34 690 24 c 706 15 722 10 737 10 c 737 10 738 10 741 10 c 744 10 745 10 745 10 c 745 0 l 427 0 l 427 10 l 436 10 l 449 10 461 16 471 26 c 481 38 482 53 474 73 c h",w:717},"C":{d:"722 292 m 731 120 l 716 95 697 73 672 53 c 647 33 617 17 580 4 c 543 -8 500 -14 450 -14 c 369 -13 298 2 236 30 c 176 60 128 101 95 155 c 62 209 45 274 45 351 c 45 426 61 490 94 544 c 127 599 174 641 234 670 c 296 699 368 714 453 714 c 506 714 554 709 596 698 c 639 687 674 674 703 659 c 704 488 l 695 488 l 677 554 648 601 607 630 c 566 658 519 672 464 672 c 411 672 365 659 327 633 c 289 607 260 570 239 523 c 218 476 208 419 208 353 c 208 287 218 230 238 182 c 257 134 285 97 322 70 c 358 43 401 29 450 28 c 501 28 545 36 580 53 c 615 70 644 97 666 136 c 687 175 703 227 714 292 c h",w:780},"E":{d:"269 700 m 269 0 l 119 0 l 119 700 l h 533 43 m 557 0 l 266 0 l 266 43 l h 496 366 m 496 324 l 266 324 l 266 366 l h 545 700 m 545 657 l 266 657 l 266 700 l h 606 205 m 560 0 l 364 0 l 400 43 l 433 43 463 50 488 62 c 513 76 535 94 553 118 c 571 143 585 172 596 205 c h 496 326 m 496 230 l 486 230 l 486 238 l 486 263 478 283 462 299 c 446 315 426 323 401 324 c 401 326 l h 496 460 m 496 364 l 401 364 l 401 366 l 426 367 446 375 462 392 c 478 408 486 428 486 453 c 486 460 l h 545 660 m 545 543 l 535 543 l 535 555 l 535 586 526 610 508 629 c 489 648 464 657 433 658 c 433 660 l h 545 718 m 545 689 l 423 700 l 438 700 453 701 470 703 c 486 705 501 707 515 710 c 529 713 539 715 545 718 c h 122 73 m 122 0 l 42 0 l 42 10 l 42 10 44 10 48 10 c 53 10 55 10 55 10 c 72 10 87 16 100 28 c 112 41 118 56 119 73 c h 122 627 m 119 627 l 118 644 112 659 100 672 c 87 684 72 690 55 690 c 55 690 53 690 48 690 c 44 690 42 690 42 690 c 42 700 l 122 700 l h",w:632},"H":{d:"743 700 m 743 0 l 593 0 l 593 700 l h 269 700 m 269 0 l 119 0 l 119 700 l h 602 370 m 602 327 l 259 327 l 259 370 l h 122 73 m 122 0 l 42 0 l 42 10 l 42 10 44 10 48 10 c 53 10 55 10 55 10 c 72 10 87 16 100 28 c 112 41 118 56 119 73 c h 122 627 m 119 627 l 118 644 112 659 100 672 c 87 684 72 690 55 690 c 55 690 53 690 48 690 c 44 690 42 690 42 690 c 42 700 l 122 700 l h 266 73 m 269 73 l 270 56 276 41 288 28 c 301 16 316 10 333 10 c 333 10 335 10 339 10 c 343 10 345 10 346 10 c 346 0 l 266 0 l h 266 627 m 266 700 l 346 700 l 346 690 l 345 690 343 690 339 690 c 335 690 333 690 333 690 c 316 690 301 684 288 672 c 276 659 270 644 269 627 c h 596 73 m 596 0 l 516 0 l 516 10 l 517 10 519 10 523 10 c 527 10 529 10 529 10 c 546 10 561 16 574 28 c 587 41 593 56 593 73 c h 596 627 m 593 627 l 593 644 587 659 574 672 c 561 684 546 690 529 690 c 529 690 527 690 523 690 c 519 690 517 690 516 690 c 516 700 l 596 700 l h 740 73 m 743 73 l 744 56 750 41 762 28 c 775 16 790 10 807 10 c 807 10 809 10 814 10 c 818 10 820 10 820 10 c 820 0 l 740 0 l h 740 627 m 740 700 l 820 700 l 820 690 l 820 690 818 690 814 690 c 809 690 807 690 807 690 c 790 690 775 684 762 672 c 750 659 744 644 743 627 c h",w:862},"M":{d:"780 714 m 788 605 l 491 90 l 491 90 488 84 481 72 c 474 61 468 47 462 30 c 455 13 452 -3 452 -20 c 442 -20 l 403 67 l h 102 73 m 102 0 l -9 0 l -9 10 l -8 10 -6 10 0 10 c 4 10 7 10 7 10 c 25 10 41 16 55 26 c 69 38 77 53 80 73 c h 146 57 m 146 56 146 56 146 55 c 146 54 146 53 146 52 c 146 41 150 32 158 22 c 165 14 174 9 185 9 c 200 9 l 200 0 l 139 0 l 139 57 l h 163 714 m 172 714 l 207 614 l 140 0 l 70 0 l h 172 714 m 499 177 l 442 -20 l 146 477 l h 789 714 m 884 0 l 723 0 l 673 460 l 780 714 l h 853 73 m 874 73 l 877 53 886 38 900 26 c 914 16 930 10 947 10 c 947 10 950 10 955 10 c 960 10 963 10 963 10 c 963 0 l 853 0 l h 717 57 m 724 57 l 724 0 l 663 0 l 663 9 l 678 9 l 689 9 699 14 706 22 c 713 32 717 41 717 52 c 717 53 717 54 717 55 c 717 56 717 56 717 57 c h",w:953},"N":{d:"108 715 m 746 107 l 758 -14 l 120 593 l h 113 71 m 113 0 l 30 0 l 30 10 l 30 10 33 10 39 10 c 45 10 48 10 49 10 c 66 10 80 16 92 28 c 104 40 110 54 110 71 c h 253 71 m 253 54 259 40 271 28 c 283 16 297 10 314 10 c 315 10 318 10 324 10 c 330 10 333 10 333 10 c 333 0 l 250 0 l 250 71 l h 108 715 m 252 562 l 253 0 l 110 0 l 110 590 l 110 627 108 658 104 680 c 100 704 98 715 98 715 c h 755 700 m 755 114 l 755 89 756 67 758 48 c 760 28 762 13 764 2 c 766 -9 767 -14 767 -14 c 758 -14 l 613 148 l 613 700 l h 835 700 m 835 690 l 835 690 832 690 826 690 c 820 690 817 690 817 690 c 800 690 786 684 774 672 c 762 661 756 646 755 629 c 752 629 l 752 700 l h 532 700 m 615 700 l 615 629 l 613 629 l 612 646 606 661 594 672 c 583 684 568 690 551 690 c 551 690 548 690 542 690 c 536 690 533 690 532 690 c h",w:865},"R":{d:"259 700 m 388 700 l 418 700 447 697 476 690 c 505 683 530 673 552 658 c 575 643 593 624 606 600 c 619 576 626 546 626 511 c 626 483 620 455 608 428 c 597 400 579 376 555 356 c 531 337 500 325 462 321 c 483 314 503 302 520 285 c 538 268 553 250 564 233 c 565 232 568 226 576 215 c 582 204 591 191 602 176 c 612 160 623 144 634 128 c 645 112 656 98 665 86 c 680 68 693 54 705 42 c 717 32 730 24 743 18 c 756 14 772 11 789 10 c 789 0 l 691 0 l 655 0 622 3 593 10 c 564 16 538 27 515 42 c 492 57 473 78 456 104 c 451 112 445 122 438 134 c 432 147 426 160 419 174 c 412 188 406 202 400 214 c 393 228 388 239 383 250 c 378 261 375 269 373 275 c 364 296 354 312 342 323 c 331 334 318 340 305 342 c 305 352 l 307 352 311 352 317 352 c 323 352 329 352 336 352 c 354 352 372 356 388 363 c 406 370 421 382 434 399 c 447 416 457 439 462 468 c 463 474 464 481 466 489 c 466 497 467 506 466 516 c 464 564 452 599 430 622 c 408 644 381 655 348 656 c 339 657 328 657 318 656 c 306 656 296 656 288 656 c 278 656 272 656 269 656 c 269 657 268 660 266 668 c 265 674 263 682 262 689 c 260 696 259 700 259 700 c h 272 700 m 272 0 l 122 0 l 122 700 l h 125 73 m 125 0 l 45 0 l 45 10 l 46 10 48 10 52 10 c 55 10 57 10 58 10 c 75 10 90 16 102 28 c 115 41 121 56 122 73 c h 125 627 m 122 627 l 121 644 115 659 102 672 c 90 684 75 690 58 690 c 57 690 55 690 52 690 c 48 690 46 690 45 690 c 45 700 l 125 700 l h 269 73 m 272 73 l 272 56 278 41 291 28 c 304 16 319 10 336 10 c 337 10 340 10 343 10 c 346 10 348 10 348 10 c 348 0 l 269 0 l h",w:747},"S":{d:"277 714 m 290 714 307 713 326 712 c 346 711 366 709 388 706 c 408 704 427 702 442 700 c 458 697 469 695 475 692 c 463 557 l 453 557 l 453 592 440 620 414 640 c 389 662 355 672 312 672 c 273 672 242 663 218 644 c 195 625 182 603 181 576 c 180 556 187 539 200 524 c 213 509 230 496 251 483 c 442 359 l 473 342 496 319 512 291 c 527 263 534 230 532 193 c 529 128 504 77 457 40 c 410 4 347 -14 267 -14 c 238 -14 209 -12 182 -6 c 154 -2 129 6 108 14 c 87 24 70 34 57 47 c 52 62 49 79 50 100 c 51 121 54 142 60 163 c 65 184 72 202 81 216 c 90 216 l 87 182 94 150 108 122 c 124 92 146 70 174 52 c 204 36 238 27 278 28 c 322 29 356 40 380 62 c 404 83 416 109 416 140 c 416 161 410 179 398 196 c 385 213 365 229 337 244 c 162 360 l 127 380 101 406 85 437 c 69 468 63 502 66 539 c 69 574 80 604 97 630 c 114 657 138 677 168 692 c 199 707 235 714 277 714 c h 476 704 m 474 683 l 356 683 l 356 704 l h",w:578},"T":{d:"409 697 m 409 0 l 259 0 l 259 697 l h 654 701 m 654 659 l 14 659 l 14 701 l h 654 662 m 654 544 l 644 545 l 644 556 l 644 587 635 612 616 630 c 598 649 573 658 542 659 c 542 662 l h 654 719 m 654 690 l 532 701 l 547 701 562 702 578 704 c 595 706 610 708 624 711 c 638 714 648 716 654 719 c h 262 73 m 262 0 l 182 0 l 182 10 l 182 10 184 10 188 10 c 193 10 195 10 195 10 c 212 10 227 16 240 28 c 252 41 258 56 259 73 c h 406 73 m 409 73 l 410 56 416 41 428 28 c 441 16 456 10 473 10 c 473 10 475 10 480 10 c 484 10 486 10 486 10 c 486 0 l 406 0 l h 125 662 m 125 659 l 94 658 70 649 52 630 c 33 612 24 587 24 556 c 24 545 l 14 544 l 14 662 l h 14 719 m 21 716 31 714 44 711 c 58 708 73 706 90 704 c 107 702 122 701 136 701 c 14 690 l h",w:667}};
-var SS_PAL={"parchment":{"n":"Parchment & Leather","ground":[0.9796,0.9516,0.9006],"card":[0.9943,0.9864,0.9722],"band":[0.3529,0.1765,0.0471],"mark":[0.7725,0.6353,0.5372],"accent":[0.5451,0.2706,0.0745],"ink":[0.102,0.0667,0.0314],"muted":[0.5451,0.2706,0.0745],"rule":[0.8726,0.7958,0.7409]},"darkGold":{"n":"Gilded Night","ground":[0.9924,0.9846,0.9668],"card":[0.9979,0.9957,0.9907],"band":[0.0353,0.0353,0.0424],"mark":[0.8314,0.6588,0.2627],"accent":[0.5404,0.4282,0.1708],"ink":[0.102,0.0824,0.0314],"muted":[0.4573,0.3623,0.1445],"rule":[0.9528,0.9045,0.7936]},"neonCircuit":{"n":"Neon Circuit","ground":[0.955,0.9924,0.9959],"card":[0.9874,0.9979,0.9989],"band":[0.0424,0.0706,0.113],"mark":[0.0,0.8314,0.9098],"accent":[0.0,0.4988,0.5459],"ink":[0.102,0.0824,0.0314],"muted":[0.0,0.4157,0.4549],"rule":[0.72,0.9528,0.9747]},"silverIce":{"n":"Frozen Rune","ground":[0.9414,0.9643,0.9771],"card":[0.9836,0.99,0.9936],"band":[0.1647,0.2431,0.3137],"mark":[0.6157,0.6627,0.7039],"accent":[0.2314,0.3255,0.4078],"ink":[0.102,0.1647,0.2196],"muted":[0.2314,0.3255,0.4078],"rule":[0.7848,0.8111,0.8342]},"crimson":{"n":"Blood & Iron","ground":[0.9905,0.9816,0.9652],"card":[0.9973,0.9948,0.9903],"band":[0.0988,0.0353,0.0494],"mark":[0.7882,0.5922,0.2275],"accent":[0.5517,0.4145,0.1593],"ink":[0.102,0.0824,0.0314],"muted":[0.4729,0.3553,0.1365],"rule":[0.9407,0.8858,0.7837]},"arcaneViolet":{"n":"Arcane Violet","ground":[0.9868,0.979,0.9959],"card":[0.9963,0.9941,0.9989],"band":[0.0918,0.0564,0.1412],"mark":[0.7059,0.5333,0.9098],"accent":[0.4941,0.3733,0.6369],"ink":[0.102,0.0824,0.0314],"muted":[0.4588,0.3466,0.5914],"rule":[0.9177,0.8693,0.9747]},"verdant":{"n":"Verdant Grove","ground":[0.9668,0.9846,0.97],"card":[0.9907,0.9979,0.993],"band":[0.0431,0.0706,0.051],"mark":[0.3725,0.749,0.5255],"accent":[0.2431,0.5412,0.3725],"ink":[0.0314,0.102,0.0627],"muted":[0.2196,0.4706,0.3255],"rule":[0.7936,0.9528,0.85]},"paper":{"n":"Paper","ground":[1.0,1.0,1.0],"card":[1.0,1.0,1.0],"band":[0.2667,0.2667,0.2667],"mark":[0.7104,0.7104,0.7104],"accent":[0.1725,0.1725,0.1725],"ink":[0.102,0.102,0.102],"muted":[0.1725,0.1725,0.1725],"rule":[0.7683,0.7683,0.7683]}};
-/* Sheetmancer PDF export — dependency-free PDF writer.
-   Renders a character sheet as a real, text-based PDF (crisp, selectable, small),
-   with typeset pagination that never splits a field across a page boundary.
-   Palette derives from THEMES.parchment in index.html. */
+var SS_PAL={"candlelit":{"n":"Candlelit Table","ground":[0.9905,0.9765,0.949],"card":[0.9985,0.994,0.985],"band":[0.102,0.0745,0.0588],"mark":[0.8392,0.6588,0.3216],"accent":[0.54,0.35,0.1],"ink":[0.102,0.0745,0.047],"muted":[0.47,0.308,0.095],"rule":[0.908,0.848,0.743]},"yule":{"n":"Christmas Eve","ground":[0.98,0.986,0.97],"card":[0.997,0.9985,0.993],"band":[0.05,0.165,0.115],"mark":[0.88,0.69,0.32],"accent":[0.63,0.09,0.135],"ink":[0.05,0.1,0.075],"muted":[0.115,0.365,0.245],"rule":[0.825,0.88,0.815]},"parchment":{"n":"Parchment & Leather","ground":[0.9796,0.9516,0.9006],"card":[0.9943,0.9864,0.9722],"band":[0.3529,0.1765,0.0471],"mark":[0.7725,0.6353,0.5372],"accent":[0.5451,0.2706,0.0745],"ink":[0.102,0.0667,0.0314],"muted":[0.5451,0.2706,0.0745],"rule":[0.8726,0.7958,0.7409]},"darkGold":{"n":"Gilded Night","ground":[0.9924,0.9846,0.9668],"card":[0.9979,0.9957,0.9907],"band":[0.0353,0.0353,0.0424],"mark":[0.8314,0.6588,0.2627],"accent":[0.5404,0.4282,0.1708],"ink":[0.102,0.0824,0.0314],"muted":[0.4573,0.3623,0.1445],"rule":[0.9528,0.9045,0.7936]},"neonCircuit":{"n":"Neon Circuit","ground":[0.955,0.9924,0.9959],"card":[0.9874,0.9979,0.9989],"band":[0.0424,0.0706,0.113],"mark":[0.0,0.8314,0.9098],"accent":[0.0,0.4988,0.5459],"ink":[0.102,0.0824,0.0314],"muted":[0.0,0.4157,0.4549],"rule":[0.72,0.9528,0.9747]},"silverIce":{"n":"Frozen Rune","ground":[0.9414,0.9643,0.9771],"card":[0.9836,0.99,0.9936],"band":[0.1647,0.2431,0.3137],"mark":[0.6157,0.6627,0.7039],"accent":[0.2314,0.3255,0.4078],"ink":[0.102,0.1647,0.2196],"muted":[0.2314,0.3255,0.4078],"rule":[0.7848,0.8111,0.8342]},"crimson":{"n":"Blood & Iron","ground":[0.9905,0.9816,0.9652],"card":[0.9973,0.9948,0.9903],"band":[0.0988,0.0353,0.0494],"mark":[0.7882,0.5922,0.2275],"accent":[0.5517,0.4145,0.1593],"ink":[0.102,0.0824,0.0314],"muted":[0.4729,0.3553,0.1365],"rule":[0.9407,0.8858,0.7837]},"arcaneViolet":{"n":"Arcane Violet","ground":[0.9868,0.979,0.9959],"card":[0.9963,0.9941,0.9989],"band":[0.0918,0.0564,0.1412],"mark":[0.7059,0.5333,0.9098],"accent":[0.4941,0.3733,0.6369],"ink":[0.102,0.0824,0.0314],"muted":[0.4588,0.3466,0.5914],"rule":[0.9177,0.8693,0.9747]},"verdant":{"n":"Verdant Grove","ground":[0.9668,0.9846,0.97],"card":[0.9907,0.9979,0.993],"band":[0.0431,0.0706,0.051],"mark":[0.3725,0.749,0.5255],"accent":[0.2431,0.5412,0.3725],"ink":[0.0314,0.102,0.0627],"muted":[0.2196,0.4706,0.3255],"rule":[0.7936,0.9528,0.85]},"paper":{"n":"Paper","ground":[1.0,1.0,1.0],"card":[1.0,1.0,1.0],"band":[0.2667,0.2667,0.2667],"mark":[0.7104,0.7104,0.7104],"accent":[0.1725,0.1725,0.1725],"ink":[0.102,0.102,0.102],"muted":[0.1725,0.1725,0.1725],"rule":[0.7683,0.7683,0.7683]}};
+var SS_PDF_FONTS = "./fonts/pdf-5c8a0c8101.bin";
+/* Sheetmancer PDF export, v142 (K42): a real, text-based PDF made on the device, no external dependency.
+   Type: the app's own faces (EB Garamond, Cinzel) from fonts/pdf-*.bin, cut down to the letters used. Without that file
+   (offline, first time) the standard Times faces. Any letter or symbol neither has is drawn by the device's own
+   fonts as a small sharp picture, so nothing ever prints as a question mark.
+   Layout: sections flow in two evenly filled columns; a table that needs the room gets the full width. */
 (function (root) {
   "use strict";
-
-  /* ---------- standard-font metrics (exact Adobe widths, /1000 em) ---------- */
-  var W = root.SSPDF_W || {};
-  var WCACHE = {};
+  var W = root.SSPDF_W || {}, WCACHE = {};
   function widths(f) {
     if (WCACHE[f]) return WCACHE[f];
     var arr = new Array(256), s = (W[f] || "").split(",");
     for (var i = 0; i < 256; i++) arr[i] = i < 32 ? 0 : (+s[i - 32] || 500);
     WCACHE[f] = arr; return arr;
   }
+  var UNI = { 0x2018:0x91,0x2019:0x92,0x201C:0x93,0x201D:0x94,0x2013:0x96,0x2014:0x97,0x2022:0x95,0x2026:0x85,0x2122:0x99,0x20AC:0x80,0x0160:0x8A,0x0161:0x9A,0x0152:0x8C,0x0153:0x9C,0x017D:0x8E,0x017E:0x9E,0x0178:0x9F,0x2212:0x2D,0x02BC:0x27 };
 
-  /* ---------- Unicode -> WinAnsi (scanned sheets carry curly quotes, dashes) ---------- */
-  var UNI = { 0x2018:0x91,0x2019:0x92,0x201C:0x93,0x201D:0x94,0x2013:0x96,0x2014:0x97,
-              0x2022:0x95,0x2026:0x85,0x2122:0x99,0x00A0:0x20,0x2212:0x2D,0x02BC:0x27 };
-  function toWin(str) {
-    var o = "";
-    for (var i = 0; i < str.length; i++) {
-      var c = str.charCodeAt(i);
-      if (c === 9) { o += " "; continue; }
-      if (c < 32) continue;
-      if (c < 256) { o += String.fromCharCode(c); continue; }
-      if (UNI[c] != null) { o += String.fromCharCode(UNI[c]); continue; }
-      o += "?";
+  /* ---------- the font file ---------- */
+  var PACK = null, packJob = null;
+  function readPack(buf) {
+    var u = new Uint8Array(buf), dv = new DataView(buf);
+    if (u.length < 1000 || u[0] !== 83 || u[1] !== 83 || u[2] !== 70 || u[3] !== 49) throw new Error("not the font file");
+    var hl = dv.getUint32(4, true), head = JSON.parse(new TextDecoder().decode(u.subarray(8, 8 + hl))), base = 8 + hl, out = {};
+    Object.keys(head).forEach(function (k) {
+      var h = head[k], cm = new Map(), kn = new Map();
+      if (base + h.o + h.l > u.length) throw new Error("half a font file");
+      h.cm.forEach(function (r) { for (var i = 0; i < r[2]; i++) cm.set(r[0] + i, r[1] + i); });
+      h.k.forEach(function (r) { var m = new Map(); for (var i = 1; i < r.length; i += 2) m.set(r[i], r[i + 1]); kn.set(r[0], m); });
+      out[k] = { key: k, name: h.n, cm: cm, adv: h.adv, kern: kn, bb: h.bb, asc: h.asc, desc: h.desc, ttf: u.subarray(base + h.o, base + h.o + h.l) };
+    });
+    return out;
+  }
+  function loadFonts(waitMs) {
+    if (PACK) return Promise.resolve(true);
+    if (!packJob) packJob = fetch(root.SS_PDF_FONTS).then(function (r) { if (!r.ok) throw new Error("fonts " + r.status); return r.arrayBuffer(); })
+      .then(function (b) { PACK = readPack(b); return true; }).catch(function () { packJob = null; return false; });
+    return Promise.race([packJob, new Promise(function (r) { setTimeout(function () { r(false); }, waitMs); })]);
+  }
+
+  /* ---------- text: a string becomes pieces, each in the first face that has its letters ---------- */
+  var ROLES = { F1: { std: "Times-Roman", pack: ["R", "S"], css: "400" }, F2: { std: "Times-Bold", pack: ["B", "S"], css: "700" }, F3: { std: "Times-Italic", pack: ["I", "R", "S"], css: "italic 400" }, F6: { std: "Times-Bold", pack: ["H", "B", "S"], css: "700" } };
+  var FACES = null, SEG = new Map(), MEAS = null, INK = null;
+  var seger = null; try { seger = new Intl.Segmenter(undefined, { granularity: "grapheme" }); } catch (_) {}
+  function clusters(s) {
+    if (/^[\x20-\x7e\u00a0-\u024f\u0374-\u0482\u048a-\u052f\u1e00-\u1eff\u2010-\u2027]*$/.test(s)) return s.split("");
+    if (seger) return Array.from(seger.segment(s), function (x) { return x.segment; });
+    return s.match(/(?:\P{M}\p{M}*(?:\u200d\P{M}\p{M}*)*)|\p{M}+/gu) || [];
+  }
+  function clean(s) { return String(s == null ? "" : s).replace(/[\t\u00a0]/g, " ").replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f\u00ad\u200b\u200e\u200f\u2060\ufeff\ufffe\uffff]/g, "").replace(/[\ud800-\udbff](?![\udc00-\udfff])|(^|[^\ud800-\udbff])[\udc00-\udfff]/g, "$1").normalize("NFC"); }
+  var RTL = /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc]/;   /* Hebrew, Arabic: such a line is drawn in one piece, so the device sets its order */
+  /* what a whole text decides for each of its lines, kept as unseen marks in front: the direction (by its first letter) and one typeface for a title */
+  var MARKS = /^[\u200e\u200f\u2060]+/;
+  function dirOf(t) { var m = /\p{L}/u.exec(t); return m && RTL.test(m[0]) ? "\u200f" : "\u200e"; }
+  function noCinzel(t) { return !!FACES && clusters(t).some(function (c) { return /\p{L}/u.test(c) && !FACES.H.cm.has(c.codePointAt(0)) && FACES.B.cm.has(c.codePointAt(0)); }); }
+  function marksFor(t, role) { return (RTL.test(t) ? dirOf(t) : "") + (role === "F6" && noCinzel(t) ? "\u2060" : ""); }
+  function std(cp) { return cp < 128 || (cp >= 160 && cp < 256) ? cp : UNI[cp] != null ? UNI[cp] : -1; }
+  function faceOf(cl, role, plain) {   /* { p: pack face, g: glyphs } | { s: WinAnsi code } | null */
+    var cps = Array.from(cl, function (c) { return c.codePointAt(0); });
+    if (cps.length > 1) cps = cps.filter(function (c) { return c !== 0xfe0e && c !== 0xfe0f; });   /* "text or picture" marks */
+    if (FACES) {
+      var ks = plain ? ["B", "S"] : ROLES[role].pack;
+      for (var i = 0; i < ks.length; i++) { var f = FACES[ks[i]], g = []; for (var j = 0; j < cps.length; j++) { var x = f.cm.get(cps[j]); if (x == null) break; g.push(x); } if (g.length === cps.length && (g.length === 1 || cps.slice(1).every(function (c) { return c < 0x300 || c > 0x36f; }))) return { p: f, g: g }; }
+      return null;
     }
-    return o;
+    return cps.length === 1 && std(cps[0]) >= 0 ? { s: std(cps[0]) } : null;
   }
-  function esc(s) { return s.replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)"); }
-
-  function textWidth(str, font, size) {
-    var w = widths(font), t = 0;
-    for (var i = 0; i < str.length; i++) t += w[str.charCodeAt(i) & 255];
-    return t * size / 1000;
+  function meas() { if (MEAS === null) { try { MEAS = document.createElement("canvas").getContext("2d") || false; } catch (_) { MEAS = false; } } return MEAS; }
+  function cssFont(role, px) { return ROLES[role].css + " " + px + "px 'EB Garamond',Georgia,'Noto Serif',serif"; }
+  function segs(str, role) {
+    var key = role + "|" + str, hit = SEG.get(key); if (hit) return hit;
+    var mk = (MARKS.exec(str) || [""])[0]; str = str.slice(mk.length);
+    var out = [], cur = null, one = RTL.test(str), cl = one ? [] : clusters(str), total = 0;
+    var plain = role === "F6" && (mk.indexOf("\u2060") >= 0 || noCinzel(str));   /* one typeface for the whole of a title or name: Cinzel only when it has every letter */
+    if (one) out.push({ k: "c", f: null, t: str, g: [], w: 0, dir: /[\u200e\u200f]/.test(mk) ? (mk.indexOf("\u200f") >= 0 ? "rtl" : "ltr") : dirOf(str) === "\u200f" ? "rtl" : "ltr" });
+    var put = function (kind, face) { if (!cur || cur.k !== kind || cur.f !== face) { cur = { k: kind, f: face, t: "", g: [], w: 0 }; out.push(cur); } return cur; };
+    for (var i = 0; i < cl.length; i++) {
+      var c = cl[i], a = c === " " && cur && cur.k === "c" ? null : faceOf(c, role, plain), s;
+      if (c === " " && cur && cur.k === "c") { cur.t += c; continue; }
+      if (a && a.p) { s = put("p", a.p); s.t += c; s.g = s.g.concat(a.g); }
+      else if (a) { s = put("s", null); s.t += String.fromCharCode(a.s); }
+      else { s = put("c", null); s.t += c; }
+    }
+    /* a space after a drawn piece belongs to the letters that follow */
+    for (i = 0; i < out.length; i++) if (out[i].k === "c") { var m = / +$/.exec(out[i].t); if (m) { out[i].t = out[i].t.slice(0, -m[0].length); var sp = faceOf(" ", role, plain), n = { k: sp.p ? "p" : "s", f: sp.p || null, t: m[0], g: [], w: 0 }; for (var q = 0; q < m[0].length; q++) if (sp.p) n.g.push(sp.g[0]); out.splice(i + 1, 0, n); i++; } }
+    for (i = 0; i < out.length; i++) {
+      var o = out[i], j;
+      if (o.k === "p") { o.kr = []; for (j = 0; j < o.g.length; j++) { var kv = j + 1 < o.g.length && o.f.kern.get(o.g[j]); kv = (kv && kv.get(o.g[j + 1])) || 0; o.kr.push(kv); o.w += o.f.adv[o.g[j]] + kv; } }
+      else if (o.k === "s") { var ww = widths(ROLES[role].std); for (j = 0; j < o.t.length; j++) o.w += ww[o.t.charCodeAt(j) & 255]; }
+      else { var x = meas(); if (x) { x.font = cssFont(role, 100); try { x.direction = o.dir || "ltr"; } catch (_) {} o.w = Math.max(10, x.measureText(o.t).width * 10); } else o.w = 500 * clusters(o.t).length; }
+      total += o.w;
+    }
+    out.w = total; if (SEG.size > 20000) SEG.clear(); SEG.set(key, out); return out;
   }
+  function textWidth(str, role, size) { return segs(str, role).w * size / 1000; }
 
+  var CJK = /[\u2e80-\u9fff\uac00-\ud7af\u0e00-\u0eff\uff00-\uffef]/, CLOSE = /^[\u3001\u3002\uff0c\uff0e\uff01\uff1f\u300d\u300f\u3011\u3009\u300b\uff09\u30fc\u3005\u2026.,!?)]$/;
+  function pieces(word, role, size, maxW) {   /* a Latin word inside Japanese stays whole */
+    var cs = clusters(word); if (!CJK.test(word)) return cs;
+    var out = []; cs.forEach(function (c) { var l = out.length - 1; if (l >= 0 && /^[A-Za-z0-9\u00c0-\u024f]$/.test(c) && /^[A-Za-z0-9\u00c0-\u024f]+$/.test(out[l]) && textWidth(out[l] + c, role, size) <= maxW) out[l] += c; else out.push(c); }); return out;
+  }
+  var OPEN = /^[\u300c\u300e\u3010\u3008\u300a\uff08(]$/;
   /* word-wrap; breaks over-long single words so nothing ever bleeds out of a column */
-  function wrap(str, font, size, maxW) {
-    /* v77: map each line separately so the line breaks survive (toWin drops control characters) */
-    str = String(str == null ? "" : str).split(/\r?\n/).map(toWin).join("\n");
-    var out = [];
-    var paras = str.split(/\r?\n/);
+  function wrap(str, role, size, maxW) {
+    var out = [], paras = String(str == null ? "" : str).split(/\r\n|\r|\n|\u2028|\u2029/), mk = marksFor(clean(str), role), wd = function (t) { return textWidth(mk + t, role, size); };
     for (var p = 0; p < paras.length; p++) {
-      var words = paras[p].split(/\s+/).filter(function (x) { return x.length; });
+      var words = clean(paras[p]).split(/\s+/).filter(function (x) { return x.length; });
       if (!words.length) { out.push(""); continue; }
       var line = "";
       for (var i = 0; i < words.length; i++) {
-        var word = words[i];
-        if (textWidth(word, font, size) > maxW) {         // hard-break a giant token
-          if (line) { out.push(line); line = ""; }
-          var chunk = "";
-          for (var k = 0; k < word.length; k++) {
-            if (textWidth(chunk + word[k], font, size) > maxW && chunk) { out.push(chunk); chunk = ""; }
-            chunk += word[k];
+        var word = words[i], cand = line ? line + " " + word : word;
+        if (wd(cand) <= maxW) { line = cand; continue; }
+        if (!CJK.test(word) && wd(word) <= maxW) { out.push(line); line = word; continue; }
+        /* a word wider than the column, or a language written without spaces */
+        var cs = pieces(word, role, size, maxW), ch = []; if (CJK.test(word) && line) ch.push(line + " "); else if (line) out.push(line);
+        for (var k = 0; k < cs.length; k++) {
+          if (ch.length && wd(ch.join("") + cs[k]) > maxW) {
+            var down = [], next = cs[k];   /* a line never starts with a closing mark or ends with an opening one */
+            while (ch.length > 2 && down.length < 5 && (CLOSE.test(next) || OPEN.test(ch[ch.length - 1]))) { next = ch.pop(); down.unshift(next); }
+            out.push(ch.join("").trim()); ch = down;
           }
-          line = chunk; continue;
+          ch.push(cs[k]);
         }
-        var cand = line ? line + " " + word : word;
-        if (textWidth(cand, font, size) > maxW) { out.push(line); line = word; }
-        else line = cand;
+        line = ch.join("");
       }
       if (line) out.push(line);
     }
-    return out.length ? out : [""];
+    while (out.length > 1 && !out[out.length - 1]) out.pop();
+    return out.length ? out.map(function (l) { return l ? mk + l : l; }) : [""];
+  }
+  function fitStr(s, role, size, maxW) {
+    var mk = (MARKS.exec(s) || [""])[0]; s = clean(s); if (textWidth(mk + s, role, size) <= maxW) return mk + s;
+    var cs = clusters(s); while (cs.length > 1 && textWidth(mk + cs.join("") + "\u2026", role, size) > maxW) cs.pop();
+    return mk + cs.join("").trim() + "\u2026";
   }
 
-  /* ---------- palette: derived per-theme from THEMES, print-first ----------
-     A character sheet gets printed and written on, and 4 of the 7 themes are near-black.
-     So the page ground is always light (faintly tinted by the theme so it still reads as
-     "theirs"), and the theme asserts itself in the masthead band, wordmark, headings and
-     rules. Every colour below was contrast-checked against its own background. */
-  var PAL = root.SS_PAL || {};
-  var C = null;
+  /* ---------- palette: per theme, print first (the ground is always light; every colour was contrast-checked) ---------- */
+  var PAL = root.SS_PAL || {}, C = null;
+  function mix(a, b, t) { return a.map(function (x, i) { return x + (b[i] - x) * t; }); }
   function setTheme(key) {
     var p = (typeof key === "string" && Object.prototype.hasOwnProperty.call(PAL, key) && PAL[key]) || PAL.parchment || {};   /* v94 (R2-05) */
-    C = {
-      bg:      p.ground || [0.98, 0.96, 0.93],
-      card:    p.card   || [1, 0.995, 0.985],
-      leather: p.band   || [0.353, 0.176, 0.047],
-      brown:   p.accent || [0.545, 0.271, 0.075],
-      gold:    p.mark   || [0.788, 0.592, 0.227],
-      ink:     p.ink    || [0.102, 0.067, 0.031],
-      muted:   p.muted  || [0.239, 0.173, 0.078],
-      rule:    p.rule   || [0.847, 0.796, 0.686]
-    };
+    C = { bg: p.ground || [0.98, 0.96, 0.93], card: p.card || [1, 0.995, 0.985], leather: p.band || [0.353, 0.176, 0.047], brown: p.accent || [0.545, 0.271, 0.075], gold: p.mark || [0.788, 0.592, 0.227], ink: p.ink || [0.102, 0.067, 0.031], muted: p.muted || [0.239, 0.173, 0.078], rule: p.rule || [0.847, 0.796, 0.686] };
+    C.head = mix(C.card, C.leather, 0.11); C.zebra = mix(C.card, C.leather, 0.035);   /* from the band, so a red accent never turns pink */
   }
   setTheme("parchment");
-
-  function col(c, stroke) { return c[0].toFixed(3)+" "+c[1].toFixed(3)+" "+c[2].toFixed(3)+" "+(stroke?"RG":"rg"); }
+  function col(c, stroke) { return c[0].toFixed(3) + " " + c[1].toFixed(3) + " " + c[2].toFixed(3) + " " + (stroke ? "RG" : "rg"); }
+  function n2(x) { return x.toFixed(2); }
 
   /* ---------- page geometry ---------- */
-  var PW = 612, PH = 792, M = 34, GUT = 20;
-  var FRAME = 10;                       // inset of the decorative frame from trim
-  var COLW = (PW - 2*M - GUT) / 2;
-  var BODY_TOP_1 = 0, BODY_TOP_N = 0;   // set per page in layout
-  var FOOT_H = 42;   // clearance so no card crowds the footer rule
+  var PW = 612, PH = 792, M = 34, GUT = 18, FRAME = 10, COLW = (PW - 2 * M - GUT) / 2, FULLW = PW - 2 * M, FOOT_H = 40;
+  var F = { body: "F1", bold: "F2", ital: "F3", head: "F6" };
 
-  var F = { body:"F1", bold:"F2", ital:"F3", sans:"F4", sansB:"F5" };
-  var FONTMAP = { F1:"Times-Roman", F2:"Times-Bold", F3:"Times-Italic", F4:"Helvetica", F5:"Helvetica-Bold" };
+  /* ---------- letters no font has: drawn by the device, 400 dots an inch ---------- */
+  var PEN = null, DRAWN = new Map();
+  function drawn(text, role, c, size, dir) {
+    var k = role + "|" + text + "|" + c.join() + "|" + (size > 14 ? "b" : "s") + dir, im = DRAWN.get(k);
+    if (!im) {
+      if (!PEN) { var cv0 = document.createElement("canvas"); PEN = { cv: cv0, x: cv0.getContext("2d", { willReadFrequently: true }) }; }
+      var px = size > 14 ? 130 : 56, cv = PEN.cv, x = PEN.x, set = function () { x.font = cssFont(role, px); x.textBaseline = "alphabetic"; x.fillStyle = "#000"; x.textAlign = "left"; try { x.direction = dir || "ltr"; } catch (_) {} };
+      set(); var adv = x.measureText(text).width, pad = Math.ceil(px * 0.2), w = Math.min(8000, Math.max(1, Math.ceil(adv) + pad * 2)), up = Math.ceil(px * 1.05), h = up + Math.ceil(px * 0.42);
+      cv.width = w; cv.height = h; set(); x.fillText(text, pad, up);
+      var d = x.getImageData(0, 0, w, h).data, a = new Uint8Array(w * h), color = false, i, j;
+      for (i = 0, j = 0; j < a.length; i += 4, j++) { a[j] = d[i + 3]; if (d[i + 3] > 40 && (d[i] > 60 || d[i + 1] > 60 || d[i + 2] > 60)) color = true; }
+      var rgb; if (color) { rgb = new Uint8Array(w * h * 3); for (i = 0, j = 0; i < d.length; i += 4) { rgb[j++] = d[i]; rgb[j++] = d[i + 1]; rgb[j++] = d[i + 2]; } } else rgb = new Uint8Array(c.map(function (v) { return Math.round(v * 255); }));
+      im = { name: "T" + (DRAWN.size + 1), a: a, rgb: rgb, w: w, h: h, color: color, k: 1 / px, pad: pad, dn: h - up }; DRAWN.set(k, im);
+    }
+    if (!INK.map.has(k)) { INK.map.set(k, im); INK.list.push(im); }
+    return im;
+  }
 
   /* ---------- content-stream builder ---------- */
   function Page() { this.ops = []; }
   Page.prototype.raw = function (s) { this.ops.push(s); return this; };
   Page.prototype.rect = function (x, y, w, h, fill, strokeC, lw) {
     if (fill) this.raw(col(fill));
-    if (strokeC) this.raw(col(strokeC, true) + " " + (lw || 0.6).toFixed(2) + " w");
-    this.raw(x.toFixed(2)+" "+y.toFixed(2)+" "+w.toFixed(2)+" "+h.toFixed(2)+" re "+(fill&&strokeC?"B":fill?"f":"S"));
-    return this;
+    if (strokeC) this.raw(col(strokeC, true) + " " + n2(lw || 0.6) + " w");
+    return this.raw(n2(x) + " " + n2(y) + " " + n2(w) + " " + n2(h) + " re " + (fill && strokeC ? "B" : fill ? "f" : "S"));
   };
-  Page.prototype.line = function (x1, y1, x2, y2, c, lw) {
-    this.raw(col(c, true) + " " + (lw || 0.6).toFixed(2) + " w");
-    this.raw(x1.toFixed(2)+" "+y1.toFixed(2)+" m "+x2.toFixed(2)+" "+y2.toFixed(2)+" l S");
-    return this;
-  };
-  Page.prototype.text = function (x, y, str, font, size, c, opts) {
-    opts = opts || {};
-    var s = toWin(String(str == null ? "" : str));
-    if (!s) return this;
-    var w = textWidth(s, FONTMAP[font], size);
-    if (opts.align === "right") x -= w;
-    else if (opts.align === "center") x -= w / 2;
-    this.raw("BT " + col(c));
-    if (opts.tracking) this.raw(opts.tracking.toFixed(2) + " Tc");
-    this.raw("/" + font + " " + size + " Tf " + x.toFixed(2) + " " + y.toFixed(2) + " Td (" + esc(s) + ") Tj");
-    if (opts.tracking) this.raw("0 Tc");
-    this.raw("ET");
-    return this;
-  };
-  Page.prototype.img = function (name, x, y, w, h) {
-    this.raw("q " + w.toFixed(2)+" 0 0 "+h.toFixed(2)+" "+x.toFixed(2)+" "+y.toFixed(2)+" cm /"+name+" Do Q");
-    return this;
-  };
-
-  /* ---------- SHEETMANCER wordmark, drawn as real Cinzel outlines ----------
-     Cinzel is the app's brand face. PDF's standard 14 fonts don't include it, so the
-     letterforms are embedded as vector paths (1000-unit em) — exact match, ~8KB, and
-     it scales and prints crisply at any size. */
-  var MARK = root.SS_MARK || {};
-  var MARK_WORD = "SHEETMANCER";
-  function markWidth(size, track) {
-    var t = 0;
-    for (var i = 0; i < MARK_WORD.length; i++) {
-      var g = MARK[MARK_WORD[i]];
-      t += (g ? g.w : 600) * size / 1000 + (i < MARK_WORD.length - 1 ? track : 0);
-    }
-    return t;
+  Page.prototype.line = function (x1, y1, x2, y2, c, lw) { return this.raw(col(c, true) + " " + n2(lw || 0.6) + " w " + n2(x1) + " " + n2(y1) + " m " + n2(x2) + " " + n2(y2) + " l S"); };
+  function hex4(n) { return ("000" + n.toString(16)).slice(-4); }
+  function u16hex(s) { var o = "FEFF"; for (var i = 0; i < s.length; i++) o += hex4(s.charCodeAt(i)); return o; }
+  function esc(s) { return s.replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)"); }
+  /* right-to-left words in the order the eye meets them from the left, as PDF readers expect; numbers and Latin words keep theirs */
+  function seen(t) {
+    var out = [], run = [], cs = clusters(t).reverse(), i;
+    for (i = 0; i < cs.length; i++) { if (/^[0-9A-Za-z\u00c0-\u024f]/.test(cs[i]) || (run.length && /^[ .,:\/+&'()%#-]$/.test(cs[i]))) run.push(cs[i]); else { var tail = []; while (run.length && /^[ .,:\/+&'()%#-]$/.test(run[run.length - 1])) tail.unshift(run.pop()); out = out.concat(run.reverse(), tail); run = []; out.push(cs[i]); } }
+    return out.concat(run.reverse());
   }
-  function drawMark(pg, x, y, size, c, track, align) {
-    track = track || 0;
-    var total = markWidth(size, track);
-    if (align === "center") x -= total / 2;
-    else if (align === "right") x -= total;
-    var s = size / 1000, cx = x;
-    pg.raw(col(c));
-    for (var i = 0; i < MARK_WORD.length; i++) {
-      var g = MARK[MARK_WORD[i]];
-      if (g && g.d) {
-        pg.raw("q " + s.toFixed(5) + " 0 0 " + s.toFixed(5) + " " + cx.toFixed(2) + " " + y.toFixed(2) + " cm");
-        pg.raw(g.d + " f");
-        pg.raw("Q");
+  Page.prototype.text = function (x, y, str, role, size, c, opts) {
+    var ss = segs(str, role); if (!ss.length) return this;
+    var w = ss.w * size / 1000;
+    if (opts && opts.align === "right") x -= w; else if (opts && opts.align === "center") x -= w / 2;
+    for (var i = 0; i < ss.length; i++) {
+      var s = ss[i];
+      if (s.k === "p") {
+        var t = "<", used = INK.used[s.f.key] || (INK.used[s.f.key] = new Map()), cl = clusters(s.t);
+        for (var j = 0; j < s.g.length; j++) { if (!used.has(s.g[j])) used.set(s.g[j], cl.length === s.g.length ? cl[j] : ""); t += hex4(s.g[j]); if (s.kr[j] && j + 1 < s.g.length) t += "> " + (-s.kr[j]) + " <"; }
+        this.raw("BT " + col(c) + " /P" + s.f.key + " " + size + " Tf " + n2(x) + " " + n2(y) + " Td [" + t + ">] TJ ET");
+      } else if (s.k === "s") this.raw("BT " + col(c) + " /" + role + " " + size + " Tf " + n2(x) + " " + n2(y) + " Td (" + esc(s.t) + ") Tj ET");
+      else if (meas()) {
+        var im = drawn(s.t, role, c, size, s.dir), u = size * im.k;
+        this.raw("q " + n2(im.w * u) + " 0 0 " + n2(im.h * u) + " " + n2(x - im.pad * u) + " " + n2(y - im.dn * u) + " cm /" + im.name + " Do Q");
+        if (FACES) {   /* the same words, unseen, so they can be searched and copied */
+          var hid = s.dir === "rtl" ? seen(s.t) : s.dir ? s.t.split(/([\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc](?:.*?[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc])??(?![\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc ])|[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc]+)/).reduce(function (o, part) { return o.concat(RTL.test(part) ? seen(part) : clusters(part)); }, []) : clusters(s.t), hx = ""; hid.forEach(function (h) { var id = INK.hid.get(h); if (!id && INK.hid.size < 60000) { id = INK.hid.size + 1; INK.hid.set(h, id); } hx += hex4(id || 0); });
+          this.raw("BT 3 Tr " + n2(Math.max(1, s.w / (hid.length * 500) * 100)) + " Tz /PX " + size + " Tf " + n2(x) + " " + n2(y) + " Td <" + hx + "> Tj 100 Tz 0 Tr ET");
+        }
       }
-      cx += (g ? g.w : 600) * s + track;
+      x += s.w * size / 1000;
     }
-    return total;
-  }
+    return this;
+  };
+  Page.prototype.img = function (name, x, y, w, h) { return this.raw("q " + n2(w) + " 0 0 " + n2(h) + " " + n2(x) + " " + n2(y) + " cm /" + name + " Do Q"); };
 
-  /* ---------- ornament: small vector filigree (standard fonts have no glyph for it) ---------- */
-  function ornament(pg, cx, y, w) {
+  /* ---------- SHEETMANCER wordmark, real Cinzel outlines, at the foot of every page ---------- */
+  var MARK = root.SS_MARK || {}, MARK_WORD = "SHEETMANCER";
+  function drawMark(pg, x, y, size, c, track) {
+    var i, g, t = 0, s = size / 1000;
+    for (i = 0; i < MARK_WORD.length; i++) { g = MARK[MARK_WORD[i]]; t += (g ? g.w : 600) * s + (i < MARK_WORD.length - 1 ? track : 0); }
+    x -= t / 2; pg.raw(col(c));
+    for (i = 0; i < MARK_WORD.length; i++) { g = MARK[MARK_WORD[i]]; if (g && g.d) pg.raw("q " + s.toFixed(5) + " 0 0 " + s.toFixed(5) + " " + n2(x) + " " + n2(y) + " cm " + g.d + " f Q"); x += (g ? g.w : 600) * s + track; }
+  }
+  function ornament(pg, cx, y, w, c) {
     var h = 3.2, half = w / 2;
-    pg.raw(col(C.gold, true) + " 0.7 w");
-    pg.raw((cx-half).toFixed(2)+" "+y.toFixed(2)+" m "+(cx-half*0.35).toFixed(2)+" "+y.toFixed(2)+" l S");
-    pg.raw((cx+half*0.35).toFixed(2)+" "+y.toFixed(2)+" m "+(cx+half).toFixed(2)+" "+y.toFixed(2)+" l S");
-    pg.raw(col(C.gold));
-    pg.raw(cx.toFixed(2)+" "+(y+h).toFixed(2)+" m "+
-           (cx+h).toFixed(2)+" "+y.toFixed(2)+" l "+
-           cx.toFixed(2)+" "+(y-h).toFixed(2)+" l "+
-           (cx-h).toFixed(2)+" "+y.toFixed(2)+" l f");
+    pg.line(cx - half, y, cx - half * 0.12 - 4, y, c, 0.7).line(cx + half * 0.12 + 4, y, cx + half, y, c, 0.7);
+    pg.raw(col(c) + " " + n2(cx) + " " + n2(y + h) + " m " + n2(cx + h) + " " + n2(y) + " l " + n2(cx) + " " + n2(y - h) + " l " + n2(cx - h) + " " + n2(y) + " l f");
   }
 
-  /* ---------- measurement ---------- */
-  var TITLE_SZ = 10.5, LBL_SZ = 8.8, VAL_SZ = 9.4, HDR_SZ = 9.2;
-  var PAD = 9, ROW_GAP = 3.2, SEC_GAP = 11;
+  /* ---------- sizes: set per build (face, and how tightly the page is set) ---------- */
+  var Z = null;
+  function setSizes(tight) {
+    var k = FACES ? 1 : 0.92;   /* Times runs larger than Garamond at the same size */
+    Z = { title: FACES ? 10.8 : 10.5, lbl: 10.2 * k, val: 10.6 * k, hdr: 10.8 * k, th: 9.6 * k, td: 9.8 * k, pad: tight ? 7 : 9, gap: tight ? 1.6 : 3, sec: tight ? 8 : 11, cp: 4 };
+    ["lbl", "val", "hdr", "th", "td"].forEach(function (x) { Z[x] = Math.round(Z[x] * 10) / 10; });
+    Z.lh = function (s) { return s * 1.2; };
+  }
 
-  /* ---------- table rendering (v70) ---------- */
-  var TBL_HEAD_SZ = 8.4, TBL_CELL_SZ = 8.6, TBL_CPAD = 3;
-  /* v98 (item 178): column widths follow the content, like the app's own on-screen table. */
+  /* ---------- tables (v98: column widths follow the content) ---------- */
+  function shown(v) { return v == null ? "" : /^\s*unreadable\s*$/i.test(String(v)) ? "(couldn't read this)" : String(v); }   /* v109 (K14) */
   function tblNorm(f) {
-    var show = function (c) { return c == null ? "" : /^\s*unreadable\s*$/i.test(String(c)) ? "(couldn't read this)" : String(c); };   /* v109 (K14) */
-    var cols = Array.isArray(f.columns) ? f.columns.map(show) : [];
-    var body = Array.isArray(f.rows) ? f.rows.map(function (r) { return Array.isArray(r) ? r.map(show) : []; }) : [];
-    var n = cols.length;
-    for (var bi = 0; bi < body.length; bi++) if (body[bi].length > n) n = body[bi].length;
-    if (n < 1) n = 1;
-    return { cols: cols, body: body, n: n };
+    var cols = Array.isArray(f.columns) ? f.columns.map(shown) : [], body = Array.isArray(f.rows) ? f.rows.map(function (r) { return Array.isArray(r) ? r.map(shown) : []; }) : [], n = cols.length;
+    body.forEach(function (r) { if (r.length > n) n = r.length; });
+    return { cols: cols, body: body, n: Math.max(1, n) };
   }
-  function tblMeasure(txt, font, size) {   /* [widest single word, widest line] */
-    var lines = String(txt == null ? "" : txt).split(/\r?\n/).map(toWin), mw = 0, lw = 0;
-    for (var i = 0; i < lines.length; i++) {
-      var ws = lines[i].split(/\s+/).filter(function (x) { return x.length; });
-      for (var k = 0; k < ws.length; k++) { var w = textWidth(ws[k], font, size); if (w > mw) mw = w; }
-      var l = textWidth(ws.join(" "), font, size); if (l > lw) lw = l;
-    }
+  function tblMeasure(txt, role, size) {   /* [widest single word, widest line] */
+    var mw = 0, lw = 0;
+    String(txt == null ? "" : txt).split(/\r?\n/).forEach(function (ln) {
+      var ws = clean(ln).split(/\s+/).filter(function (x) { return x.length; });
+      ws.forEach(function (w0) { if (/[\u2e80-\u9fff\uac00-\ud7af\uff00-\uffef]/.test(w0) && clusters(w0).length > 4) w0 = clusters(w0).slice(0, 4).join(""); var w = textWidth(w0, role, size); if (w > mw) mw = w; });
+      var l = textWidth(ws.join(" "), role, size); if (l > lw) lw = l;
+    });
     return [mw, Math.max(lw, mw)];
   }
   function tblNeeds(t) {
     var mins = [], nats = [];
     for (var c = 0; c < t.n; c++) {
-      var m = tblMeasure(t.cols[c] || "", "Times-Bold", TBL_HEAD_SZ), mn = m[0], nt = m[1];
-      for (var r = 0; r < t.body.length; r++) {
-        m = tblMeasure(t.body[r][c] != null ? t.body[r][c] : "", "Times-Roman", TBL_CELL_SZ);
-        if (m[0] > mn) mn = m[0]; if (m[1] > nt) nt = m[1];
-      }
-      mins.push(mn + TBL_CPAD * 2 + 0.5); nats.push(nt + TBL_CPAD * 2 + 0.5);
+      var m = tblMeasure(t.cols[c] || "", F.bold, Z.th), mn = m[0], nt = m[1];
+      for (var r = 0; r < t.body.length; r++) { m = tblMeasure(t.body[r][c], F.body, Z.td); if (m[0] > mn) mn = m[0]; if (m[1] > nt) nt = m[1]; }
+      mins.push(mn + Z.cp * 2 + 0.5); nats.push(nt + Z.cp * 2 + 0.5);
     }
     return { mins: mins, nats: nats };
   }
-  function tblSum(a) { var s = 0; for (var i = 0; i < a.length; i++) s += a[i]; return s; }
+  function sum(a) { return a.reduce(function (x, y) { return x + y; }, 0); }
   function tblWidths(nd, innerW) {   /* null = cannot fit without breaking a word */
-    var n = nd.mins.length, eq = innerW / n, ws = [], c, ok = innerW <= COLW - PAD * 2 + 0.5;   /* equal widths only in half a page */
-    for (c = 0; c < n; c++) if (eq < nd.mins[c]) ok = false;
-    if (ok) { for (c = 0; c < n; c++) ws.push(eq); return ws; }   /* v97 look, unchanged */
-    var sMin = tblSum(nd.mins), sNat = tblSum(nd.nats);
+    var sMin = sum(nd.mins), sNat = sum(nd.nats), n = nd.mins.length;
     if (sMin > innerW) return null;
-    if (sNat <= innerW) { for (c = 0; c < n; c++) ws.push(nd.nats[c] + (innerW - sNat) * nd.nats[c] / sNat); }
-    else {
-      var span = sNat - sMin;
-      for (c = 0; c < n; c++) ws.push(nd.mins[c] + (innerW - sMin) * (span > 0 ? (nd.nats[c] - nd.mins[c]) / span : 1 / n));
-    }
-    return ws;
+    if (sNat <= innerW) { var extra = (innerW - sNat) / n; return nd.nats.map(function (w) { return w + extra; }); }
+    /* long columns give way first: every column keeps its natural width up to a fair cap */
+    var cap = innerW, lo = 0, hi = innerW; for (var i = 0; i < 40; i++) { cap = (lo + hi) / 2; var s = 0; for (var c = 0; c < n; c++) s += Math.max(nd.mins[c], Math.min(nd.nats[c], cap)); if (s > innerW) hi = cap; else lo = cap; }
+    return nd.mins.map(function (m, c) { return Math.max(m, Math.min(nd.nats[c], lo)); });
   }
-  function tableFits(f, innerW) { return !!tblWidths(tblNeeds(tblNorm(f)), innerW); }
-  /* one table, or column groups that each repeat the first column when it is too wide even here */
-  function layoutTablePieces(f, innerW) {
-    var t = tblNorm(f), nd = tblNeeds(t);
-    if (tblWidths(nd, innerW) || t.n < 3) return [layoutTable(f, innerW)];
-    var lab = nd.mins[0], room = innerW - lab, groups = [], g = [], used = 0, c;
-    if (lab > innerW * 0.5) return [layoutTable(f, innerW)];
-    for (c = 1; c < t.n; c++) {
-      if (nd.mins[c] > room) return [layoutTable(f, innerW)];
-      if (g.length && used + nd.mins[c] > room) { groups.push(g); g = []; used = 0; }
-      g.push(c); used += nd.mins[c];
+  function layoutTable(t, title, innerW) {
+    var ws = tblWidths(tblNeeds(t), innerW) || t.cols.concat(new Array(t.n)).slice(0, t.n).map(function () { return innerW / t.n; }), c, r;
+    var tl = clean(title).trim() ? wrap(title, F.bold, Z.lbl, innerW) : [], hasHead = false, cl = [], hh = 0;
+    for (c = 0; c < t.n; c++) { var w = wrap(t.cols[c] || "", F.bold, Z.th, ws[c] - Z.cp * 2); if ((t.cols[c] || "").trim()) hasHead = true; cl.push(w); hh = Math.max(hh, w.length); }
+    var T = { n: t.n, ws: ws, title: tl, titleH: tl.length ? tl.length * Z.lh(Z.lbl) + 2 : 0, cols: cl, headH: hasHead ? hh * Z.lh(Z.th) + 5 : 0, w: innerW };
+    var units = [{ kind: "th", T: T, h: T.titleH + T.headH, gap: Z.gap + 3 }];
+    for (r = 0; r < t.body.length; r++) {
+      var cells = [], lines = 1;
+      for (c = 0; c < t.n; c++) { var wl = wrap(t.body[r][c], F.body, Z.td, ws[c] - Z.cp * 2); cells.push(wl); lines = Math.max(lines, wl.length); }
+      /* a very long cell may go on in the next column or page */
+      for (var a = 0; a < lines; a += 14) { var part = cells.map(function (x) { return x.slice(a, a + 14); }), ln = Math.min(14, lines - a), more = a + 14 < lines; units.push({ more: more, kind: "tr", T: T, cells: part, zebra: r % 2 === 1, last: r === t.body.length - 1 && !more, h: ln * Z.lh(Z.td) + (more ? 0 : 4.6) , gap: 0 }); }
     }
+    units[units.length - 1].h += 2; return units;
+  }
+  function tableUnits(f, innerW) {   /* one table, or column groups that each repeat the first column when it is too wide even here */
+    var t = tblNorm(f), nd = tblNeeds(t), lab = nd.mins[0], room = innerW - lab, c;
+    var one = function () { return layoutTable(t, f.title, innerW); };
+    if (tblWidths(nd, innerW) || t.n < 3 || lab > innerW * 0.5) return one();
+    var groups = [], g = [], used = 0;
+    for (c = 1; c < t.n; c++) { if (nd.mins[c] > room) return one(); if (g.length && used + nd.mins[c] > room) { groups.push(g); g = []; used = 0; } g.push(c); used += nd.mins[c]; }
     if (g.length) groups.push(g);
-    /* even out the groups (16-23 / 24-30 rather than 16-26 / 27-30) when that still fits */
-    var k = groups.length, per = Math.ceil((t.n - 1) / k), even = [], okE = true;
-    for (c = 1; c < t.n; c += per) {
-      var eg = []; for (var j = c; j < Math.min(t.n, c + per); j++) eg.push(j);
-      var s = 0; for (j = 0; j < eg.length; j++) s += nd.mins[eg[j]];
-      if (s > room) okE = false; even.push(eg);
+    var per = Math.ceil((t.n - 1) / groups.length), even = [], ok = true;
+    for (c = 1; c < t.n; c += per) { var eg = []; for (var j = c; j < Math.min(t.n, c + per); j++) eg.push(j); if (sum(eg.map(function (x) { return nd.mins[x]; })) > room) ok = false; even.push(eg); }
+    return (ok ? even : groups).reduce(function (out, gr, i) {
+      var idx = [0].concat(gr), pick = function (r) { return idx.map(function (x) { return r[x] != null ? r[x] : ""; }); };
+      return out.concat(layoutTable({ cols: pick(t.cols), body: t.body.map(pick), n: idx.length }, i ? "" : f.title, innerW));
+    }, []);
+  }
+  /* a table goes full width when half a page breaks words, or squeezes it much taller */
+  function wantsWide(f) {
+    var half = COLW - Z.pad * 2, t = tblNorm(f), nd = tblNeeds(t); if (!tblWidths(nd, half)) return true;
+    var hh = function (w) { return sum(layoutTable(t, "", w).map(function (u) { return u.h; })); }, a = hh(half); return a > 90 && a > hh(FULLW - Z.pad * 2) * 1.4;
+  }
+
+  /* ---------- a section becomes small pieces that never break inside ---------- */
+  function fieldUnits(f, w) {
+    var raw = shown(f.value); if (!raw.trim()) raw = "\u2013";
+    var label = shown(f.label), tight = Z.lh(Z.val), tl = Z.lh(Z.lbl);
+    var vw = textWidth(clean(raw), F.bold, Z.val), lw = textWidth(clean(label), F.body, Z.lbl), one = !/\n/.test(raw.trim());
+    if (one && vw <= w * 0.62) {   /* label left, value right */
+      var L = wrap(label, F.body, Z.lbl, Math.max(w * 0.3, w - vw - 10));
+      if (L.length <= 2 || vw <= w * 0.3) return [{ kind: "row", L: L, v: clean(raw), h: Math.max(L.length * tl, tight), gap: Z.gap }];
     }
-    if (okE) groups = even;
-    var out = [];
-    for (var gi = 0; gi < groups.length; gi++) {
-      var idx = [0].concat(groups[gi]);
-      out.push(layoutTable({
-        title: gi === 0 ? f.title : "",
-        columns: idx.map(function (i) { return t.cols[i] || ""; }),
-        rows: t.body.map(function (r) { return idx.map(function (i) { return r[i] != null ? r[i] : ""; }); })
-      }, innerW));
-    }
+    var Ls = label.trim() ? wrap(label, F.bold, Z.lbl, w) : [], V = wrap(raw, F.body, Z.val, w - 6), out = [], i = 0, first = V.length <= 8 ? V.length : 3;
+    for (; i < V.length; ) { var n = i ? Math.min(4, V.length - i) : first; if (i && V.length - i - n === 1) n++; var P = { kind: "prose", L: i ? [] : Ls, V: V.slice(i, i + n), gap: i ? 0 : Z.gap }; P.h = P.L.length * tl + P.V.length * tight + (P.L.length ? 1 : 0); out.push(P); i += n; }
     return out;
   }
-  function layoutTable(f, innerW) {
-    var t0 = tblNorm(f), cols = t0.cols, body = t0.body, n = t0.n;
-    var ws = tblWidths(tblNeeds(t0), innerW), wi;
-    if (!ws) { ws = []; for (wi = 0; wi < n; wi++) ws.push(innerW / n); }   /* last resort: v97 widths */
-    var cw = innerW / n;
-    var lhH = TBL_HEAD_SZ + 2.2, lhC = TBL_CELL_SZ + 2.2;
-    var titleLines = (f.title != null && String(f.title).length) ? wrap(String(f.title), "Times-Bold", LBL_SZ, innerW) : [];
-    var titleH = titleLines.length ? titleLines.length * (LBL_SZ + 2.2) + 3 : 0;
-    var colLines = [], headH = 0;
-    for (var c = 0; c < n; c++) { var w = wrap(cols[c] || "", "Times-Bold", TBL_HEAD_SZ, ws[c] - TBL_CPAD * 2); colLines.push(w); if (w.length * lhH > headH) headH = w.length * lhH; }
-    headH += 6;
-    var rowsL = [], rowH = [];
-    for (var r = 0; r < body.length; r++) {
-      var cells = [], hh = 0;
-      for (var cc = 0; cc < n; cc++) { var cellTxt = body[r][cc] != null ? String(body[r][cc]) : ""; var wl = wrap(cellTxt, "Times-Roman", TBL_CELL_SZ, ws[cc] - TBL_CPAD * 2); cells.push(wl); if (wl.length * lhC > hh) hh = wl.length * lhC; }
-      hh += 5; rowsL.push(cells); rowH.push(hh);
-    }
-    var gridH = headH; for (var g = 0; g < rowH.length; g++) gridH += rowH[g];
-    return { n: n, cw: cw, ws: ws, pad: TBL_CPAD, HEAD: TBL_HEAD_SZ, CELL: TBL_CELL_SZ, lhH: lhH, lhC: lhC, cols: colLines, headH: headH, rowsL: rowsL, rowH: rowH, titleLines: titleLines, titleH: titleH, h: titleH + gridH + 2 };
+  function sectionUnits(sec, wide) {
+    var w = (wide ? FULLW : COLW) - Z.pad * 2, hw = (w - 20) / 2, out = [], left = null;
+    (sec.fields || []).forEach(function (f) {
+      f = f || {};
+      if (f.type === "header") { left = null; if (!clean(f.label).trim()) return; var H = wrap(f.label, F.bold, Z.hdr, w); out.push({ kind: "hdr", H: H, h: H.length * Z.lh(Z.hdr) + 3.5, gap: Z.gap + 4 }); return; }
+      if (f.type === "table") { left = null; out = out.concat(tableUnits(f, w)); return; }
+      if (!wide) { out = out.concat(fieldUnits(f, w)); return; }
+      /* full width: short entries stand two in a row */
+      var u = fieldUnits(f, hw); if (u.length > 1) { left = null; out = out.concat(fieldUnits(f, w)); return; }
+      if (left) { left.b = u[0]; left.h = Math.max(left.h, u[0].h); left = null; }
+      else { left = { kind: "pair", a: u[0], b: null, w: hw, h: u[0].h, gap: Z.gap }; out.push(left); }
+    });
+    out.head = titleOf(sec, w); return out;
   }
-  function splitTable(tbl, maxH) {
-    var chunks = [], i = 0;
-    while (i < tbl.rowsL.length) {
-      var first = chunks.length === 0;
-      var h = (first ? tbl.titleH : 0) + tbl.headH, start = i;
-      while (i < tbl.rowsL.length && (h + tbl.rowH[i] <= maxH || i === start)) { h += tbl.rowH[i]; i++; }
-      chunks.push({ n: tbl.n, cw: tbl.cw, ws: tbl.ws, pad: tbl.pad, HEAD: tbl.HEAD, CELL: tbl.CELL, lhH: tbl.lhH, lhC: tbl.lhC, cols: tbl.cols, headH: tbl.headH, rowsL: tbl.rowsL.slice(start, i), rowH: tbl.rowH.slice(start, i), titleLines: first ? tbl.titleLines : [], titleH: first ? tbl.titleH : 0, h: h + 2 });
-    }
-    if (!chunks.length) chunks.push(tbl);
-    return chunks;
+  function headH(us) { return (us && us.head ? us.head.lines.length * Z.lh(us.head.sz) - Z.lh(us.head.sz) + Z.lh(Z.title) : Z.lh(Z.title)) + 7; }
+  function titleOf(sec, w) {   /* one line, a little smaller if need be, or two or three */
+    var t = clean(sec.title || "").trim() || "Section", more = textWidth(" (cont.)", F.head, Z.title), sz = Z.title;
+    while (sz > 9.3 && textWidth(t, F.head, sz) + more > w) sz -= 0.3;
+    if (textWidth(t, F.head, sz) + more <= w) return { lines: [t], sz: sz };
+    var L = wrap(t, F.head, sz, w - more); if (L.length > 4) L = L.slice(0, 3).concat(fitStr(L.slice(3).join(" "), F.head, sz, w - more)); return { lines: L, sz: sz };
   }
-  function drawTable(pg, x, yTop, innerW, tbl) {
-    var y = yTop, a, c, r;
-    for (a = 0; a < tbl.titleLines.length; a++) { pg.text(x, y - LBL_SZ, tbl.titleLines[a], F.bold, LBL_SZ, C.brown); y -= (LBL_SZ + 2.2); }
-    if (tbl.titleLines.length) y -= 3;
-    var gridTop = y;
-    var cx = x;
-    for (c = 0; c < tbl.n; c++) {
-      var hy = y - 3 - tbl.HEAD;
-      for (a = 0; a < tbl.cols[c].length; a++) { pg.text(cx + tbl.pad, hy, tbl.cols[c][a], F.bold, tbl.HEAD, C.leather); hy -= tbl.lhH; }
-      cx += tbl.ws ? tbl.ws[c] : tbl.cw;
-    }
-    var ry = y - tbl.headH;
-    pg.line(x, ry, x + innerW, ry, C.brown, 0.7);
-    for (r = 0; r < tbl.rowsL.length; r++) {
-      var cx2 = x;
-      for (c = 0; c < tbl.n; c++) {
-        var cy = ry - 3 - tbl.CELL;
-        var cell = tbl.rowsL[r][c] || [];
-        for (a = 0; a < cell.length; a++) { pg.text(cx2 + tbl.pad, cy, cell[a], F.body, tbl.CELL, C.ink); cy -= tbl.lhC; }
-        cx2 += tbl.ws ? tbl.ws[c] : tbl.cw;
-      }
-      ry -= tbl.rowH[r];
-      if (r < tbl.rowsL.length - 1) pg.line(x, ry, x + innerW, ry, C.rule, 0.4);
-    }
-    var botY = ry;
-    pg.line(x, gridTop, x + innerW, gridTop, C.rule, 0.5);
-    pg.line(x, botY, x + innerW, botY, C.rule, 0.5);
-    var vx = x;
-    for (c = 0; c <= tbl.n; c++) { pg.line(vx, gridTop, vx, botY, C.rule, 0.4); if (c < tbl.n) vx += tbl.ws ? tbl.ws[c] : tbl.cw; }
-  }
-  function measureRows(fields, innerW) {
-    var lblW = Math.min(innerW * 0.46, innerW - 60);
-    var rows = [];
-    for (var i = 0; i < fields.length; i++) {
-      var f = fields[i] || {};
-      if (f.type === "header") {
-        var Ht = wrap(f.label || "", "Times-Bold", HDR_SZ, innerW);
-        rows.push({ hdr: true, H: Ht, h: Ht.length * (HDR_SZ + 2.4) + 7 });
-        continue;
-      }
-      if (f.type === "table") {
-        var tbs = layoutTablePieces(f, innerW);   /* v98 */
-        for (var tpi = 0; tpi < tbs.length; tpi++) rows.push({ table: true, tbl: tbs[tpi], h: tbs[tpi].h });
-        continue;
-      }
-      var raw = (f.value == null || f.value === "") ? "–" : String(f.value);
-      var vW = innerW - lblW - 8;
-      var V = wrap(raw, "Times-Bold", VAL_SZ, vW);
-
-      /* Prose fields (background, notes, spell text) read terribly as multi-line
-         right-aligned text — ragged left edge. Stack those: label on its own line,
-         value full-width beneath it. Short values keep the elegant label/value row. */
-      if (V.length > 1) {
-        var Ls = wrap(f.label || "", "Times-Bold", LBL_SZ, innerW);
-        var Vs = wrap(raw, "Times-Roman", VAL_SZ, innerW - 6);
-        rows.push({
-          stacked: true, L: Ls, V: Vs,
-          h: Ls.length * (LBL_SZ + 2.2) + 2.6 + Vs.length * (VAL_SZ + 2.4)
-        });
-      } else {
-        var L = wrap(f.label || "", "Times-Roman", LBL_SZ, lblW);
-        rows.push({
-          stacked: false, L: L, V: V, lblW: lblW,
-          h: Math.max(L.length * (LBL_SZ + 2.2), V.length * (VAL_SZ + 2.4))
-        });
-      }
-    }
-    return rows;
-  }
-  /* A single field can legitimately be longer than a whole column (a backstory, a
-     spell description). Pre-split any such row into line-level chunks that each fit,
-     so the placement loop below can always make forward progress. Without this the
-     loop can never place the row and spins forever. */
-  function splitTallRows(rows, innerW, maxH) {
-    var out = [];
-    for (var i = 0; i < rows.length; i++) {
-      var r = rows[i];
-      if (r.table) { if (r.h <= maxH) { out.push(r); } else { var tc = splitTable(r.tbl, maxH); for (var tci = 0; tci < tc.length; tci++) out.push({ table: true, tbl: tc[tci], h: tc[tci].h }); } continue; }
-      if (r.h <= maxH) { out.push(r); continue; }
-      var lines = [], a;
-      var Ls = r.stacked ? r.L : wrap(r.L.join(" "), "Times-Bold", LBL_SZ, innerW);
-      var Vs = r.stacked ? r.V : wrap(r.V.join(" "), "Times-Roman", VAL_SZ, innerW - 6);
-      for (a = 0; a < Ls.length; a++) lines.push({ t: Ls[a], lbl: true, lh: LBL_SZ + 2.2 });
-      lines.push({ t: "", lbl: true, lh: 2.6 });
-      for (a = 0; a < Vs.length; a++) lines.push({ t: Vs[a], lbl: false, lh: VAL_SZ + 2.4 });
-      var chunk = [], h = 0;
-      for (a = 0; a < lines.length; a++) {
-        if (h + lines[a].lh > maxH && chunk.length) { out.push({ flow: chunk, h: h }); chunk = []; h = 0; }
-        chunk.push(lines[a]); h += lines[a].lh;
-      }
-      if (chunk.length) out.push({ flow: chunk, h: h });
-    }
-    return out;
-  }
-
-  function fitStr(s, font, size, maxW) {
-    if (textWidth(s, font, size) <= maxW) return s;
-    var e = "…";
-    while (s.length > 1 && textWidth(s + e, font, size) > maxW) s = s.slice(0, -1);
-    return s + e;
-  }
-
-  function headerH() { return TITLE_SZ + 8.5; }
-  function blockH(rows, from, to) {
-    var h = headerH() + PAD * 2;
-    for (var i = from; i < to; i++) h += rows[i].h + (i > from ? ROW_GAP : 0);
+  function blockH(us, from, to) {
+    var h = headH(us) + Z.pad * 2;
+    if (us[from] && us[from].kind === "tr") h += us[from].T.headH;   /* a table that goes on repeats its headings */
+    for (var i = from; i < to; i++) h += us[i].h + (i > from ? us[i].gap : 0);
     return h;
   }
-
-  /* ---------- main ---------- */
-  function build(data, opts) {
-    opts = opts || {};
-    data = data || {};
-    setTheme(opts.theme || data.themeKey || "parchment");
-    var name = String(data.name || "Character");
-    var system = String(data.system || "");
-    var sections = (data.sections || []).filter(function (s) { return s && (s.fields || []).length; });
-
-    var images = [];            // {name, data(Uint8Array), w, h}
-    if (opts.avatarJpeg && opts.avatarJpeg.bytes) {
-      images.push({ name: "Im1", bytes: opts.avatarJpeg.bytes, w: opts.avatarJpeg.w, h: opts.avatarJpeg.h });
+  /* how many pieces of a section fit in `room`; 0 = better to start somewhere else */
+  function fits(us, from, room, must) {
+    if (blockH(us, from, us.length) <= room + 0.01) return us.length - from;
+    var to = from; while (to < us.length && blockH(us, from, to + 1) <= room) to++;
+    if (us.length - to === 1 && to - from > 3) to--;                                       /* never one last piece alone */
+    while (to > from && (us[to - 1].kind === "th" || us[to - 1].kind === "hdr")) to--;     /* never a heading alone at the foot */
+    if (to - from < 2 && !(to - from === 1 && us[from].h > 60)) to = from;
+    if (to === from && must) to = from + 1;
+    return to - from;
+  }
+  /* fill two columns of height H in order; `empty` = nothing stands in them yet */
+  function pour(run, H, must) {
+    var pl = [], u = [0, 0], ci = 0, i = 0, from = run.length ? run[0].from : 0, cont = run.length ? run[0].cont : false;
+    while (i < run.length && ci < 2) {
+      var us = run[i].us, n = fits(us, from, H - u[ci], must && u[ci] === 0);
+      if (!n) { ci++; continue; }
+      var h = blockH(us, from, from + n); pl.push({ it: run[i], from: from, to: from + n, cont: cont, col: ci, at: u[ci], h: h }); u[ci] += h + Z.sec;
+      from += n; if (from >= us.length) { i++; from = i < run.length ? run[i].from : 0; cont = i < run.length ? run[i].cont : false; } else { cont = true; ci++; }
     }
-
-    var pages = [];
-    function newPage() { var p = new Page(); pages.push(p); return p; }
-
-    /* ---- page 1 masthead ---- */
-    var pg = newPage();
-    var HDR_H = 118;
-    var hdrY = PH - M - HDR_H;
-
-    function chrome(p) {
-      p.rect(0, 0, PW, PH, C.bg);
-      p.rect(FRAME, FRAME, PW - 2*FRAME, PH - 2*FRAME, null, C.leather, 2.2);
-      p.rect(FRAME + 3.2, FRAME + 3.2, PW - 2*(FRAME+3.2), PH - 2*(FRAME+3.2), null, C.gold, 0.6);
+    var rest = []; if (i < run.length) { rest = run.slice(i); rest[0] = Object.assign({}, rest[0], { from: from, cont: cont }); }
+    return { pl: pl, rest: rest, low: Math.max(u[0], u[1]) };
+  }
+  function balanced(run, A) {   /* everything on this page, as even as it goes; null = it does not all fit */
+    var hs = run.map(function (r) { return blockH(r.us, r.from, r.us.length) + Z.sec; }), tot = sum(hs), best = null, l = 0, i;
+    for (i = 0; i < run.length; i++) { l += hs[i]; var m = Math.max(l, tot - l); if (m <= A + Z.sec && (!best || m < best.m)) best = { m: m, cut: i + 1 }; }
+    var lo = tot / 2, hi = A, got = pour(run, A, true); if (got.rest.length || got.low - Z.sec > A + 0.01) got = null;   /* a forced piece may stand taller than the room */
+    if (got) for (i = 0; i < 18; i++) { var mid = (lo + hi) / 2, t = pour(run, mid, false); if (t.rest.length) lo = mid; else { hi = mid; got = t; } }
+    if (best && (!got || best.m <= Math.max(got.low * 1.3, got.low + 40))) {   /* whole sections, unless one column would be left much shorter */
+      var pl = [], u = [0, 0]; run.forEach(function (r, k) { var c = k < best.cut ? 0 : 1, h = hs[k] - Z.sec; pl.push({ it: r, from: r.from, to: r.us.length, cont: r.cont, col: c, at: u[c], h: h }); u[c] += hs[k]; });
+      return { pl: pl, rest: [], low: Math.max(u[0], u[1]) };
     }
-    chrome(pg);
+    return got;
+  }
 
-    // masthead band — brand mark leads, character name is the headline
-    pg.rect(M, hdrY, PW - 2*M, HDR_H, C.leather);
-    pg.rect(M, hdrY, PW - 2*M, HDR_H, null, C.gold, 0.9);
-    pg.rect(M + 3, hdrY + 3, PW - 2*M - 6, HDR_H - 6, null, C.gold, 0.4);
-
-    var tx = M + 20, avW = 0;
-    if (images.length) {
-      var box = HDR_H - 30, ix = M + 15, iy = hdrY + 15;
-      var ar = (images[0].w && images[0].h) ? images[0].w / images[0].h : 0.75;
-      var iw = Math.min(box, box * ar), ih = iw / ar;
-      if (ih > box) { ih = box; iw = ih * ar; }
-      var iyc = iy + (box - ih) / 2;
-      pg.rect(ix - 1.8, iyc - 1.8, iw + 3.6, ih + 3.6, null, C.gold, 1.2);
-      pg.img("Im1", ix, iyc, iw, ih);
-      avW = iw + 20; tx = ix + iw + 18;
+  /* ---------- drawing ---------- */
+  function drawUnit(pg, u, x, y, w) {
+    var i, c, T = u.T, xx;
+    if (u.kind === "hdr") { for (i = 0; i < u.H.length; i++) pg.text(x, y - Z.hdr * 0.85 - i * Z.lh(Z.hdr), u.H[i], F.bold, Z.hdr, C.leather); pg.line(x, y - u.h + 1.2, x + w, y - u.h + 1.2, C.gold, 0.6); }
+    else if (u.kind === "row") {
+      for (i = 0; i < u.L.length; i++) pg.text(x, y - Z.val * 0.85 - i * Z.lh(Z.lbl), u.L[i], F.body, Z.lbl, C.muted);
+      pg.text(x + w, y - Z.val * 0.85, u.v, F.bold, Z.val, C.ink, { align: "right" });
+    } else if (u.kind === "prose") {
+      for (i = 0; i < u.L.length; i++) { pg.text(x, y - Z.lbl * 0.85, u.L[i], F.bold, Z.lbl, C.brown); y -= Z.lh(Z.lbl); }
+      if (u.L.length) y -= 1; for (i = 0; i < u.V.length; i++) { if (u.V[i][0] === "\u200f") pg.text(x + w, y - Z.val * 0.85, u.V[i], F.body, Z.val, C.ink, { align: "right" }); else pg.text(x + 6, y - Z.val * 0.85, u.V[i], F.body, Z.val, C.ink); y -= Z.lh(Z.val); }
+    } else if (u.kind === "pair") { drawUnit(pg, u.a, x, y, u.w); if (u.b) drawUnit(pg, u.b, x + u.w + 20, y, u.w); }
+    else if (u.kind === "th") {
+      for (i = 0; i < T.title.length; i++) pg.text(x, y - Z.lbl * 0.85 - i * Z.lh(Z.lbl), T.title[i], F.bold, Z.lbl, C.brown);
+      drawHead(pg, T, x, y - T.titleH);
+    } else if (u.kind === "tr") {
+      var h = u.h - (u.last ? 2 : 0); if (u.zebra) pg.rect(x, y - h, T.w, h, C.zebra);
+      for (c = 0, xx = x; c < T.n; c++) { for (i = 0; i < u.cells[c].length; i++) pg.text(xx + Z.cp, y - 2.2 - Z.td * 0.85 - i * Z.lh(Z.td), u.cells[c][i], F.body, Z.td, C.ink); xx += T.ws[c]; }
+      if (!u.more) pg.line(x, y - h, x + T.w, y - h, u.last ? C.brown : C.rule, u.last ? 0.7 : 0.4);
     }
-    var availW = PW - M - 22 - tx;
+  }
+  function drawHead(pg, T, x, y) {
+    if (!T.headH) { pg.line(x, y, x + T.w, y, C.brown, 0.7); return; }
+    pg.rect(x, y - T.headH, T.w, T.headH, C.head).line(x, y - T.headH, x + T.w, y - T.headH, C.brown, 0.7);
+    for (var c = 0, xx = x; c < T.n; c++) { for (var i = 0; i < T.cols[c].length; i++) pg.text(xx + Z.cp, y - 2.4 - Z.th * 0.85 - i * Z.lh(Z.th), T.cols[c][i], F.bold, Z.th, C.leather); xx += T.ws[c]; }
+  }
+  function drawBlock(pg, it, from, to, cont, x, top, w) {
+    var h = blockH(it.us, from, to), inner = w - Z.pad * 2;
+    pg.rect(x, top - h, w, h, C.card, C.rule, 0.7).rect(x, top - 2.2, w, 2.2, C.brown);
+    var H = it.us.head, ty = top - Z.pad - Z.title * 0.9;
+    H.lines.forEach(function (l, k) { if (k) ty -= Z.lh(H.sz); pg.text(x + Z.pad, ty, l + (cont && k === H.lines.length - 1 ? " (cont.)" : ""), F.head, H.sz, C.leather); });
+    pg.line(x + Z.pad, ty - 4.5, x + w - Z.pad, ty - 4.5, C.rule, 0.6);
+    var y = top - Z.pad - headH(it.us); if (it.us[from].kind === "tr") { drawHead(pg, it.us[from].T, x + Z.pad, y); y -= it.us[from].T.headH; }
+    for (var i = from; i < to; i++) { if (i > from) y -= it.us[i].gap; drawUnit(pg, it.us[i], x + Z.pad, y, inner); y -= it.us[i].h; }
+  }
 
-    /* the brand mark, in real Cinzel, sitting above the character name */
-    var mkSize = 19, mkTrack = 3.4;
-    while (mkSize > 10 && markWidth(mkSize, mkTrack) > availW) mkSize -= 0.5;
-    drawMark(pg, tx, hdrY + HDR_H - 34, mkSize, C.gold, mkTrack);
-    pg.line(tx, hdrY + HDR_H - 42, tx + Math.min(availW, markWidth(mkSize, mkTrack)), hdrY + HDR_H - 42, C.gold, 0.5);
+  /* ---------- one whole document ---------- */
+  function compose(data, opts, tight) {
+    setSizes(tight);
+    var pages = [], pg, y, bottom = M + FOOT_H, topN = PH - M;
+    function chrome(p) { p.rect(0, 0, PW, PH, C.bg).rect(FRAME, FRAME, PW - 2 * FRAME, PH - 2 * FRAME, null, C.leather, 2.2).rect(FRAME + 3.2, FRAME + 3.2, PW - 2 * (FRAME + 3.2), PH - 2 * (FRAME + 3.2), null, C.gold, 0.6); }
+    function newPage() { pg = new Page(); pages.push(pg); chrome(pg); y = topN; }
+    newPage();
 
-    var nameSz = 25;
-    while (nameSz > 12 && textWidth(toWin(name), "Times-Bold", nameSz) > availW) nameSz -= 0.5;
-    var nameBase = hdrY + (system ? 34 : 26);
-    pg.text(tx, nameBase, fitStr(toWin(name), "Times-Bold", nameSz, availW), F.bold, nameSz, [0.99, 0.98, 0.95]);
-    if (system) pg.text(tx, hdrY + 17, fitStr(toWin(system), "Times-Italic", 11, availW), F.ital, 11, C.gold);
+    /* the hero leads: portrait, name, then what they are */
+    var pic = opts.avatarJpeg && opts.avatarJpeg.bytes, name = clean(data.name || "Character").trim() || "Character", system = clean(data.system).trim(), tags = clean((opts.tags || []).join("  \u00b7  ")).trim();
+    var H = pic ? 146 : 104, by = PH - M - H, CREAM = [0.99, 0.98, 0.95], tx = M + 22, cx = PW / 2;
+    pg.rect(M, by, FULLW, H, C.leather, C.gold, 0.9).rect(M + 3, by + 3, FULLW - 6, H - 6, null, C.gold, 0.4);
+    if (pic) { var ih = H - 22, iw = ih * Math.min(1.2, Math.max(0.5, (opts.avatarJpeg.w / opts.avatarJpeg.h) || 0.75)); pg.rect(M + 11 - 1.6, by + 11 - 1.6, iw + 3.2, ih + 3.2, null, C.gold, 1.4).img("Im1", M + 11, by + 11, iw, ih); tx = M + 11 + iw + 20; }
+    var room = PW - M - 20 - tx, center = !pic, ax = center ? cx : tx, al = center ? { align: "center" } : null, sz = 32, lines = [name];
+    if (center) room = FULLW - 50;
+    while (sz > 20 && textWidth(name, F.head, sz) > room) sz -= 0.5;
+    if (textWidth(name, F.head, sz) > room) { sz = 23; do { lines = wrap(name, F.head, sz, room); sz -= 0.5; } while (lines.length > 2 && sz > 15.5); sz += 0.5; if (lines.length > 3) lines = [lines[0], lines[1], fitStr(lines.slice(2).join(" "), F.head, sz, room)]; }
+    var th = lines.length * sz * 1.12 + (tags ? 19 : 0) + (system ? 18 : 0) + 11 + (noCinzel(name) ? sz * 0.12 : 0), ty = by + H / 2 + th / 2;
+    lines.forEach(function (l) { pg.text(ax, ty - sz * 0.86, l, F.head, sz, CREAM, al); ty -= sz * 1.12; });
+    ty -= 4 + (noCinzel(name) ? sz * 0.12 : 0); if (center) ornament(pg, cx, ty, 190, C.gold); else pg.line(tx, ty, tx + Math.min(room, Math.max(120, textWidth(lines[0], F.head, sz))), ty, C.gold, 0.7);
+    ty -= 7; if (tags) { pg.text(ax, ty - 11, fitStr(tags, F.body, 14, room), F.body, 14, CREAM, al); ty -= 19; }
+    if (system) pg.text(ax, ty - 10.5, fitStr(system, F.ital, 13, room), F.ital, 13, C.gold, al);
+    y = by - 14; var top1 = y;
 
-    /* ---- flow sections into two columns, never splitting a field ---- */
-    var colTop1 = hdrY - 16, colTop = PH - M - 6, colBottom = M + FOOT_H;
-    var colIdx = 0, cursorY = colTop1, pageNo = 0;
-
-    /* Measure up front. If the whole sheet fits on page 1, split it evenly between the
-       two columns — otherwise a short character leaves an empty right column, which
-       reads as a broken document rather than a designed one. */
-    var maxRowH0 = Math.min(colTop1, colTop) - colBottom - headerH() - PAD * 2;
-    var pre = [];
-    var totalH = 0;
-    var FULLW = PW - 2 * M, anyWide = false;   /* v98: a section with a table too wide for half a page spans both columns */
-    for (var m = 0; m < sections.length; m++) {
-      var wfs = sections[m].fields || [], wide = false;
-      for (var wq = 0; wq < wfs.length; wq++) if (wfs[wq] && wfs[wq].type === "table" && !tableFits(wfs[wq], COLW - PAD * 2)) wide = true;
-      var iw = (wide ? FULLW : COLW) - PAD * 2;
-      var mr = splitTallRows(measureRows(wfs, iw), iw, maxRowH0);
-      var mh = blockH(mr, 0, mr.length);
-      pre.push({ rows: mr, h: mh, wide: wide });
-      if (wide) anyWide = true;
-      totalH += mh + SEC_GAP;
-    }
-    var colCap = colTop1 - colBottom;
-    var balanceTarget = (!anyWide && totalH <= colCap * 2) ? (totalH / 2) : 0;
-    var curWide = false, colStart = colTop1, colLow = [colTop1, colTop1], deferWide = -1;
-    var usedInCol = 0;
-
-    function colX() { return M + colIdx * (COLW + GUT); }
-    function nextColumn() {
-      if (colIdx === 0) { colIdx = 1; cursorY = colStart; }   /* v98: colStart = the page top, or under a full-width section */
-      else { pg = newPage(); pageNo++; chrome(pg); colIdx = 0; cursorY = colTop; colStart = colTop; colLow = [colTop, colTop];
-        if (deferWide >= 0) { var dw = deferWide; deferWide = -1; placeWide(sections[dw], pre[dw].rows); }   /* v98: a held full-width section opens the new page */
+    /* the sections */
+    var q = (data.sections || []).filter(function (s) { return s && Array.isArray(s.fields) && s.fields.length; }).map(function (s) {
+      var wide = s.fields.some(function (f) { return f && f.type === "table" && wantsWide(f); }); return { sec: s, wide: wide, us: sectionUnits(s, wide), from: 0, cont: false }; }).filter(function (x) { return x.us.length; });
+    var put = function (g) { g.pl.forEach(function (b) { drawBlock(pg, b.it, b.from, b.to, b.cont, M + b.col * (COLW + GUT), y - b.at, COLW); }); y -= g.low; };
+    var fresh = function () { return y >= topN - 0.01 || (pages.length === 1 && y >= top1 - 0.01); }, guard = 0;
+    while (q.length && guard++ < 3000) {
+      var A = y - bottom, g;
+      if (!q[0].wide) {
+        var n = 0; while (n < q.length && !q[n].wide) n++;
+        var run = q.slice(0, n), after = q.slice(n);
+        /* one short section before a full-width one: the next ordinary section keeps it company */
+        if (n === 1 && after.length && blockH(run[0].us, run[0].from, run[0].us.length) < 260) { if (after.length > 1 && !after[1].wide && !after[1].sec.last) run.push(after.splice(1, 1)[0]); }
+        g = balanced(run, A);
+        if (g) { put(g); q = after; continue; }
+        g = pour(run, A, fresh()); if (!g.pl.length) { newPage(); continue; }
+        put(g); q = g.rest.concat(after); newPage(); continue;
       }
-      usedInCol = 0;
-    }
-
-    function drawBlock(sec, rows, from, to, cont) {
-      var BW = curWide ? FULLW : COLW, x = curWide ? M : colX(), innerW = BW - PAD * 2;   /* v98 */
-      var h = blockH(rows, from, to);
-      var top = cursorY, bot = top - h;
-      pg.rect(x, bot, BW, h, C.card, C.rule, 0.7);
-      pg.rect(x, top - 2.2, BW, 2.2, C.brown);
-
-      var ty = top - PAD - TITLE_SZ + 1.5;
-      var title = toWin(String(sec.title || "Section")) + (cont ? " (cont.)" : "");
-      var tsz = TITLE_SZ;
-      while (tsz > 7 && textWidth(title, "Times-Bold", tsz) > innerW) tsz -= 0.3;
-      pg.text(x + PAD, ty, title, F.bold, tsz, C.leather);
-      pg.line(x + PAD, ty - 4.5, x + BW - PAD, ty - 4.5, C.rule, 0.6);
-
-      var y = ty - 4.5 - 7;
-      for (var i = from; i < to; i++) {
-        var r = rows[i], a, b;
-        if (r.hdr) {
-          var hy = y - 2;
-          for (a = 0; a < r.H.length; a++) { pg.text(x + PAD, hy - HDR_SZ, r.H[a], F.bold, HDR_SZ, C.leather); hy -= HDR_SZ + 2.4; }
-          pg.line(x + PAD, hy - 0.5, x + BW - PAD, hy - 0.5, C.gold, 0.5);
-        } else if (r.table) {
-          drawTable(pg, x + PAD, y, BW - PAD * 2, r.tbl);
-        } else if (r.flow) {
-          var fy2 = y;
-          for (a = 0; a < r.flow.length; a++) {
-            var ln = r.flow[a];
-            if (ln.t) pg.text(x + PAD + (ln.lbl ? 0 : 6), fy2 - (ln.lbl ? LBL_SZ : VAL_SZ), ln.t,
-                              ln.lbl ? F.bold : F.body, ln.lbl ? LBL_SZ : VAL_SZ, ln.lbl ? C.brown : C.ink);
-            fy2 -= ln.lh;
-          }
-        } else if (r.stacked) {
-          var sy = y;
-          for (a = 0; a < r.L.length; a++) { pg.text(x + PAD, sy - LBL_SZ, r.L[a], F.bold, LBL_SZ, C.brown); sy -= LBL_SZ + 2.2; }
-          sy -= 2.6;
-          for (b = 0; b < r.V.length; b++) { pg.text(x + PAD + 6, sy - VAL_SZ, r.V[b], F.body, VAL_SZ, C.ink); sy -= VAL_SZ + 2.4; }
-        } else {
-          var ly = y;
-          for (a = 0; a < r.L.length; a++) { pg.text(x + PAD, ly - LBL_SZ, r.L[a], F.body, LBL_SZ, C.muted); ly -= LBL_SZ + 2.2; }
-          var vy = y;
-          for (b = 0; b < r.V.length; b++) { pg.text(x + BW - PAD, vy - VAL_SZ, r.V[b], F.bold, VAL_SZ, C.ink, { align: "right" }); vy -= VAL_SZ + 2.4; }
-        }
-        y -= r.h + ROW_GAP;
+      var it = q[0], k = fits(it.us, it.from, A, fresh());
+      if (k && k < it.us.length - it.from && !fresh() && blockH(it.us, it.from, it.from + k) < 110) k = 0;   /* not just a sliver of a big table */
+      if (!k) {   /* it opens the next page; ordinary sections that fit fill what is left of this one */
+        var fill = [], i, best = null; if (A > 80) for (i = 1; i < q.length && fill.length < 12 && !q[i].wide && !q[i].sec.last; i++) { var t = fill.concat([q[i]]), b = balanced(t, A); if (!b) break; fill = t; best = b; }
+        if (best) { put(best); q = q.filter(function (z) { return fill.indexOf(z) < 0; }); }
+        newPage(); continue;
       }
-      cursorY = bot - SEC_GAP;
-      usedInCol += h + SEC_GAP;
-      if (!curWide) colLow[colIdx] = cursorY;
+      drawBlock(pg, it.sec === undefined ? it : it, it.from, it.from + k, it.cont, M, y, FULLW); y -= blockH(it.us, it.from, it.from + k) + Z.sec;
+      if (it.from + k >= it.us.length) q.shift(); else { q[0] = Object.assign({}, it, { from: it.from + k, cont: true }); newPage(); }
     }
+    pages.forEach(function (p, i) {
+      var fy = M + 8; ornament(p, PW / 2, fy + 20, 170, C.gold); drawMark(p, PW / 2, fy + 5, 9.5, C.brown, 1.7);
+      p.text(PW / 2, fy - 5.5, "DigiRune Studios", F.ital, 8.4, C.muted, { align: "center" });
+      p.text(PW - M, fy, "Page " + (i + 1) + " of " + pages.length, F.body, 9.2, C.muted, { align: "right" });
+      p.text(M, fy, fitStr(name, F.ital, 9.2, PW / 2 - M - 100), F.ital, 9.2, C.muted);
+    });
+    return pages;
+  }
 
-    function placeWide(sec, rows) {   /* v98: full width, under everything already on this page */
-      var placed = 0, cont = false;
-      cursorY = Math.min(colLow[0], colLow[1]);
-      curWide = true;
-      while (placed < rows.length) {
-        var avail = cursorY - colBottom;
-        if (blockH(rows, placed, rows.length) <= avail) { drawBlock(sec, rows, placed, rows.length, cont); placed = rows.length; break; }
-        var fit = placed;
-        while (fit < rows.length && blockH(rows, placed, fit + 1) <= avail) fit++;
-        var atTop = cursorY >= colTop - 0.01 || (pageNo === 0 && cursorY >= colTop1 - 0.01);
-        if (fit - placed < 2 && !atTop) { pg = newPage(); pageNo++; chrome(pg); cursorY = colTop; continue; }
-        if (fit === placed) fit = placed + 1;
-        drawBlock(sec, rows, placed, fit, cont);
-        placed = fit; cont = true;
-        if (placed < rows.length) { pg = newPage(); pageNo++; chrome(pg); cursorY = colTop; }
-      }
-      curWide = false; colIdx = 0; colStart = cursorY; colLow = [cursorY, cursorY]; usedInCol = 0;
-    }
-
-    for (var s = 0; s < sections.length; s++) {
-      var sec = sections[s];
-      var rows = pre[s].rows;
-      var placed = 0, cont = false;
-      if (pre[s].wide) {
-        if (deferWide >= 0) { var dq = deferWide; deferWide = -1; placeWide(sections[dq], pre[dq].rows); }
-        /* it cannot start on this page: let the next ordinary sections use the space left, then open the next page with it */
-        var wTop = Math.min(colLow[0], colLow[1]), wNeed = blockH(rows, 0, Math.min(2, rows.length));
-        if (wNeed > wTop - colBottom && (colIdx === 0 || cursorY - colBottom > 80) && s + 1 < sections.length && !pre[s + 1].wide) { deferWide = s; continue; }
-        placeWide(sec, rows); continue;
-      }
-
-      /* balanced break: once column 1 holds about half the content, move to column 2 */
-      if (balanceTarget && colIdx === 0 && pageNo === 0 && usedInCol > 0 &&
-          usedInCol + pre[s].h / 2 > balanceTarget) { nextColumn(); usedInCol = 0; }
-
-      while (placed < rows.length) {
-        var avail = cursorY - colBottom;
-        var fullH = blockH(rows, placed, rows.length);
-
-        if (fullH <= avail) { drawBlock(sec, rows, placed, rows.length, cont); placed = rows.length; break; }
-
-        // how many rows fit here?
-        var fit = placed;
-        while (fit < rows.length && blockH(rows, placed, fit + 1) <= avail) fit++;
-
-        /* Widow control: don't strand a header with <2 rows under it — unless this
-           column is already empty, in which case moving again would never terminate. */
-        var freshTop = (pageNo === 0 && colIdx === 0) ? colTop1 : colTop;
-        var atFresh = cursorY >= freshTop - 0.01;
-        if (fit - placed < 2 && !atFresh) { nextColumn(); continue; }
-        if (fit === placed) fit = placed + 1;   /* safe: splitTallRows guarantees one row fits */
-        drawBlock(sec, rows, placed, fit, cont);
-        placed = fit; cont = true;
-        if (placed < rows.length) nextColumn();
-      }
-    }
-
-    if (deferWide >= 0) { placeWide(sections[deferWide], pre[deferWide].rows); deferWide = -1; }
-
-    /* ---- footers ---- */
-    for (var i = 0; i < pages.length; i++) {
-      var p = pages[i], fy = M + 12;
-      ornament(p, PW / 2, fy + 19, 170);
-      drawMark(p, PW / 2, fy + 4, 9.5, C.brown, 1.7, "center");
-      p.text(PW / 2, fy - 7, "DigiRune Studios", F.ital, 7.4, C.muted, { align: "center" });
-      p.text(PW - M, fy, "Page " + (i + 1) + " of " + pages.length, F.body, 8.2, C.muted, { align: "right" });
-      p.text(M, fy, fitStr(toWin(name), "Times-Italic", 8.2, PW / 2 - M - 105), F.ital, 8.2, C.muted);
-    }
-
-    return serialize(pages, images, name + (system ? " - " + system : ""));
+  /* ---------- a font cut down to the letters used (glyph numbers stay as they are) ---------- */
+  function subsetTtf(f, used) {
+    var u = f.ttf, dv = new DataView(u.buffer, u.byteOffset, u.length), T = {}, n = dv.getUint16(4), i, j;
+    for (i = 0; i < n; i++) { var o = 12 + i * 16; T[String.fromCharCode(u[o], u[o + 1], u[o + 2], u[o + 3])] = [dv.getUint32(o + 8), dv.getUint32(o + 12)]; }
+    var long = dv.getInt16(T.head[0] + 50), N = dv.getUint16(T.maxp[0] + 4), at = function (g) { return long ? dv.getUint32(T.loca[0] + g * 4) : dv.getUint16(T.loca[0] + g * 2) * 2; };
+    var keep = new Set([0]), todo = Array.from(used.keys());
+    while (todo.length) { var g = todo.pop(); if (keep.has(g) || g >= N) continue; keep.add(g); var a = T.glyf[0] + at(g), e = T.glyf[0] + at(g + 1);
+      if (e > a && dv.getInt16(a) < 0) { var p = a + 10, fl; do { fl = dv.getUint16(p); todo.push(dv.getUint16(p + 2)); p += 4 + (fl & 1 ? 4 : 2) + (fl & 8 ? 2 : fl & 64 ? 4 : fl & 128 ? 8 : 0); } while (fl & 32); } }
+    var loca = new Uint8Array((N + 1) * 4), lv = new DataView(loca.buffer), parts = [], pos = 0;
+    for (i = 0; i < N; i++) { lv.setUint32(i * 4, pos); if (keep.has(i)) { var s = u.subarray(T.glyf[0] + at(i), T.glyf[0] + at(i + 1)); parts.push([pos, s]); pos += s.length + (-s.length & 3); } } lv.setUint32(N * 4, pos);
+    var glyf = new Uint8Array(pos); parts.forEach(function (x) { glyf.set(x[1], x[0]); });
+    var tab = function (k) { return u.slice(T[k][0], T[k][0] + T[k][1]); }, head = tab("head"); new DataView(head.buffer).setInt16(50, 1); new DataView(head.buffer).setUint32(8, 0);
+    var L = [["glyf", glyf], ["head", head], ["hhea", tab("hhea")], ["hmtx", tab("hmtx")], ["loca", loca], ["maxp", tab("maxp")]], size = 12 + L.length * 16; L.forEach(function (x) { size += x[1].length + (-x[1].length & 3); });
+    var out = new Uint8Array(size), ov = new DataView(out.buffer), off = 12 + L.length * 16; ov.setUint32(0, 0x10000); ov.setUint16(4, L.length); ov.setUint16(6, 64); ov.setUint16(8, 2); ov.setUint16(10, L.length * 16 - 64);
+    L.forEach(function (x, k) { var d = x[1], c = 0; out.set(d, off); for (j = 0; j < d.length; j += 4) c = (c + (((d[j] << 24) | ((d[j + 1] || 0) << 16) | ((d[j + 2] || 0) << 8) | (d[j + 3] || 0)) >>> 0)) >>> 0; for (j = 0; j < 4; j++) out[12 + k * 16 + j] = x[0].charCodeAt(j); ov.setUint32(12 + k * 16 + 4, c); ov.setUint32(12 + k * 16 + 8, off); ov.setUint32(12 + k * 16 + 12, d.length); off += d.length + (-d.length & 3); });
+    return out;
+  }
+  function toUnicode(used) {
+    var L = []; used.forEach(function (ch, g) { if (ch) L.push("<" + hex4(g) + "> <" + u16hex(ch).slice(4) + ">"); });
+    var s = "/CIDInit /ProcSet findresource begin 12 dict begin begincmap /CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def /CMapName /Adobe-Identity-UCS def /CMapType 2 def 1 begincodespacerange <0000> <FFFF> endcodespacerange\n";
+    for (var i = 0; i < L.length; i += 100) s += Math.min(100, L.length - i) + " beginbfchar\n" + L.slice(i, i + 100).join("\n") + "\nendbfchar\n";
+    return s + "endcmap CMapName currentdict /CMap defineresource pop end end";
   }
 
   /* ---------- PDF file assembly ---------- */
-  function serialize(pages, images, docTitle) {
-    var objs = [], out = [];
-    function add(s) { objs.push(s); return objs.length; }      // 1-based object numbers
-
-    var fontIds = {};
-    var keys = Object.keys(FONTMAP);
-    for (var i = 0; i < keys.length; i++) {
-      fontIds[keys[i]] = add("<< /Type /Font /Subtype /Type1 /BaseFont /" + FONTMAP[keys[i]] + " /Encoding /WinAnsiEncoding >>");
+  function bytesOf(s) { var a = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i) & 255; return a; }
+  function objects(pages, avatar, title) {
+    var objs = [], add = function (o) { objs.push(o); return objs.length; }, stream = function (dict, bytes, squeeze) { return add({ dict: dict, bin: bytes, squeeze: squeeze }); }, fonts = "", xo = "";
+    if (FACES) Object.keys(INK.used).forEach(function (k) {
+      var f = FACES[k], used = INK.used[k], ttf = subsetTtf(f, used), tag = "SHEET" + k + "+" + f.name, file = stream("/Length1 " + ttf.length, ttf, true);
+      var fd = add("<< /Type /FontDescriptor /FontName /" + tag + " /Flags 4 /FontBBox [" + f.bb.join(" ") + "] /ItalicAngle " + (k === "I" ? -12 : 0) + " /Ascent " + f.asc + " /Descent " + f.desc + " /CapHeight 700 /StemV " + (k === "B" || k === "H" ? 140 : 80) + " /FontFile2 " + file + " 0 R >>");
+      var ws = Array.from(used.keys()).sort(function (a, b) { return a - b; }).map(function (g) { return g + " [" + f.adv[g] + "]"; }).join(" ");
+      var cid = add("<< /Type /Font /Subtype /CIDFontType2 /BaseFont /" + tag + " /CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> /FontDescriptor " + fd + " 0 R /DW 500 /W [" + ws + "] /CIDToGIDMap /Identity >>");
+      var tu = stream("", bytesOf(toUnicode(used)), true);
+      fonts += " /P" + k + " " + add("<< /Type /Font /Subtype /Type0 /BaseFont /" + tag + " /Encoding /Identity-H /DescendantFonts [" + cid + " 0 R] /ToUnicode " + tu + " 0 R >>") + " 0 R";
+    });
+    if (FACES && INK.hid.size) {   /* the unseen words: every code is an empty glyph, its text is in the table */
+      var none = subsetTtf(FACES.R, new Map()), inv = new Map(); INK.hid.forEach(function (id, t) { inv.set(id, t); });
+      var ff = stream("/Length1 " + none.length, none, true), xd = add("<< /Type /FontDescriptor /FontName /SHEETX+Unseen /Flags 4 /FontBBox [0 -300 1000 1000] /ItalicAngle 0 /Ascent 900 /Descent -300 /CapHeight 700 /StemV 80 /FontFile2 " + ff + " 0 R >>");
+      var c2g = stream("", new Uint8Array(2 * (inv.size + 1)), true), xt = stream("", bytesOf(toUnicode(inv)), true), xc = add("<< /Type /Font /Subtype /CIDFontType2 /BaseFont /SHEETX+Unseen /CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> /FontDescriptor " + xd + " 0 R /DW 500 /CIDToGIDMap " + c2g + " 0 R >>");
+      fonts += " /PX " + add("<< /Type /Font /Subtype /Type0 /BaseFont /SHEETX+Unseen /Encoding /Identity-H /DescendantFonts [" + xc + " 0 R] /ToUnicode " + xt + " 0 R >>") + " 0 R";
     }
-    var imgIds = {};
-    for (var j = 0; j < images.length; j++) {
-      var im = images[j];
-      imgIds[im.name] = add({ dict: "<< /Type /XObject /Subtype /Image /Width " + im.w + " /Height " + im.h +
-        " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + im.bytes.length + " >>", bin: im.bytes });
-    }
-
-    var kids = [], pageIds = [];
-    for (var p = 0; p < pages.length; p++) {
-      var content = pages[p].ops.join("\n");
-      var cid = add({ dict: "<< /Length " + content.length + " >>", str: content });
-      var res = "<< /Font << ";
-      for (var k = 0; k < keys.length; k++) res += "/" + keys[k] + " " + fontIds[keys[k]] + " 0 R ";
-      res += ">>";
-      if (images.length) { res += " /XObject << "; for (var q = 0; q < images.length; q++) res += "/" + images[q].name + " " + imgIds[images[q].name] + " 0 R "; res += ">>"; }
-      res += " >>";
-      var pid = add("<< /Type /Page /Parent __PAGES__ 0 R /MediaBox [0 0 " + PW + " " + PH + "] /Resources " + res + " /Contents " + cid + " 0 R >>");
-      pageIds.push(pid);
-    }
-    var pagesObj = add("<< /Type /Pages /Count " + pages.length + " /Kids [" + pageIds.map(function (n) { return n + " 0 R"; }).join(" ") + "] >>");
-    for (var z = 0; z < objs.length; z++) if (typeof objs[z] === "string") objs[z] = objs[z].replace("__PAGES__", String(pagesObj));
-    var catalogId = add("<< /Type /Catalog /Pages " + pagesObj + " 0 R >>");
-    var infoId = add("<< /Title (" + esc(String(docTitle || "Character Sheet").replace(/[^\x20-\x7E]/g, "-")) +
-      ") /Author (Sheetmancer) /Creator (Sheetmancer by DigiRune Studios) /Producer (Sheetmancer) >>");
-
-    /* byte assembly */
-    var chunks = [], pos = 0, offsets = [0];
-    function push(u8) { chunks.push(u8); pos += u8.length; }
-    function pushStr(s) { var a = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i) & 255; push(a); }
-
-    pushStr("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
-    for (var o = 0; o < objs.length; o++) {
-      offsets.push(pos);
-      var body = objs[o];
-      if (typeof body === "string") { pushStr((o + 1) + " 0 obj\n" + body + "\nendobj\n"); }
-      else if (body.str != null) { pushStr((o + 1) + " 0 obj\n" + body.dict + "\nstream\n" + body.str + "\nendstream\nendobj\n"); }
-      else { pushStr((o + 1) + " 0 obj\n" + body.dict + "\nstream\n"); push(body.bin); pushStr("\nendstream\nendobj\n"); }
-    }
-    var xref = pos;
-    var x = "xref\n0 " + (objs.length + 1) + "\n0000000000 65535 f \n";
-    for (var r = 1; r <= objs.length; r++) x += ("0000000000" + offsets[r]).slice(-10) + " 00000 n \n";
-    x += "trailer\n<< /Size " + (objs.length + 1) + " /Root " + catalogId + " 0 R /Info " + infoId + " 0 R >>\nstartxref\n" + xref + "\n%%EOF\n";
-    pushStr(x);
-
-    var total = 0, c;
-    for (c = 0; c < chunks.length; c++) total += chunks[c].length;
-    var buf = new Uint8Array(total), off = 0;
-    for (c = 0; c < chunks.length; c++) { buf.set(chunks[c], off); off += chunks[c].length; }
-    return buf;
+    if (!FACES) Object.keys(ROLES).forEach(function (k) { fonts += " /" + k + " " + add("<< /Type /Font /Subtype /Type1 /BaseFont /" + ROLES[k].std + " /Encoding /WinAnsiEncoding >>") + " 0 R"; });
+    if (avatar) xo += " /Im1 " + stream("/Type /XObject /Subtype /Image /Width " + avatar.w + " /Height " + avatar.h + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode", avatar.bytes, false) + " 0 R";
+    INK.list.forEach(function (im) {
+      var m = stream("/Type /XObject /Subtype /Image /Width " + im.w + " /Height " + im.h + " /ColorSpace /DeviceGray /BitsPerComponent 8", im.a, true);
+      xo += " /" + im.name + " " + stream("/Type /XObject /Subtype /Image /Width " + (im.color ? im.w : 1) + " /Height " + (im.color ? im.h : 1) + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /SMask " + m + " 0 R", im.rgb, im.color) + " 0 R";
+    });
+    var res = add("<< /Font <<" + fonts + " >>" + (xo ? " /XObject <<" + xo + " >>" : "") + " >>"), root0 = objs.length + pages.length * 2 + 1, kids = [];
+    pages.forEach(function (p) { var c = stream("", bytesOf(p.ops.join("\n")), true); kids.push(add("<< /Type /Page /Parent " + root0 + " 0 R /MediaBox [0 0 " + PW + " " + PH + "] /Resources " + res + " 0 R /Contents " + c + " 0 R >>") + " 0 R"); });
+    add("<< /Type /Pages /Count " + pages.length + " /Kids [" + kids.join(" ") + "] >>");
+    objs.root = add("<< /Type /Catalog /Pages " + root0 + " 0 R /ViewerPreferences << /DisplayDocTitle true >> >>");
+    objs.info = add("<< /Title <" + u16hex(title) + "> /Author (Sheetmancer) /Creator (Sheetmancer by DigiRune Studios) /Producer (Sheetmancer) >>");
+    return objs;
   }
+  function assemble(objs) {
+    var parts = [], pos = 0, offs = [], push = function (u) { parts.push(u); pos += u.length; }, str = function (s) { push(bytesOf(s)); };
+    str("%PDF-1.5\n%\xE2\xE3\xCF\xD3\n");
+    objs.forEach(function (o, i) { offs.push(pos); str((i + 1) + " 0 obj\n"); if (typeof o === "string") str(o); else { str("<< " + o.dict + " /Length " + o.bin.length + " >>\nstream\n"); push(o.bin); str("\nendstream"); } str("\nendobj\n"); });
+    var xref = pos; str("xref\n0 " + (objs.length + 1) + "\n0000000000 65535 f \n" + offs.map(function (o) { return ("0000000000" + o).slice(-10) + " 00000 n \n"; }).join("") + "trailer\n<< /Size " + (objs.length + 1) + " /Root " + objs.root + " 0 R /Info " + objs.info + " 0 R >>\nstartxref\n" + xref + "\n%%EOF\n");
+    var buf = new Uint8Array(pos), at = 0; parts.forEach(function (p) { buf.set(p, at); at += p.length; }); return buf;
+  }
+  function make(data, opts) {
+    opts = opts || {}; data = data || {}; FACES = PACK; SEG.clear(); DRAWN = new Map(); setTheme(opts.theme || data.themeKey || "parchment");
+    var go = function (tight) { INK = { used: {}, map: new Map(), list: [], hid: new Map() }; return compose(data, opts, tight); };
+    var pages = go(false), ink = INK; if (pages.length > 1) { var t = go(true); if (t.length < pages.length) pages = t; else INK = ink; }   /* a little tighter when that saves a page */
+    var name = clean(data.name || "Character").trim() || "Character", sys = clean(data.system).trim();
+    return objects(pages, opts.avatarJpeg && opts.avatarJpeg.bytes ? opts.avatarJpeg : null, name + (sys ? " - " + sys : ""));
+  }
+  function runs(u) {   /* for phones that cannot squeeze: long blank stretches become two bytes (RunLengthDecode) */
+    var out = new Uint8Array(u.length + Math.ceil(u.length / 128) + 2), o = 0, i = 0;
+    while (i < u.length) {
+      var j = i + 1; while (j < u.length && j - i < 128 && u[j] === u[i]) j++;
+      if (j - i > 2) { out[o++] = 257 - (j - i); out[o++] = u[i]; i = j; continue; }
+      var s = i; while (i < u.length && i - s < 128 && !(i + 2 < u.length && u[i] === u[i + 1] && u[i] === u[i + 2])) i++;
+      out[o++] = i - s - 1; out.set(u.subarray(s, i), o); o += i - s;
+    }
+    out[o++] = 128; return out.slice(0, o);
+  }
+  async function squeeze(u) { var s = new Blob([u]).stream().pipeThrough(new CompressionStream("deflate")); return new Uint8Array(await new Response(s).arrayBuffer()); }
 
-  root.ssPdfBuild = build;
-  root.ssPdfWrap = wrap;
+  root.ssPdfFonts = loadFonts;
+  root.ssPdfBuild = function (data, opts) { return assemble(make(data, opts)); };   /* at once, not squeezed */
+  root.ssPdfMake = async function (data, opts) {
+    var ok = false; try { ok = await loadFonts(3000); } catch (_) {}
+    var objs; try { objs = make(data, opts); } catch (e) { if (!ok) throw e; var keep = PACK; PACK = null; try { objs = make(data, opts); } finally { PACK = keep; } }   /* never without a PDF because of a font */
+    var can = typeof CompressionStream === "function";
+    for (var i = 0; i < objs.length; i++) { var o = objs[i], z, how = "FlateDecode"; if (!o.squeeze || o.bin.length < 200) continue; try { z = can ? await squeeze(o.bin) : null; } catch (_) { can = false; z = null; } if (!z) { z = runs(o.bin); how = "RunLengthDecode"; } if (z.length < o.bin.length) { o.bin = z; o.dict += " /Filter /" + how; } }
+    return assemble(objs);
+  };
+  root.ssPdfWrap = function (s, f, size, w) { FACES = PACK; return wrap(s, F.body, size, w); };
 })(typeof globalThis !== "undefined" ? globalThis : this);
 
 </script>
@@ -9178,6 +9057,7 @@ function FieldEditModal({ T, data, si, fi0, updateBoth, moveField, moveToSection
 function ExportInfoDialog({ T, name, nNotes, onConfirm, onClose }) {
   useSsBack(true, onClose);
   const [dontShow, setDontShow] = useState(false);
+  useEffect(() => { try { window.ssPdfFonts && window.ssPdfFonts(20000); } catch (_) {} }, []);   /* v142: the PDF's letters are ready by the time Make is tapped */
   const [withJ, setWithJ] = useState(false);   /* v94 (S2): the private journal goes in only when switched on; off every time */
   const t0 = useRef(Date.now());
   useEffect(() => {
@@ -9751,6 +9631,7 @@ function ssInitial(s) {
    other characters in a download name and save "download" with no extension); anything else becomes "_". */
 function ssPdfName(name) {
   var s = String(name == null ? "" : name); try { s = s.normalize("NFKD").replace(/[\u0300-\u036f]/g, ""); } catch (_) {}
+  if (/[^\x00-\x7f]/.test(s.replace(/[^\p{L}\p{N}]/gu, ""))) return (Array.from(String(name).normalize("NFC").replace(/[^\p{L}\p{M}\p{N}]+/gu, "_").replace(/^_+|_+$/g, "")).slice(0, 40).join("").replace(/_+$/, "") || "character") + "_sheet.pdf";   /* v142: a name in any alphabet keeps its letters */
   var r = s.replace(/[^A-Za-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
   if (r.length > 60) r = r.slice(0, 60).replace(/_+$/, "");
   return (r || "character") + "_sheet.pdf";
@@ -10624,6 +10505,7 @@ function CharacterScreen({
   };
   const undoToast = () => { buzz(25); undo(); setToast(null); };
   const exportBusy = React.useRef(false);
+  useEffect(() => { const t = setTimeout(() => { try { if (navigator.onLine !== false && !(navigator.connection && navigator.connection.saveData) && window.ssPdfFonts) window.ssPdfFonts(20000); } catch (_) {} }, 6000); return () => clearTimeout(t); }, []);   /* v142: the letters for a PDF, fetched quietly once a character has been open a moment */
   const exportSheet = async (withJournal) => {   /* v94 (S2): journal only when asked for */
     if (exportBusy.current) return;              /* double-tap would build twice */
     exportBusy.current = true;
@@ -10641,10 +10523,10 @@ function CharacterScreen({
         value: n.text
       }));
       const pdfData = notes.length
-        ? Object.assign({}, data, { sections: (data.sections || []).concat([{ title: "Session Journal", fields: notes }]) })
+        ? Object.assign({}, data, { sections: (data.sections || []).concat([{ title: "Session Journal", fields: notes, last: true }]) })
         : data;
 
-      const bytes = window.ssPdfBuild(pdfData, { avatarJpeg: av, theme: themeKey || data.themeKey });
+      const bytes = await window.ssPdfMake(pdfData, { avatarJpeg: av, theme: themeKey || data.themeKey, tags: ssNameTags(data) });
       const blob = new Blob([bytes], { type: "application/pdf" });
 
       let file = null;

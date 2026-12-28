@@ -9,7 +9,7 @@
      change at a URL; a release bumps the cache name). Only the default theme's art is precached; the others are
      saved the first time they are used.
    - Update cleanup deletes only old sheetmancer-shell-* caches; nothing else in Cache Storage is touched. */
-const CACHE='sheetmancer-shell-v141';
+const CACHE='sheetmancer-shell-v142';
 const PREFIX='sheetmancer-shell-';
 const FB='https://www.gstatic.com/firebasejs/10.12.2/';
 const STATIC=['./manifest.json','./digirune-feedback.js?v=89','./digirune-keepawake.js','./icon-192.png','./icon-512.png','./icon-192-maskable.png','./icon-512-maskable.png','./apple-touch-icon.png',
@@ -71,7 +71,7 @@ self.addEventListener('fetch',function(e){
   }
   var u;try{u=new URL(url);}catch(_){return;}
   var same=u.origin===self.location.origin;
-  var cacheable=(same&&(/\/fonts\/[^/]+\.woff2$/.test(u.pathname)||/\/studio\/[^/]+\.webp$/.test(u.pathname)||/\/sounds\/[^/]+\.mp3$/.test(u.pathname)||   /* v94 (R4-03): theme art; v104: dice sounds */
+  var cacheable=(same&&(/\/fonts\/[^/]+\.(woff2|bin)$/.test(u.pathname)||/\/studio\/[^/]+\.webp$/.test(u.pathname)||/\/sounds\/[^/]+\.mp3$/.test(u.pathname)||   /* v94 (R4-03): theme art; v104: dice sounds */
     /\/(manifest\.json|icon-[^/]+\.png|apple-touch-icon\.png|digirune-(feedback|keepawake)\.js)$/.test(u.pathname)))||url.indexOf(FB)===0||/^fonts\.(googleapis|gstatic)\.com$/.test(u.host);
   if(!cacheable)return;   /* everything else goes straight to the network */
   e.respondWith(caches.match(req).then(function(hit){
