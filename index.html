@@ -3,7 +3,7 @@
 <head>
 <style>html{background:#0A0A0C}</style>
 <style>:root{--fb-accent:#8a6a2f;--fb-accent-ink:#ffffff}</style>
-<script>window.SS_BUILD='v137';window.DIGIRUNE_FEEDBACK={app:'Sheetmancer',version:'build '+window.SS_BUILD,endpoint:'https://digirune-feedback.will-6d6.workers.dev/report',siteKey:'0x4AAAAAAFW88K0K9FyRmEzA',fallbackEmail:'will@digirunestudios.com',aiNotice:'I understand my note may be read with help from an AI service (Anthropic).'};</script>
+<script>window.SS_BUILD='v138';window.DIGIRUNE_FEEDBACK={app:'Sheetmancer',version:'build '+window.SS_BUILD,endpoint:'https://digirune-feedback.will-6d6.workers.dev/report',siteKey:'0x4AAAAAAFW88K0K9FyRmEzA',fallbackEmail:'will@digirunestudios.com',aiNotice:'I understand my note may be read with help from an AI service (Anthropic).'};</script>
 <script src="digirune-feedback.js?v=89"></script>
 
 <!-- Sheetmancer (formerly SheetSnap) v1.1.0-chassis — DigiRune Studios. Self-contained PWA: precompiled React (no Babel/CDN), data-URI manifest + icons, offline service worker (sw-v1.js), install prompt, safe-area + back-button. Built 2026-06-06. -->
@@ -1125,6 +1125,7 @@ html[data-smx-theme="candlelit"] .v94-onmetal{text-shadow:0 0 1px rgba(255,240,1
   html:is([data-text="l"],[data-text="xl"]) .ss-body[data-view="hub"] .v76-navgrid>.hub-cell{grid-column:span var(--d,6)}
   .ss-body[data-view="hub"] .hub-acts{grid-template-columns:repeat(6,minmax(0,1fr))}
   .ss-body[data-view="hub"] .hub-acts>button{grid-column:span 2}
+  .ss-body[data-view="hub"] .hub-acts>button.hub-one:nth-child(7){grid-column:1/-1}
   .ss-body[data-view="hub"] .hub-acts:not(:has(>:nth-child(6)))>button:nth-child(n+4){grid-column:span 3}
 }
 /* a page with several sections: two columns, each section going to the shorter one. The side is chosen once (ssTwoCols), then the page flows by itself. */
@@ -1914,6 +1915,54 @@ const ssIdb = (function () {
     all: async (store) => { const d = await db(); const out = []; mem[store].forEach((v, k) => out.push([k, v])); if (!d) return out; return new Promise((res) => { try { const t = d.transaction(store, "readonly"); const s = t.objectStore(store); const rq = s.openCursor(); const seen = {}; out.forEach(([k]) => { seen[k] = 1; }); rq.onsuccess = () => { const c = rq.result; if (c) { if (!seen[c.key]) out.push([c.key, c.value]); c.continue(); } }; t.oncomplete = () => res(out); t.onerror = () => res(out); } catch (_) { res(out); } }); }
   };
 })();
+/* v138 (K15): the photos a character was read from, on this device only, each page for 30 days, never synced and never in a backup.
+   One record per character: { cid, at, b: [ArrayBuffer, ...], t: [when each page was added] } */
+const SS_PAGES_MS = 30 * 86400000, SS_PAGES_EACH = 20, SS_PAGES_ALL = 60 * 1048576, SS_PGC = "ss-photos-clear";
+const ssPhotos = (function () {
+  let dbp = null;
+  const tell = cid => { try { window.dispatchEvent(new CustomEvent("ss-photos", { detail: cid || null })); } catch (_) {} };
+  const db = () => dbp || (dbp = new Promise(res => { try { const r = indexedDB.open("sheetmancer-pages", 1); r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains("p")) r.result.createObjectStore("p"); }; r.onsuccess = () => { const d = r.result; d.onversionchange = () => { d.close(); dbp = null; }; d.onclose = () => { dbp = null; }; res(d); }; r.onerror = r.onblocked = () => { dbp = null; res(null); }; } catch (_) { res(null); } }));
+  const once = (d, mode, fn) => new Promise((res, rej) => { let t, q; try { t = d.transaction("p", mode); q = fn(t.objectStore("p")); } catch (e) { rej(e); return; } t.oncomplete = () => res(q ? q.result : true); t.onerror = t.onabort = () => res(null); });
+  /* a phone can drop the connection while the app waits in the background: open it again, once */
+  const run = async (mode, fn) => { for (let k = 0; k < 2; k++) { const d = await db(); if (!d) return null; try { return await once(d, mode, fn); } catch (_) { dbp = null; } } return null; };
+  const okR = r => !!r && typeof r === "object" && typeof r.cid === "string" && Array.isArray(r.b) && Array.isArray(r.t) && r.b.length > 0 && r.b.length === r.t.length && r.b.every(x => x instanceof ArrayBuffer);
+  /* only the pages still inside their own 30 days; null = none */
+  const fresh = r => { if (!okR(r)) return null; const n = Date.now(), k = r.t.map((x, i) => i).filter(i => typeof r.t[i] === "number" && n - r.t[i] < SS_PAGES_MS && r.t[i] < n + 86400000); return k.length ? { cid: r.cid, b: k.map(i => r.b[i]), t: k.map(i => r.t[i]) } : null; };
+  const size = r => r.b.reduce((n, x) => n + x.byteLength, 0);
+  /* one record at a time: fn(record, key) says what stays (the same, a trimmed one, or null) */
+  const walk = async fn => run("readwrite", st => { const q = st.openCursor(); q.onsuccess = () => { const c = q.result; if (!c) return; try { const v = fn(c.value, c.key); if (!v) { c.delete(); tell(String(c.key)); } else if (v !== c.value) { c.update(v); tell(String(c.key)); } } catch (_) {} c.continue(); }; return null; });
+  /* the characters of this device, both lists; null = could not be read, so nothing is judged by it */
+  const mine = () => { try { const o = Object.create(null); ["ss-chars", "ss-fallen"].forEach(k => JSON.parse(localStorage.getItem(k) || "[]").forEach(c => { if (c && c.cid) o[c.cid] = 1; })); return o; } catch (_) { return null; } };
+  /* signing out writes this down first: whatever interrupts it, the photos are gone before any can be shown or added */
+  const clear = async () => { try { localStorage.setItem(SS_PGC, "1"); } catch (_) {} const ok = await run("readwrite", st => { st.clear(); return null; }); if (ok) { try { localStorage.removeItem(SS_PGC); } catch (_) {} tell(); } return !!ok; };
+  let tried = 0; const ready = async () => { let p = null; try { p = localStorage.getItem(SS_PGC); } catch (_) {} if (!p) return true; if (Date.now() - tried < 60000) return false; tried = Date.now(); return clear(); };   /* a clear that can't work is tried once a minute at most, and nothing is shown meanwhile */
+  const drop = async cid => { const ok = await run("readwrite", st => { st.delete(cid); return null; }); tell(cid); return !!ok; };
+  const save = async (cid, urls) => {
+    try { if (!cid || !urls || !urls.length || !(await ready())) return false;
+      try { const e = navigator.storage && navigator.storage.estimate ? await navigator.storage.estimate() : null; if (e && e.quota && e.quota - (e.usage || 0) < 200 * 1048576) return false; } catch (_) {}   /* a nearly full device keeps its room for characters */
+      const nb = urls.slice(0, SS_PAGES_EACH).map(u => { const m = /^data:image\/jpeg;base64,/.exec(u); if (!m) return null; const t = atob(u.slice(m[0].length)), a = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) a[i] = t.charCodeAt(i); return a.buffer; }).filter(Boolean); if (!nb.length) return false;
+      const was = fresh(await run("readonly", st => st.get(cid))) || { b: [], t: [] }, now = Date.now(), rec = { cid: cid, at: now, b: was.b.concat(nb).slice(-SS_PAGES_EACH), t: was.t.concat(nb.map(() => now)).slice(-SS_PAGES_EACH) };
+      let room = SS_PAGES_ALL - size(rec); if (room < 0) return false;
+      const meta = []; await walk((r, k) => { const f = fresh(r); if (f && k !== cid) meta.push({ k: k, at: r.at || 0, n: size(r) }); return f || k === cid ? r : null; });
+      for (const x of meta.sort((x, y) => y.at - x.at)) { room -= x.n; if (room < 0) await drop(x.k); }
+      const m = mine(); if (m && !m[cid]) return false;   /* deleted or signed out meanwhile */
+      const ok = await run("readwrite", st => st.put(rec, cid)); if (ok) tell(cid); return !!ok;
+    } catch (_) { return false; } };
+  const get = async cid => { try { if (!cid || !(await ready())) return null; const r = await run("readonly", st => st.get(cid)); if (!r) return null; const f = fresh(r); if (!f) drop(cid); return f; } catch (_) { return null; } };
+  const has = async cid => { try { return !!cid && !!(await ready()) && (await run("readonly", st => st.getKey(cid))) != null; } catch (_) { return false; } };
+  /* once per start: pages past their 30 days, or the character is gone from this device (Recently deleted keeps its pages) */
+  const tidy = async () => { try { if (!(await ready())) return; const m = mine(), n = Date.now(); await walk((r, k) => { const f = fresh(r); if (!f || r.cid !== k) return null; if (m && !m[k] && n - (r.at || 0) > 3600000 && !(typeof ssShelf !== "undefined" && ssShelf.has(k))) return null; return f.b.length === r.b.length ? r : { cid: k, at: r.at, b: f.b, t: f.t }; }); } catch (_) {} };
+  return { save: save, get: get, has: has, drop: drop, tidy: tidy, clear: clear };
+})();
+window.ssPhotosClear = () => { try { return ssPhotos.clear(); } catch (_) {} };
+/* undefined = still looking, null = none */
+function useSsPhotos(cid) {
+  const [v, setV] = useState(undefined);
+  useEffect(() => { let on = true, made = []; const free = a => a.forEach(u => { try { URL.revokeObjectURL(u); } catch (_) {} });
+    const load = e => { if (e && e.detail && e.detail !== cid) return; ssPhotos.get(cid).then(r => { if (!on) return; const old = made; made = r ? r.b.map(x => URL.createObjectURL(new Blob([x], { type: "image/jpeg" }))) : []; setV(r ? { urls: made } : null); setTimeout(() => free(old), 1000); }); };
+    load(); window.addEventListener("ss-photos", load); return () => { on = false; window.removeEventListener("ss-photos", load); free(made); }; }, [cid]);
+  return v;
+}
 async function ssPagesHash(imgs) {
   const text = imgs.map(i => String(i.data || "")).join("|");
   try { if (window.crypto && crypto.subtle && window.TextEncoder) { const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)); return "h" + Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join(""); } } catch (_) {}
@@ -3921,7 +3970,7 @@ function ShelfSheet({ T, onRestore, onClose }) {
   const lbl = { fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: "calc(13px + var(--fa,0px))", minHeight: 44, padding: "8px 14px", borderRadius: 11, cursor: "pointer" };
   const when = it => { const d = Math.max(0, Math.floor((Date.now() - it.at) / 86400000)), l = Math.max(1, Math.min(30, 30 - d)); return (d === 0 ? "Deleted today" : d === 1 ? "Deleted yesterday" : "Deleted " + d + " days ago") + " \u00b7 " + (l === 1 ? "last day" : l + " days left"); };
   const back = it => { if (busy) return; setErr(""); setBusy(it.cid); Promise.resolve(onRestore(it)).then(m => { if (!on.current) return; setBusy(null); if (m) { setErr(m); return; } onClose(); }, () => { if (on.current) { setBusy(null); setErr("That didn't work just now. Nothing was lost. Please try again."); } }); };
-  const kill = it => { if (busy) return; setErr(""); setBusy(it.cid); ssShelf.wipe(it).then(r => { if (r === "changed") return load().then(() => { if (on.current) { setBusy(null); setAsk(null); setErr("Something changed on another device, so nothing was deleted. Close this and look again in a moment."); } }); if (r !== "ok") { if (on.current) { setBusy(null); setAsk(null); setErr(r === "offline" ? "Deleting for good needs internet. Please try again when you're connected." : r === "wait" ? "Your account is still syncing. Please try again in a moment." : "That didn't work just now. Please try again."); } return; } return load().then(() => { if (on.current) { setBusy(null); setAsk(null); } }); }).catch(() => { if (on.current) { setBusy(null); setAsk(null); setErr("That didn't work just now. Please try again."); } }); };
+  const kill = it => { if (busy) return; setErr(""); setBusy(it.cid); ssShelf.wipe(it).then(r => { if (r === "ok") ssPhotos.drop(it.cid); if (r === "changed") return load().then(() => { if (on.current) { setBusy(null); setAsk(null); setErr("Something changed on another device, so nothing was deleted. Close this and look again in a moment."); } }); if (r !== "ok") { if (on.current) { setBusy(null); setAsk(null); setErr(r === "offline" ? "Deleting for good needs internet. Please try again when you're connected." : r === "wait" ? "Your account is still syncing. Please try again in a moment." : "That didn't work just now. Please try again."); } return; } return load().then(() => { if (on.current) { setBusy(null); setAsk(null); } }); }).catch(() => { if (on.current) { setBusy(null); setAsk(null); setErr("That didn't work just now. Please try again."); } }); };
   const n = v ? v.items.length : 0;
   return /*#__PURE__*/React.createElement(SsNoticeSheet, { T: T, title: "Recently deleted", busyKey: "shelf", onBack: onClose, secondary: "Close", onSecondary: onClose,
     body: "Deleted characters stay here for 30 days, with their Photo Album. After that they are gone for good." },
@@ -5290,6 +5339,41 @@ function PageDoubts({ T, doubts }) {
   }, /*#__PURE__*/React.createElement("div", { style: { fontWeight: 700 } }, "Worth a look first"), doubts.slice(0, 4).map(d => /*#__PURE__*/React.createElement("div", { key: d.n }, "Page " + d.n + " " + SS_LOOKS[d.kind][0] + ".")), doubts.length > 4 && /*#__PURE__*/React.createElement("div", null, "And " + (doubts.length - 4) + " more."), /*#__PURE__*/React.createElement("div", { style: { color: T.textSoft, fontSize: "calc(13.5px + var(--fa,0px))", marginTop: 4 } }, "Go back and tap a page's picture to see it large. If it looks fine to you, carry on."));
 }
 /* a page, large. Looking only: nothing here changes the page. */
+function PagePane({ T, urls, onClose, closeRef }) {
+  const E = React.createElement, [at0, setAt] = useState(0), [z, setZ] = useState(1), box = useRef(null), aim = useRef(null), zr = useRef(1), at = Math.min(at0, urls.length - 1), many = urls.length > 1; zr.current = z;
+  const zoomTo = (n, x, y) => { const b = box.current; n = Math.max(1, Math.min(6, n)); if (!b || Math.abs(n - zr.current) < 0.01) return; const r = b.getBoundingClientRect(), dx = x == null ? b.clientWidth / 2 : x - r.left, dy = y == null ? b.clientHeight / 2 : y - r.top; aim.current = { fx: (b.scrollLeft + dx) / b.scrollWidth, fy: (b.scrollTop + dy) / b.scrollHeight, dx: dx, dy: dy }; zr.current = n; setZ(n); };
+  const go = n => { if (n < 0 || n >= urls.length) return; buzz(6); setAt(n); setZ(1); aim.current = null; try { box.current.scrollTop = 0; box.current.scrollLeft = 0; } catch (_) {} };
+  React.useLayoutEffect(() => { const b = box.current, a = aim.current; if (!b || !a) return; aim.current = null; b.scrollLeft = a.fx * b.scrollWidth - a.dx; b.scrollTop = a.fy * b.scrollHeight - a.dy; }, [z]);
+  const live = useRef(null); live.current = { zoomTo: zoomTo, go: go, at: at };
+  useEffect(() => { const b = box.current; if (!b) return; let p = null, w = null; const d = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    const start = e => { e.stopPropagation(); if (e.touches.length === 2) { p = { d: d(e.touches) || 1, z: zr.current }; w = null; } else if (e.touches.length === 1 && zr.current < 1.05) w = { x: e.touches[0].clientX, y: e.touches[0].clientY }; else w = null; };
+    const move = e => { e.stopPropagation(); if (p && e.touches.length === 2) { e.preventDefault(); live.current.zoomTo(p.z * d(e.touches) / p.d, (e.touches[0].clientX + e.touches[1].clientX) / 2, (e.touches[0].clientY + e.touches[1].clientY) / 2); } };
+    const end = e => { e.stopPropagation(); if (e.touches.length < 2) p = null; if (w && !e.touches.length && e.changedTouches[0]) { const x = e.changedTouches[0].clientX - w.x, y = e.changedTouches[0].clientY - w.y; if (Math.abs(x) > 50 && Math.abs(x) > 2 * Math.abs(y)) live.current.go(live.current.at + (x < 0 ? 1 : -1)); } if (!e.touches.length) w = null; };
+    b.addEventListener("touchstart", start, { passive: true }); b.addEventListener("touchmove", move, { passive: false }); b.addEventListener("touchend", end, { passive: true }); b.addEventListener("touchcancel", end, { passive: true });
+    return () => { b.removeEventListener("touchstart", start); b.removeEventListener("touchmove", move); b.removeEventListener("touchend", end); b.removeEventListener("touchcancel", end); }; }, []);
+  const btn = (label, aria, fn, off) => E("button", { key: aria, onClick: off ? undefined : fn, "aria-disabled": off ? "true" : undefined, "aria-label": aria, className: "ss-press", style: { flex: "none", width: 44, height: 44, padding: 0, borderRadius: 11, border: "1px solid " + T.borderLight, background: "none", color: T.text, opacity: off ? 0.35 : 1, fontSize: 22, lineHeight: 1, fontWeight: 700, cursor: off ? "default" : "pointer" } }, label);
+  return E("div", { role: "group", "aria-label": "Your page photos", style: { flex: 1, minWidth: 0, minHeight: 0, display: "flex", flexDirection: "column" } },
+    E("div", { style: { flex: "none", display: "flex", alignItems: "center", gap: 6, padding: "6px 8px" } }, btn("\u2212", "Zoom out", () => zoomTo(zr.current / 1.6), z <= 1), btn("+", "Zoom in", () => zoomTo(zr.current * 1.6), z >= 6),
+      E("div", { "aria-live": "polite", style: { flex: 1, minWidth: 0, textAlign: "center", fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: "calc(13.5px + var(--fc,0px))", lineHeight: 1.2, color: T.text } }, many ? (window.innerWidth < 360 ? "" : "Page ") + (at + 1) + " of " + urls.length : "Your page"),
+      many && btn("\u2039", "Previous page", () => go(at - 1), at === 0), many && btn("\u203a", "Next page", () => go(at + 1), at === urls.length - 1), !many && E("span", { style: { width: onClose ? 44 : 94, flex: "none" } }), onClose && E("button", { ref: closeRef, onClick: onClose, "aria-label": "Close", className: "ss-press", style: { flex: "none", width: 48, height: 44, border: "none", background: "none", color: T.textSoft || T.text, fontSize: 20, cursor: "pointer" } }, "\u2715")),
+    E("div", { ref: box, tabIndex: 0, "data-page-box": 1, style: { flex: 1, minHeight: 0, overflow: "auto", overscrollBehavior: "contain", WebkitOverflowScrolling: "touch", touchAction: z < 1.05 ? "pan-y" : "pan-x pan-y", background: "#1b1712" } },
+      E("img", { key: at, src: urls[at], alt: "Page " + (at + 1) + " of the pages you scanned", draggable: false, onClick: e => (zr.current < 1.05 ? zoomTo(2.5, e.clientX, e.clientY) : zoomTo(1)), style: { display: "block", width: z * 100 + "%", maxWidth: "none", height: "auto", cursor: z < 1.05 ? "zoom-in" : "zoom-out", userSelect: "none", WebkitTouchCallout: "none" } })));
+}
+/* the same pages on their own, from the character's page */
+function PagePhotos({ T, cid, onClose }) {
+  const E = React.createElement, v = useSsPhotos(cid), [ask, setAsk] = useState(false), [low, setLow] = useState(() => window.innerHeight < 520), x = useRef(null), root = useRef(null); useSsBack(true, onClose);
+  useEffect(() => { const f = () => setLow(window.innerHeight < 520); window.addEventListener("resize", f); return () => window.removeEventListener("resize", f); }, []);
+  useEffect(() => { const was = document.activeElement; return () => { try { if (was && was.isConnected) was.focus({ preventScroll: true }); } catch (_) {} }; }, []);
+  useEffect(() => { try { x.current && x.current.focus({ preventScroll: true }); } catch (_) {} }, [!!v]);
+  useEffect(() => { if (v === null) onClose(true); }, [v]);   /* removed in another copy, or past its 30 days */
+  useEffect(() => { const f = e => { if (ask) return; if (e.key === "Escape") { e.preventDefault(); onClose(); } else if (e.key === "Tab" && root.current) { const q = [...root.current.querySelectorAll("button,[tabindex]")], i = q.indexOf(document.activeElement); if (q.length && (i < 0 || (e.shiftKey ? i === 0 : i === q.length - 1))) { e.preventDefault(); q[e.shiftKey ? q.length - 1 : 0].focus(); } } }; document.addEventListener("keydown", f); return () => document.removeEventListener("keydown", f); });
+  return ReactDOM.createPortal(E("div", { ref: root, role: "dialog", "aria-modal": "true", "aria-label": "Page photos", "data-ss-cover": 1, style: { position: "fixed", inset: 0, zIndex: 1000, background: T.surface, color: T.text, display: "flex", flexDirection: "column", padding: "env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)" } },
+    !(low && v) && E("div", { style: { flex: "none", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 8px 2px" } }, E("span", { style: { width: 48 } }), E("span", { style: { fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: "calc(18px + var(--fa,0px))", color: T.accent } }, "Page photos"), E("button", { ref: x, onClick: onClose, "aria-label": "Close", className: "ss-press", style: { width: 48, height: 48, border: "none", background: "none", color: T.textSoft || T.text, fontSize: 20, cursor: "pointer" } }, "\u2715")),
+    v ? E(PagePane, { T: T, urls: v.urls, onClose: low ? onClose : null, closeRef: x }) : E("div", { style: { flex: 1 } }),
+    E("div", { style: { flex: "none", padding: low ? "6px 16px 8px" : "10px 16px 14px", borderTop: "1px solid " + T.borderLight, textAlign: "center", display: low ? "flex" : "block", alignItems: "center", gap: 16 } }, E("div", { className: "smx-balance", style: { flex: 1, fontSize: "calc(15px + var(--fa,0px))", lineHeight: 1.4, marginBottom: low ? 0 : 10 } }, v ? "Kept only on this device, for up to 30 days." : "\u00a0"),
+      v && E("button", { onClick: () => setAsk(true), className: "ss-press", style: Object.assign(ssKnBtn(T, false), { minHeight: 48, flex: low ? "1 1 0" : undefined, width: low ? "auto" : "100%", maxWidth: 420, margin: low ? 0 : "0 auto", display: "block" }) }, "Remove these photos")),
+    ask && E(ConfirmDialog, { T: T, title: "Remove these photos?", message: "Only the page photos go. Your character stays.", confirmLabel: "Remove", onConfirm: () => { setAsk(false); ssPhotos.drop(cid); }, onClose: () => setAsk(false) })), document.body);
+}
 function PageViewer({ T, pages, at, kindOf, onMove, onClose }) {
   useSsBack(true, onClose);
   const [zoom, setZoom] = useState(false);
@@ -6872,7 +6956,7 @@ function HubNav({
   T,
   onExport,
   onBackup,
-  onKeyNums, onAddOwn,
+  onKeyNums, onPhotos, onAddOwn,
   data,
   group,
   activeCat,
@@ -7007,7 +7091,7 @@ function HubNav({
     })), /*#__PURE__*/React.createElement("div", { className: "hub-acts" },
       act("nums", "Key numbers", onKeyNums, undefined, !onAddScan), onAddScan && act("scan", "+ Add pages", onAddScan, "line"),
       act("sec", "+ Add Section", onAddSection), act("grp", "+ Add Group", onAddGroup),
-      act("exp", "Export / Share", onExport, onAddOwn ? undefined : "gold"), act("bak", "Backup file", onBackup)));
+      act("exp", "Export / Share", onExport, onAddOwn ? undefined : "gold"), act("bak", "Backup file", onBackup), onPhotos && act("pics", "Page photos", onPhotos, undefined, true)));
   }
   const cur = cats.find(c => c.key === activeCat);
   const meta = CAT_META[activeCat] || {
@@ -7275,6 +7359,10 @@ function VerifyModal({
 }) {
   useSsBack(true, onClose);
   const [editKey, setEditKey] = useState(null);
+  /* v138 (K15): your own page while you check: below the values on a phone, beside them on a wide screen */
+  const photos = useSsPhotos(data.cid), [pgOn, setPgOn] = useState(() => store.get("ss-pg-open") !== false), [wide, setWide] = useState(() => window.innerWidth >= 700), pg = !!photos && pgOn;
+  useEffect(() => { const f = () => setWide(window.innerWidth >= 700); window.addEventListener("resize", f); return () => window.removeEventListener("resize", f); }, []);
+  const setPg = v => { buzz(6); setPgOn(v); store.set("ss-pg-open", v); };
   const items = [];
   if (data.name_confidence === "low") items.push({
     type: "name",
@@ -7337,11 +7425,11 @@ function VerifyModal({
       display: "flex",
       alignItems: "center",
       justifyContent: "center",
-      padding: 20
+      padding: pg && !wide ? 8 : 20
     }
   }, /*#__PURE__*/React.createElement("div", {
-    onClick: e => e.stopPropagation(),
-    style: {
+    onClick: e => e.stopPropagation(), "data-verify": pg ? (wide ? "side" : "below") : "off",
+    style: Object.assign({
       background: T.surface,
       border: T.frame || `2px solid ${T.borderLight}`,
       outline: T.frameInset,
@@ -7353,8 +7441,8 @@ function VerifyModal({
       maxHeight: "85vh",
       overflowY: "auto", overscrollBehavior: "contain",
       boxShadow: `${T.surfaceShadow}, 0 0 30px ${T.accentFaint}`
-    }
-  }, /*#__PURE__*/React.createElement("div", {
+    }, pg ? { display: "flex", flexDirection: wide ? "row" : "column", maxWidth: wide ? 1040 : 520, height: "100%", maxHeight: wide ? 860 : "none", padding: 0, overflowY: "hidden" } : null)
+  }, /*#__PURE__*/React.createElement("div", { style: pg ? { flex: wide ? (window.innerWidth < 900 && !document.documentElement.getAttribute("data-text") ? "0 0 320px" : "0 0 380px") : "1 1 46%", minHeight: 0, minWidth: 0, overflowY: "auto", overscrollBehavior: "contain", padding: wide ? "18px 18px" : "12px 16px" } : undefined }, /*#__PURE__*/React.createElement("div", {
     style: {
       display: "flex",
       justifyContent: "space-between",
@@ -7369,7 +7457,7 @@ function VerifyModal({
       color: T.accent,
       letterSpacing: 1
     }
-  }, "Double-check"), /*#__PURE__*/React.createElement("button", {
+  }, "Double-check"), pg && /*#__PURE__*/React.createElement("button", { onClick: () => { setPg(false); setTimeout(() => { try { document.querySelector("[data-see-pages]").focus({ preventScroll: true }); } catch (_) {} }, 60); }, className: "ss-press", style: { margin: "0 0 0 auto", minHeight: 44, padding: "6px 12px", borderRadius: 12, border: "1px solid " + T.borderLight, background: "none", color: T.text, fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: "calc(13px + var(--fc,0px))", cursor: "pointer" } }, "Hide pages"), /*#__PURE__*/React.createElement("button", {
     onClick: onClose,
     style: {
       background: "none",
@@ -7378,7 +7466,7 @@ function VerifyModal({
       fontSize: "calc(18px + var(--fa,0px))",
       color: T.textMuted
     }
-  }, "✕")), remaining === 0 ? /*#__PURE__*/React.createElement("div", {
+  }, "✕")), photos && !pg && /*#__PURE__*/React.createElement("button", { onClick: () => setPg(true), "data-see-pages": 1, className: "ss-press", style: { display: "block", width: "100%", minHeight: 48, margin: "8px 0 12px", padding: "8px 10px", borderRadius: 12, border: "1.5px solid " + T.accent, background: T.accentFaint, color: T.accent, fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: "calc(14px + var(--fa,0px))", cursor: "pointer" } }, "See my pages"), remaining === 0 ? /*#__PURE__*/React.createElement("div", {
     style: {
       textAlign: "center",
       padding: "26px 8px 6px"
@@ -7412,7 +7500,7 @@ function VerifyModal({
       color: T.textSoft,
       lineHeight: 1.5
     }
-  }, "You've checked everything the scan was unsure of. Give the rest a quick look against your pages.")) : /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+  }, "You've checked everything the scan was unsure of. Give the rest a quick look against your pages.")) : /*#__PURE__*/React.createElement("div", null, !(pg && !wide) && /*#__PURE__*/React.createElement("div", {
     style: {
       fontSize: "calc(13px + var(--fa,0px))",
       color: T.textSoft,
@@ -7548,7 +7636,7 @@ function VerifyModal({
       fontSize: "calc(15px + var(--fa,0px))",
       letterSpacing: 0.5
     }
-  }, remaining === 0 ? "Done" : "Close")));
+  }, remaining === 0 ? "Done" : "Close")), pg && /*#__PURE__*/React.createElement("div", { style: { flex: wide ? "1 1 0" : "1 1 54%", minWidth: 0, minHeight: 0, display: "flex", background: T.surface, borderTop: wide ? "none" : "2px solid " + T.borderLight, borderLeft: wide ? "2px solid " + T.borderLight : "none" } }, /*#__PURE__*/React.createElement(PagePane, { T: T, urls: photos.urls }))));
 }
 
 /* ====== Mode-less inline editing components ====== */
@@ -9720,6 +9808,8 @@ function CharacterScreen({
   /* v94 (R4-06): the box shows every key at once; the search itself runs ~120 ms after typing pauses */
   const [qWork, setQWork] = useState("");
   useEffect(() => { if (!query.trim()) { setQWork(""); return; } const t = setTimeout(() => setQWork(query), 120); return () => clearTimeout(t); }, [query]);
+  const [photosOpen, setPhotosOpen] = useState(false), [photoN, setPhotoN] = useState(0);   /* v138 (K15) */
+  useEffect(() => { let on = true; const f = e => { if (e && e.detail && e.detail !== data.cid) return; ssPhotos.has(data.cid).then(r => { if (on) setPhotoN(r ? 1 : 0); }); }; f(); window.addEventListener("ss-photos", f); return () => { on = false; window.removeEventListener("ss-photos", f); }; }, [data.cid]);
   const [showVerify, setShowVerify] = useState(false), [rollsOpen, setRollsOpen] = useState(null);
   const [rollView, setRollView] = useState(null), rollPos = useRef(null);   /* v136 (K24): the dice opened from one table or value: { sid, fid, title, cat } */
   const _rollAll = React.useMemo(() => { const m = Object.create(null); ssRollFind(data, ssRollDie(data)).forEach(x => { const k = x.si + "/" + x.fi; (m[k] = m[k] || []).push(x); }); return m; }, [data]);
@@ -9947,6 +10037,7 @@ function CharacterScreen({
       horiz = false;
     const onStart = e => {
       if (e.touches.length !== 1) return;
+      if (e.target.closest && e.target.closest("[data-verify],[data-ss-cover]")) { decided = true; horiz = false; return; }   /* v138 */
       tx = e.touches[0].clientX;
       ty = e.touches[0].clientY;
       ts = Date.now();
@@ -10583,7 +10674,7 @@ function CharacterScreen({
       color: T.textSoft,
       lineHeight: 1.6
     }
-  }, /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", null, hb(T, "Double-check card"), ": Tap it if it appears, then \u2713 Looks right or \u270e Edit each flagged value. If we couldn't read a value, Fill it in or Leave blank."), /*#__PURE__*/React.createElement("div", null, hb(T, "Search this character\u2026"), ": Find any field, value, note, table row or dice tool. Tap a result to jump there; Back returns to your results."), /*#__PURE__*/React.createElement("div", null, hb(T, "Group cards"), ": Tap Combat, Skills or any card to open it. Back returns; swipe to change groups."), /*#__PURE__*/React.createElement("div", null, hb(T, "Key numbers"), ": Up to four sit under the name. Tap one, type how much, then Take away, Add or Set to. Tap \u22ee beside them to choose which ones show, or to hide them."), /*#__PURE__*/React.createElement("div", null, hb(T, "Tap to edit"), ": Tap a number to open the number pad, or the small \u2212 and + to change it by one. Tap other fields to open their writing view. \u2713 Save keeps it; \u21b6 Undo steps back."), /*#__PURE__*/React.createElement("div", null, hb(T, "The \u22ee menu"), ": On any field, header, section or group: \u270e Edit, \u2191 Move up, \u2193 Move down. Edit renames titles."), /*#__PURE__*/React.createElement("div", null, hb(T, "Drag to reorder"), ": Press and hold a field or header, then drag it up or down within its section. Move up and Move down in the \u22ee menu still work."), /*#__PURE__*/React.createElement("div", null, hb(T, "Move or merge"), ": Fields use Move to section\u2026, sections Move to group\u2026, groups Merge into\u2026. Two sections with the same name can be joined. Delete always offers \u21b6 Undo."), /*#__PURE__*/React.createElement("div", null, hb(T, "Add fields and headers"), ": At a section's bottom, + Add Field or + Add Header (a titled divider)."), /*#__PURE__*/React.createElement("div", null, hb(T, "Add sections and groups"), ": On the hub, + Add Section adds a section; + Add Group makes your own group."), /*#__PURE__*/React.createElement("div", null, hb(T, "Tables"), ": Open a table's \u22ee \u2192 \u270e Edit, then + Add row or + Add column."), /*#__PURE__*/React.createElement("div", null, hb(T, "Portrait"), ": Tap Add a portrait, or Adjust/Replace Photo to drag, zoom or swap. \u2713 Done locks it."), /*#__PURE__*/React.createElement("div", null, hb(T, "Journal"), ": Keep session notes here. Add one after each game."), /*#__PURE__*/React.createElement("div", null, hb(T, "Photo Album"), ": + Add Photo keeps maps, minis and art. Needs a signed-in account; syncs across devices."), /*#__PURE__*/React.createElement("div", null, hb(T, "Dice Library & Calculator"), ": Rollers, cards, oracles, calculator. Tap one; \u2039 All Dice returns."), /*#__PURE__*/React.createElement("div", null, hb(T, "+ Add pages"), ": New pages arrive as fresh sections. Uses one Character Scan, up to 10 pages."), /*#__PURE__*/React.createElement("div", null, hb(T, "Export / Share"), ": \u2913 builds a polished PDF. Backup file saves a re-importable copy."), /*#__PURE__*/React.createElement("div", null, hb(T, "Retire"), ": On Home, tap ⋮ on a card, then Retire, to move a character to Fallen Heroes. Nothing is deleted; Restore brings it back."))), /*#__PURE__*/React.createElement("button", {
+  }, /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", null, hb(T, "Double-check card"), ": Tap it if it appears, then \u2713 Looks right or \u270e Edit each flagged value. Your own pages show right there for up to 30 days, kept only on this device. If we couldn't read a value, Fill it in or Leave blank."), /*#__PURE__*/React.createElement("div", null, hb(T, "Search this character\u2026"), ": Find any field, value, note, table row or dice tool. Tap a result to jump there; Back returns to your results."), /*#__PURE__*/React.createElement("div", null, hb(T, "Group cards"), ": Tap Combat, Skills or any card to open it. Back returns; swipe to change groups."), /*#__PURE__*/React.createElement("div", null, hb(T, "Key numbers"), ": Up to four sit under the name. Tap one, type how much, then Take away, Add or Set to. Tap \u22ee beside them to choose which ones show, or to hide them."), /*#__PURE__*/React.createElement("div", null, hb(T, "Tap to edit"), ": Tap a number to open the number pad, or the small \u2212 and + to change it by one. Tap other fields to open their writing view. \u2713 Save keeps it; \u21b6 Undo steps back."), /*#__PURE__*/React.createElement("div", null, hb(T, "The \u22ee menu"), ": On any field, header, section or group: \u270e Edit, \u2191 Move up, \u2193 Move down. Edit renames titles."), /*#__PURE__*/React.createElement("div", null, hb(T, "Drag to reorder"), ": Press and hold a field or header, then drag it up or down within its section. Move up and Move down in the \u22ee menu still work."), /*#__PURE__*/React.createElement("div", null, hb(T, "Move or merge"), ": Fields use Move to section\u2026, sections Move to group\u2026, groups Merge into\u2026. Two sections with the same name can be joined. Delete always offers \u21b6 Undo."), /*#__PURE__*/React.createElement("div", null, hb(T, "Add fields and headers"), ": At a section's bottom, + Add Field or + Add Header (a titled divider)."), /*#__PURE__*/React.createElement("div", null, hb(T, "Add sections and groups"), ": On the hub, + Add Section adds a section; + Add Group makes your own group."), /*#__PURE__*/React.createElement("div", null, hb(T, "Tables"), ": Open a table's \u22ee \u2192 \u270e Edit, then + Add row or + Add column."), /*#__PURE__*/React.createElement("div", null, hb(T, "Portrait"), ": Tap Add a portrait, or Adjust/Replace Photo to drag, zoom or swap. \u2713 Done locks it."), /*#__PURE__*/React.createElement("div", null, hb(T, "Journal"), ": Keep session notes here. Add one after each game."), /*#__PURE__*/React.createElement("div", null, hb(T, "Photo Album"), ": + Add Photo keeps maps, minis and art. Needs a signed-in account; syncs across devices."), /*#__PURE__*/React.createElement("div", null, hb(T, "Dice Library & Calculator"), ": Rollers, cards, oracles, calculator. Tap one; \u2039 All Dice returns."), /*#__PURE__*/React.createElement("div", null, hb(T, "+ Add pages"), ": New pages arrive as fresh sections. Uses one Character Scan, up to 10 pages."), /*#__PURE__*/React.createElement("div", null, hb(T, "Export / Share"), ": \u2913 builds a polished PDF. Backup file saves a re-importable copy."), /*#__PURE__*/React.createElement("div", null, hb(T, "Retire"), ": On Home, tap ⋮ on a card, then Retire, to move a character to Fallen Heroes. Nothing is deleted; Restore brings it back."))), /*#__PURE__*/React.createElement("button", {
     onClick: () => setShowHelp(false),
     className: "ss-press",
     style: {
@@ -10973,7 +11064,7 @@ function CharacterScreen({
     totalFields: totalFields,
     secCount: data.sections.length,
     onOpen: () => { verifyTotalRef.current = lowConfCount; setShowVerify(true); }
-  }), showVerify && /*#__PURE__*/React.createElement(VerifyModal, {
+  }), photosOpen && /*#__PURE__*/React.createElement(PagePhotos, { T: T, cid: data.cid, onClose: gone => { setPhotosOpen(false); if (gone === true) setPhotoN(0); } }), showVerify && /*#__PURE__*/React.createElement(VerifyModal, {
     T: T,
     data: data,
     total: verifyTotalRef.current,
@@ -11025,7 +11116,7 @@ function CharacterScreen({
     onDeleteCategory: delCategory,
     onRenameCategory: openRenameCategory,
     onMoveCategory: moveCategory,
-    onMergeCategory: openMergeCategory, onKeyNums: () => setPickNums(true), onAddOwn: isSample ? onAddOwn : undefined
+    onMergeCategory: openMergeCategory, onKeyNums: () => setPickNums(true), onPhotos: !isSample && photoN ? () => setPhotosOpen(true) : undefined, onAddOwn: isSample ? onAddOwn : undefined
   }), activeCat === null && /*#__PURE__*/React.createElement("div", {
     style: { width: "100%", maxWidth: 340, margin: "4px auto 0", padding: "0 0 calc(env(safe-area-inset-bottom, 0px) + 56px)", boxSizing: "border-box", display: "flex", flexDirection: "column", gap: 10 }
   }, /*#__PURE__*/React.createElement("div", {
@@ -11892,6 +11983,7 @@ function Sheetmancer() {
     return () => { clearTimeout(t); window.removeEventListener("storage", on); window.removeEventListener("ss-twin", go); document.removeEventListener("visibilitychange", vis); window.removeEventListener("pageshow", vis); };
   }, []);
   /* E3: a scan that finished while the app was closed (or before its character could be saved). */
+  useEffect(() => { const t = setTimeout(() => ssPhotos.tidy(), 6000); return () => clearTimeout(t); }, []);   /* v138 (K15) */
   useEffect(() => {
     const t = setTimeout(async () => {
       try {
@@ -11982,6 +12074,10 @@ function Sheetmancer() {
   const handleExtracted = (charData, pagesHash) => {
     if (pagesHash) setLedgerDone(pagesHash);
     const _free = !!window.__ssFreeScan, _from = ssArriveFrom((captureImages[0] || {}).dataUrl, captureImages.length);   /* v129 (K20) */
+    /* v138 (K15): its pages stay on this device for a while, only if they are exactly the pages of this result (one that waited from earlier: they are still in the capture draft) */
+    const _same = async a => { a = (a || []).filter(p => p && p.dataUrl && !p.skip); return a.length && pagesHash && await ssPagesHash(a.map(p => ({ data: p.dataUrl.split(",")[1] }))) === pagesHash ? a.map(p => p.dataUrl) : []; };
+    const _dr = ssIdb.get("capture", "draft").catch(() => null), _pg = _same(captureImages).then(a => (a.length ? a : _dr.then(d => _same(d && Array.isArray(d.pages) ? d.pages : [])))).catch(() => []);
+    const keepPages = cid => { if (cid) setTimeout(() => _pg.then(a => ssPhotos.save(cid, a)), 1500); };
     try { ssIdb.del("capture", "draft"); } catch (_) {}
     setCapturePages([]); setCaptureImages([]);
     try { store.set("ss-scanCount", (store.get("ss-scanCount") || 0) + 1); } catch (_) {}
@@ -11997,6 +12093,7 @@ function Sheetmancer() {
       const _ssAddTag = Date.now(); setSsAddTag(_ssAddTag);   /* v94 (P3-10) */
       const _ssDupAsk = ((characters[scanAddIdx] || {}).sections || []).some(o => o && ssSecKey(o.title) && ((charData && charData.sections) || []).some(s => s && ssSecKey(s.title) === ssSecKey(o.title)));   /* r2 S4 */
       setCharacters(prev => prev.map((c, i) => i === scanAddIdx ? appendScannedSections(c, ssStampCats(charData.sections, c.sections, ssLayoutV(c)), _ssAddTag) : c));
+      keepPages((characters[scanAddIdx] || {}).cid);
       setActiveCharIdx(scanAddIdx);
       setActiveIsFallen(false);
       setScanAddIdx(null);
@@ -12007,7 +12104,7 @@ function Sheetmancer() {
     const _u = Object.create(null); characters.concat(fallenHeroes).forEach(c => { if (c && c.cid) _u[c.cid] = 1; });
     charData = ssSanitizeChar(Object.assign({}, charData, { layoutV: 4, sections: ssStampCats(charData && charData.sections, null, 4) }), _u, { freshCid: true }) || charData;   /* v95 (105b) */
     try { if (charData && typeof charData.cid === "string") ssFlAdd(charData.cid); } catch (_) {}   /* v95 (105a) */
-    const nc = [...characters, charData];
+    const nc = [...characters, charData]; keepPages(charData && charData.cid);
     setCharacters(nc);
     setActiveCharIdx(nc.length - 1);
     setActiveIsFallen(false);
@@ -12050,7 +12147,7 @@ function Sheetmancer() {
   /* v112 (K05): kept in Recently deleted first; only then does it leave the list */
   const delRun = (c0, fallen) => { const ref = fallen ? fallenRef : charsRef, set = fallen ? setFallenHeroes : setCharacters;
     if (!ref.current.some(x => ssSame(x, c0))) return; const c = ref.current.find(x => ssSame(x, c0)), uid = ssShelf.owner();
-    ssShelf.add(c, fallen).then(kept => { const at = ref.current.findIndex(x => ssSame(x, c)); if (at < 0) return; if (!kept) ssDropAlbum(c); set(p => p.filter(x => !ssSame(x, c))); delDone(c, fallen, at, kept ? { uid: uid } : null); }); };
+    ssShelf.add(c, fallen).then(kept => { const at = ref.current.findIndex(x => ssSame(x, c)); if (at < 0) return; if (!kept) { ssDropAlbum(c); if (c.cid) setTimeout(() => { if (!charsRef.current.concat(fallenRef.current).some(x => ssSame(x, c))) ssPhotos.drop(c.cid); }, SS_DEL_UNDO + 5000); } set(p => p.filter(x => !ssSame(x, c))); delDone(c, fallen, at, kept ? { uid: uid } : null); }); };
   const handleDeleteChar = idx => { const c0 = charsRef.current[idx]; if (!c0) return; askAppConfirm("Delete character?", delAsk(c0), () => delRun(c0, false)); };
   const [shelfOpen, setShelfOpen] = useState(false);
   useEffect(() => { const h = () => setShelfOpen(true); window.addEventListener("ss-open-shelf", h); return () => window.removeEventListener("ss-open-shelf", h); }, []);
@@ -13146,7 +13243,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
    }catch(e){try{console.warn("Sheetmancer: Google credential rejected",e);}catch(_e){}nativeFail("failed");}
   };
   window.__onNativeGoogleError=function(reason){nativeFail(reason);};
-  window.ssSignOut=function(){dropTok();try{if(user)authM.signOut(auth);}catch(e){}};
+  window.ssSignOut=function(){dropTok();try{window.ssPhotosClear();}catch(e){}try{if(user)authM.signOut(auth);}catch(e){}};
   /* ---- Account deletion (Apple 5.1.1(v)). Self-Review Gate / F-064 discipline: ----
      - NO flag is shared with the sign-in handlers.
      - Nothing is destroyed until reauth SUCCEEDS (verify-then-destroy), and the
@@ -13198,7 +13295,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
     function settle(fn){if(settled)return;settled=true;fn();}     /* releases the CALLER only */
     function succeed(){
      stop();
-     user=null;last="";lastSyncedAt=0;errState=false;syncing=false;pending=false;dropBase();try{ssIdb.del("capture",HOLD_KEY);}catch(e){}try{window.ssShelfClear(function(e){return e.uid!==uid;});localStorage.setItem("ss-shelf-dead",uid);}catch(e){}
+     user=null;last="";lastSyncedAt=0;errState=false;syncing=false;pending=false;dropBase();try{ssIdb.del("capture",HOLD_KEY);}catch(e){}try{window.ssShelfClear(function(e){return e.uid!==uid;});localStorage.setItem("ss-shelf-dead",uid);}catch(e){}window.ssPhotosClear();
      if(timer){clearTimeout(timer);timer=null;}
      try{sessionStorage.removeItem("ss-sync-reloaded");}catch(e){}
      settle(function(){broadcast();resolve();});
@@ -13767,7 +13864,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
     },function(err){
      var c=String((err&&(err.code||err.message))||"");
      /* Only these PROVE the account is gone. A network blip must never sign anyone out. */
-     if(/user-token-expired|user-not-found|user-disabled|invalid-user-token/i.test(c)){try{authM.signOut(auth);}catch(e){}return false;}
+     if(/user-token-expired|user-not-found|user-disabled|invalid-user-token/i.test(c)){if(/not-found|disabled/i.test(c))try{window.ssPhotosClear();}catch(e){}try{authM.signOut(auth);}catch(e){}return false;}
      errState=true;return true;
     });
    },function(){return true;});
@@ -13897,7 +13994,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
    if(choice==="remove"){
     try{["ss-chars","ss-fallen","ss-nav",DIRTY_KEY,"ss-ai-ok","ss-pup","ss-field-draft","ss-note-draft","ss-box-draft","ss-newnote-draft","ss-retired-place","ss-opened","ss-home-sort","ss-sync-kept","ss-sync-both"].forEach(function(k){localStorage.removeItem(k);});localStorage.setItem("ss-cleared",String(Date.now()));localStorage.setItem(OWNER_KEY,u.uid);}catch(e){}   /* v86: the typing draft and the kept-both note go with the characters */
     try{ssIdb.del("capture","draft");ssIdb.all("scans").then(function(a){a.forEach(function(x){ssIdb.del("scans",x[0]);});});}catch(e){}
-    dropBase();try{ssIdb.del("capture",HOLD_KEY);}catch(e){}try{window.ssShelfClear(function(e){return e.uid===u.uid;});}catch(e){}foreign=null;reloading=true;setTimeout(function(){location.reload();},300);return;}
+    dropBase();try{ssIdb.del("capture",HOLD_KEY);}catch(e){}try{window.ssShelfClear(function(e){return e.uid===u.uid;});}catch(e){}window.ssPhotosClear();foreign=null;reloading=true;setTimeout(function(){location.reload();},300);return;}
    foreignOk[u.uid]=1;foreign=null;
    try{localStorage.setItem(DIRTY_KEY,JSON.stringify({uid:u.uid,at:Date.now(),pre:true,emptied:false,b:[]}));localStorage.setItem(OWNER_KEY,u.uid);}catch(e){}   /* both versions considered: newer wins, journals combined */
    try{baseSnap=gatherS();}catch(e){baseSnap=null;}
@@ -13913,7 +14010,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
     function finish(){if(done)return;done=true;reloading=true;
      try{["ss-chars","ss-fallen","ss-nav",DIRTY_KEY,OWNER_KEY,"ss-ai-ok","ss-pup","ss-field-draft","ss-note-draft","ss-box-draft","ss-newnote-draft","ss-retired-place","ss-opened","ss-home-sort","ss-sync-kept","ss-sync-both"].forEach(function(k){localStorage.removeItem(k);});localStorage.setItem("ss-cleared",String(Date.now()));}catch(e){}   /* v86: the typing draft and the kept-both note go with the characters */
      try{ssIdb.del("capture","draft");ssIdb.all("scans").then(function(a){a.forEach(function(x){ssIdb.del("scans",x[0]);});});}catch(e){}
-     dropBase();try{ssIdb.del("capture",HOLD_KEY);}catch(e){}try{window.ssShelfClear(function(){return false;});}catch(e){}setTimeout(function(){res(true);location.reload();},300);}
+     dropBase();try{ssIdb.del("capture",HOLD_KEY);}catch(e){}try{window.ssShelfClear(function(){return false;});}catch(e){}window.ssPhotosClear();setTimeout(function(){res(true);location.reload();},300);}
     /* v108 (K04): online with a change still on its way up? Give it up to 5 seconds before signing out. */
     var mayWait=function(){try{return !!(user&&navigator.onLine&&!deleting&&!deletedUids[user.uid]&&loadedUid===user.uid&&!foreign&&!deviceFull&&!tooBig&&(gatherS()!==acked||window.ssShelfWaiting()>0));}catch(e){return false;}};
     (function flush(){if(mayWait()&&Date.now()-t0<5000){try{push();}catch(e){}try{window.ssShelfFlush();}catch(e){}setTimeout(flush,200);return;}t0=Date.now();
