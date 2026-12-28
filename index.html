@@ -3,7 +3,7 @@
 <head>
 <style>html{background:#0A0A0C}</style>
 <style>:root{--fb-accent:#8a6a2f;--fb-accent-ink:#ffffff}</style>
-<script>window.SS_BUILD='v142';window.DIGIRUNE_FEEDBACK={app:'Sheetmancer',version:'build '+window.SS_BUILD,endpoint:'https://digirune-feedback.will-6d6.workers.dev/report',siteKey:'0x4AAAAAAFW88K0K9FyRmEzA',fallbackEmail:'will@digirunestudios.com',aiNotice:'I understand my note may be read with help from an AI service (Anthropic).'};</script>
+<script>window.SS_BUILD='v143';window.DIGIRUNE_FEEDBACK={app:'Sheetmancer',version:'build '+window.SS_BUILD,endpoint:'https://digirune-feedback.will-6d6.workers.dev/report',siteKey:'0x4AAAAAAFW88K0K9FyRmEzA',fallbackEmail:'will@digirunestudios.com',aiNotice:'I understand my note may be read with help from an AI service (Anthropic).'};</script>
 <script src="digirune-feedback.js?v=89"></script>
 
 <!-- Sheetmancer (formerly SheetSnap) v1.1.0-chassis — DigiRune Studios. Self-contained PWA: precompiled React (no Babel/CDN), data-URI manifest + icons, offline service worker (sw-v1.js), install prompt, safe-area + back-button. Built 2026-06-06. -->
@@ -932,6 +932,10 @@ html:has(textarea[aria-label="Session note"]:focus) #ssToast{top:calc(env(safe-a
 /* v96: under the label, a -/+ or tick box lines its visible edge up with the label (the 44 px target reaches past it) */
 .v76-row[data-v96stk]>.v76-num>.v94-step:first-child{margin-left:-7px!important}.v76-row[data-v96stk]>.v76-num>.v94-tick{margin-left:-9px!important}
 .v76-row[data-v96stk]>.v76-num>.v94-step,.v76-row[data-v96stk]>.v76-num>.v94-tick{margin-top:-3px!important;margin-bottom:-3px!important}
+.v76-row[data-noroll][data-v96stk]>.v76-num{max-width:100%!important;margin-right:0!important}
+html[data-smx-theme="candlelit"] .smx-read .smx-readtext{color:var(--smx-ink)!important}html[data-smx-theme="candlelit"] .smx-read .smx-readlbl{color:var(--smx-rubric)!important}html[data-smx-theme] .smx-sec .smx-rowroll{background:none!important;border:none!important;box-shadow:none!important}
+/* the top bar of a page: the name steps aside before anything touches */
+@media (max-width:429px){.smx-whose[data-ed]{display:none}}@media (max-width:389px){html[data-text] .smx-whose{display:none}}@media (max-width:340px){.smx-whose,html[data-text] .smx-allsec{display:none}}
 /* v94 (S8): quick -/+ and tick boxes on the paper page */
 html[data-smx-theme="candlelit"] .smx-sec .v94-stepv{background:#EFE2C6!important;color:var(--smx-ink)!important;border:1px solid var(--smx-rubric)!important}
 html[data-smx-theme="candlelit"] .smx-sec .v94-tickv{border-color:var(--smx-rubric)!important;color:#FFF9EC!important}
@@ -2119,6 +2123,7 @@ function ssRollDie(data) { if (data && data.rollDie) return data.rollDie; var g 
 /* v136: the rolls of the open character, for the pages that show it: { at(si, fi) -> rolls of that field, go(si, fi) } */
 var ssRollHere = null;
 function ssRollAt(si, fi) { try { return ssRollHere ? ssRollHere.at(si, fi) : []; } catch (_) { return []; } }
+function ssRollKeyAt(data, key) { var S = data.sections || []; for (var i = 0; i < S.length; i++) for (var j = 0; j < ((S[i] && S[i].fields) || []).length; j++) if (S[i].fields[j] && S[i].id + "/" + S[i].fields[j].id === key) return { si: i, fi: j, s: S[i], f: S[i].fields[j] }; return null; }
 function ssRollWord(xs) { return xs.length === 1 && !xs[0].b ? "Roll " + ssRollText(ssRollRead(xs[0].a), true).replace(/ /g, " ") : "Roll it"; }
 /* v137: a roll the player set on an item, kept in the item itself so it moves with it: f.rolls = { "r:" + row name ("" for a value): "dice|damage|f" } or "off".
    "=" as dice or damage: as the app reads it on the sheet. f: add the item's own number. One text per row, so two devices never mix halves of two choices. */
@@ -6933,6 +6938,7 @@ function KeyNumStrip({ T, data, onTap, onChoose, hint, still }) {   /* still: th
 }
 
 function HubNav({
+  pageEdit, onPageEdit,
   T,
   onExport,
   onBackup,
@@ -7132,7 +7138,7 @@ function HubNav({
     style: {
       fontSize: "calc(15px + var(--fa,0px))"
     }
-  }, "‹"), "All sections"), /*#__PURE__*/React.createElement("span", { style: { display: "flex", alignItems: "center", justifyContent: "flex-end", flex: 1, minWidth: 0, gap: 2 } }, /*#__PURE__*/React.createElement("span", { translate: "no", className: "smx-whose", style: { minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", textAlign: "right", color: T.textSoft || T.text, fontFamily: "'EB Garamond',Georgia,serif", fontSize: "calc(15.5px + var(--fa,0px))", fontWeight: 600 } }, data.name || ""), catMenu)), showTitle && /*#__PURE__*/React.createElement("div", {
+  }, "‹"), /*#__PURE__*/React.createElement("span", null, "All", /*#__PURE__*/React.createElement("span", { className: "smx-allsec" }, " sections"))), /*#__PURE__*/React.createElement("span", { style: { display: "flex", alignItems: "center", justifyContent: "flex-end", flex: 1, minWidth: 0, gap: 2 } }, /*#__PURE__*/React.createElement("span", { translate: "no", className: "smx-whose", "data-ed": pageEdit && activeCat !== "journal" ? "1" : undefined, style: { minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", textAlign: "right", color: T.textSoft || T.text, fontFamily: "'EB Garamond',Georgia,serif", fontSize: "calc(15.5px + var(--fa,0px))", fontWeight: 600 } }, data.name || ""), pageEdit ? catMenu : null, activeCat !== "journal" && cur && onPageEdit ? /*#__PURE__*/React.createElement("span", { style: { flex: "none", marginLeft: pageEdit ? 2 : 10 } }, /*#__PURE__*/React.createElement(PageEditBtn, { T: T, on: pageEdit, onClick: onPageEdit })) : null)), showTitle && /*#__PURE__*/React.createElement("div", {
     style: {
       textAlign: "left",
       marginTop: 6
@@ -7622,13 +7628,41 @@ function VerifyModal({
 /* ====== Mode-less inline editing components ====== */
 
 const SS_DIE_ICON = /*#__PURE__*/React.createElement("svg", { width: 17, height: 17, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinejoin: "round", "aria-hidden": "true", style: { display: "block" } }, /*#__PURE__*/React.createElement("path", { d: "M12 2 21 7v10l-9 5-9-5V7Z" }), /*#__PURE__*/React.createElement("path", { d: "M12 7 17 15.5H7Z M12 2v5M21 7l-4 8.5M3 7l4 8.5M12 22l5-6.5M12 22l-5-6.5" }));
+/* ━━━━ v143 (K39): READING AND EDITING ━━━━
+   A section page is for reading. The three-dot menus, the Add boxes and drag to reorder are there while Edit is on.
+   Everywhere else (Home, the character page) nothing changes: the default is "on". */
+const SsPageEdit = React.createContext(true);
+const SS_PEN = /*#__PURE__*/React.createElement("svg", { width: 16, height: 16, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", style: { display: "block", flex: "none" } }, /*#__PURE__*/React.createElement("path", { d: "M4 20l1-4.5L16.5 4 20 7.5 8.5 19z M14 6.5L17.5 10" }));
+function PageEditBtn({ T, on, onClick, wide }) {
+  return /*#__PURE__*/React.createElement("button", { onClick: onClick, "aria-pressed": on ? "true" : "false", "data-pageedit": wide ? "foot" : "top", className: "ss-press" + (on ? " v94-onmetal" : ""), style: Object.assign({ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, cursor: "pointer", fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, letterSpacing: .4, lineHeight: 1.2, whiteSpace: "nowrap", border: "1px solid " + (on ? T.accent : T.borderLight), background: on ? T.metalGrad : T.cardGrad || T.surface, color: on ? T.bg : T.text, boxShadow: T.cardShadow },
+    wide ? { width: "100%", minHeight: 54, borderRadius: 12, padding: "8px 12px", fontSize: "calc(14.5px + var(--fa,0px))" } : { flex: "none", minHeight: 44, borderRadius: 22, padding: "6px 15px", fontSize: "calc(13.5px + var(--fc,0px))" }) },
+    on ? null : /*#__PURE__*/React.createElement("span", { style: { color: T.accent, display: "block" } }, SS_PEN), on ? (wide ? "\u2713 Done editing" : "\u2713 Done") : wide ? "Edit this page" : "Edit");
+}
+/* long text, opened to be read: the same paper as the page */
+function ReadCard({ T, title, sub, items, roll, onEdit, onClose }) {
+  useSsBack(true, onClose);
+  const at = useRef(Date.now()), box = useRef(null);
+  useEffect(() => { const h = e => { if (e.key === "Escape") { onClose(); return; } if (e.key !== "Tab" || !box.current) return; const b = [].slice.call(box.current.querySelectorAll("button")), i = b.indexOf(document.activeElement); e.preventDefault(); if (b.length) b[(i + (e.shiftKey ? (i < 0 ? b.length : b.length - 1) : 1)) % b.length].focus(); }; window.addEventListener("keydown", h); try { box.current && box.current.focus({ preventScroll: true }); } catch (_) {} return () => window.removeEventListener("keydown", h); }, []);
+  const btn = (key, label, fn, gold, icon) => /*#__PURE__*/React.createElement("button", { key: key, onClick: fn, className: "ss-press" + (gold ? " v94-onmetal" : ""), style: Object.assign(ssKnBtn(T, gold), { display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }) }, icon || null, label);
+  return ReactDOM.createPortal(/*#__PURE__*/React.createElement("div", { "data-ss-busy": "read", onClick: () => { if (Date.now() - at.current > 350) onClose(); }, style: { position: "fixed", inset: 0, zIndex: 100440, background: "rgba(0,0,0,.72)", display: "flex", alignItems: "center", justifyContent: "center", padding: "calc(env(safe-area-inset-top, 0px) + 14px) 14px calc(env(safe-area-inset-bottom, 0px) + 14px)", boxSizing: "border-box" } },
+    /*#__PURE__*/React.createElement("div", { ref: box, tabIndex: -1, role: "dialog", "aria-modal": "true", "aria-label": title, onClick: e => e.stopPropagation(), style: { display: "flex", flexDirection: "column", width: "100%", maxWidth: 620, maxHeight: "100%", boxSizing: "border-box", background: T.surface, border: T.frame || ("2px solid " + T.borderLight), borderRadius: 16, boxShadow: T.surfaceShadow || "0 14px 40px rgba(0,0,0,.5)", outline: "none", overflow: "hidden", animation: "smxFade .18s ease" } },
+      /*#__PURE__*/React.createElement("div", { className: "smx-sec smx-read", style: { flex: "1 1 auto", minHeight: 0, overflowY: "auto", overscrollBehavior: "contain", padding: "24px 22px 26px", margin: 0 } },
+        sub ? /*#__PURE__*/React.createElement("div", { translate: "no", style: { fontSize: "calc(14px + var(--fa,0px))", color: T.textMuted, fontStyle: "italic", marginBottom: 2 } }, sub) : null,
+        /*#__PURE__*/React.createElement("h2", { translate: "no", style: { margin: 0, fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: "calc(21px + var(--fa,0px))", lineHeight: 1.25, color: T.accent, overflowWrap: "anywhere" } }, title),
+        /*#__PURE__*/React.createElement("div", { "aria-hidden": "true", style: { height: 1, background: T.sectionRule, margin: "12px 0 14px" } }),
+        items.map((x, i) => /*#__PURE__*/React.createElement("div", { key: i, style: { marginTop: i ? 12 : 0 } }, x.l ? /*#__PURE__*/React.createElement("div", { translate: "no", className: "smx-readlbl", style: { fontFamily: "'EB Garamond',Georgia,serif", fontWeight: 600, fontSize: "calc(15px + var(--fa,0px))", color: T.accentDim || T.label, lineHeight: 1.3 } }, x.l) : null,
+          /*#__PURE__*/React.createElement("div", { translate: "no", className: "smx-readtext", style: { fontFamily: "'EB Garamond',Georgia,serif", fontWeight: 500, fontSize: "calc(19px + var(--fa,0px))", lineHeight: 1.55, color: T.text, whiteSpace: "pre-wrap", overflowWrap: "anywhere", userSelect: "text", WebkitUserSelect: "text" } }, x.v)))),
+      /*#__PURE__*/React.createElement("div", { style: { flex: "none", display: "flex", gap: 9, padding: "12px 14px 14px", borderTop: "1px solid " + T.borderLight } }, btn("e", "Edit", onEdit, false, SS_PEN), roll ? btn("r", "Roll", roll.go, false, SS_DIE_ICON) : null, btn("c", "Close", onClose, true)))), document.body);
+}
+const ssFieldKept = (sid, fid) => { try { const d = JSON.parse(localStorage.getItem("ss-field-draft") || "null"); return !!(d && d.sid === sid && d.fid === fid && Date.now() - (d.at || 0) < 7 * 86400000); } catch (_) { return false; } };   /* unfinished typing: straight back to it */
+const ssLongText = v => { const t = String(v == null ? "" : v).trim(); return t.length > 60 || t.indexOf("\n") >= 0; };
 function FieldMenu({
   T,
   k,
   menuKey,
   setMenuKey,
   onRoll,
-  rollLabel,
+  rollLabel, rollName,
   onSetRoll,
   onEdit,
   onMoveUp,
@@ -7643,7 +7677,7 @@ function FieldMenu({
   canDown,
   style
 }) {
-  const open = menuKey === k;
+  const pageEdit = React.useContext(SsPageEdit), open = menuKey === k && pageEdit;
   useSsBack(open, () => setMenuKey(null));   /* v94 (R4-07): Android Back closes this menu, not the character */
   const [pos, setPos] = useState(null);
   const openedAt = useRef(0);
@@ -7705,6 +7739,7 @@ function FieldMenu({
       textAlign: "center"
     }
   }, icon), label);
+  if (!pageEdit) return onRoll ? /*#__PURE__*/React.createElement("div", { style: Object.assign({ position: "relative", flex: "none" }, style) }, /*#__PURE__*/React.createElement("button", { onClick: e => { e.stopPropagation(); onRoll(); }, "aria-label": (rollName ? "Roll " + rollName : "Roll") + (rollLabel && rollLabel !== "Roll it" ? ", " + String(rollLabel).replace(/^Roll\s/, "") : ""), className: "smx-rowroll", style: { width: 44, height: 44, padding: 0, background: "none", border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "flex-end" } }, /*#__PURE__*/React.createElement("span", { className: "v94-stepv", style: { width: 32, height: 32, boxSizing: "border-box", borderRadius: 9, border: "1px solid " + T.borderLight, background: T.accentFaint, color: T.accentBright || T.accent, display: "flex", alignItems: "center", justifyContent: "center" } }, SS_DIE_ICON))) : null;   /* v143: reading, so only the die */
   return /*#__PURE__*/React.createElement("div", {
     style: {
       position: "relative",
@@ -8253,6 +8288,7 @@ function TableField(props) {
   var updateField = props.updateField, moveField = props.moveField, delField = props.delField;
   var setMoveItem = props.setMoveItem, sectionsLen = props.sectionsLen;
   var h = React.createElement;
+  var pe = React.useContext(SsPageEdit), rds = useState(null), rd = rds[0], setRd = rds[1];   /* v143 (K39): rd = the row being read */
   var cols = Array.isArray(f.columns) ? f.columns : [];
   var rows = Array.isArray(f.rows) ? f.rows : [];
   var nCol = cols.length;
@@ -8323,7 +8359,7 @@ function TableField(props) {
           var first = c === 0;
           var st = Object.assign({}, baseCell, first ? stick : {});
           var cnt = ssCellCount(cols, rowArr, c, rowArr[c], r);
-          cells.push(h("td", { key: "c" + r + "_" + c, style: st, "data-count": cnt ? "1" : undefined, onClickCapture: cnt && !typeAt ? function (e) { if (!e.currentTarget.contains(e.target) || (e.target.closest && e.target.closest("[data-ss-busy]"))) return; var dkc = rowIds[r] && rowIds[r](c) ? "c:" + f.id + ":" + ssHashStr(String(cols[c] || "") + c) + ":" + rowIds[r](c) : null; if (dkc && ssBoxRead(dkc, ssCellShow(rowArr[c])) != null) return; e.preventDefault(); e.stopPropagation(); setCp({ r: r, c: c, n: ssRowReal(rowArr, ssRollNameCol(cols)), h: String(cols[c] || "") }); } : undefined }, h(EditableValue, { forceEdit: !!typeAt && typeAt.r === r && typeAt.c === c, onClose: function () { if (typeAt) setTypeAt(null); }, dk: rowIds[r] && rowIds[r](c) ? "c:" + f.id + ":" + ssHashStr(String(cols[c] || "") + c) + ":" + rowIds[r](c) : undefined, value: ssCellShow(rowArr[c]), onChange: function (v) { setCell(r, c, v); }, T: T, placeholder: "–", noTranslate: true, style: { fontSize: "calc(14px + var(--fa,0px))", color: T.text, borderBottom: "none", display: "block", minHeight: 44, padding: "12px 9px", boxSizing: "border-box", fontFamily: "'EB Garamond',Georgia,serif", fontVariantNumeric: "lining-nums tabular-nums", fontWeight: first ? 700 : 600 } })));
+          cells.push(h("td", { key: "c" + r + "_" + c, style: st, "data-count": cnt ? "1" : undefined, onClickCapture: (cnt || (!pe && ssLongText(rowArr[c]))) && !typeAt ? function (e) { if (!e.currentTarget.contains(e.target) || (e.target.closest && e.target.closest("[data-ss-busy]"))) return; var dkc = rowIds[r] && rowIds[r](c) ? "c:" + f.id + ":" + ssHashStr(String(cols[c] || "") + c) + ":" + rowIds[r](c) : null; if (dkc && ssBoxRead(dkc, ssCellShow(rowArr[c])) != null) return; e.preventDefault(); e.stopPropagation(); if (!cnt) { setRd({ r: r, c: c, v: JSON.stringify(rowArr) }); return; } setCp({ r: r, c: c, n: ssRowReal(rowArr, ssRollNameCol(cols)), h: String(cols[c] || "") }); } : undefined }, h(EditableValue, { forceEdit: !!typeAt && typeAt.r === r && typeAt.c === c, onClose: function () { if (typeAt) setTypeAt(null); }, dk: rowIds[r] && rowIds[r](c) ? "c:" + f.id + ":" + ssHashStr(String(cols[c] || "") + c) + ":" + rowIds[r](c) : undefined, value: ssCellShow(rowArr[c]), onChange: function (v) { setCell(r, c, v); }, T: T, placeholder: "–", noTranslate: true, style: { fontSize: "calc(14px + var(--fa,0px))", color: T.text, borderBottom: "none", display: "block", minHeight: 44, padding: "12px 9px", boxSizing: "border-box", fontFamily: "'EB Garamond',Georgia,serif", fontVariantNumeric: "lining-nums tabular-nums", fontWeight: first ? 700 : 600 } })));
         })(bcx);
       }
       /* trailing delete-row × cell removed — rows are deleted via ⋮ → Edit (cancelable, with Undo) */
@@ -8334,22 +8370,26 @@ function TableField(props) {
   var cpEl = cpf ? h(NumPad, { key: cp.r + "_" + cp.c, T: T, f: cpf, fullLabel: "Type instead", onClose: function () { setCp(null); }, onFull: function () { var a = cp; setCp(null); setTimeout(function () { setTypeAt(a); }, 60); }, onSave: function (v) { setCell(cp.r, cp.c, v); setCp(null); },
     step: function (d) { var nv = v96CurMaxOk(cpf) ? v96CurMaxStep(cpf, d) : ssKnApply(cpf, d < 0 ? "less" : "more", 1); if (nv != null && !/^[-\u2212]/.test(nv)) setCell(cp.r, cp.c, nv); } }) : null;
   var ctrlBtn = { background: "none", border: "1px dashed " + T.borderLight, borderRadius: 8, color: T.textMuted, cursor: "pointer", fontSize: "calc(12px + var(--fa,0px))", fontWeight: 700, letterSpacing: 0.5, textTransform: "uppercase", padding: "7px 14px", minHeight: 44, fontFamily: "'Cinzel',Georgia,serif" };
-  return h("div", { id: props.elId, className: props.hl ? "ss-jump" : undefined, style: { padding: "14px 2px 16px", borderBottom: "1px solid " + T.borderLight } }, cpEl,
+  var rdRow = rd && Array.isArray(rows[rd.r]) && JSON.stringify(rows[rd.r]) === rd.v ? rows[rd.r] : null, rdN = ssRollNameCol(cols), rdT = rdRow ? ssRowReal(rdRow, rdN) : "", rdLong = !rdT || ssLongText(rdT);
+  useEffect(function () { if (rd && !rdRow) setRd(null); });
+  var rdEl = rdRow ? h(ReadCard, { T: T, title: rdLong ? String(f.title || "").trim() || "Row " + (rd.r + 1) : rdT, sub: rdLong ? "" : String(f.title || "").trim(), items: rdRow.map(function (v, c) { return { l: String(cols[c] || "").trim(), v: ssCellShow(v), c: c }; }).filter(function (x) { return String(x.v == null ? "" : x.v).trim() && (rdLong || x.c !== rdN); }),
+    onClose: function () { setRd(null); }, onEdit: function () { var a = rd; setRd(null); setTimeout(function () { setTypeAt({ r: a.r, c: a.c }); }, 60); } }) : null;
+  return h("div", { id: props.elId, className: props.hl ? "ss-jump" : undefined, style: { padding: "14px 2px 16px", borderBottom: "1px solid " + T.borderLight } }, cpEl, rdEl,
     h("div", { style: { display: "flex", alignItems: "center", gap: 8, marginBottom: 8, flexWrap: "wrap", justifyContent: "flex-end" } },
-      h("div", { style: { flex: ssRollAt(si, fi).length ? "1 1 calc(118px + 7 * var(--fa,0px))" : "1 1 0", minWidth: 0, overflowWrap: "anywhere" } }, h(EditableValue, { dk: "t:" + f.id, value: f.title == null ? "" : f.title, onChange: function (v) { updateField(si, fi, "title", v); }, T: T, placeholder: "Table", noTranslate: true, style: { fontSize: "calc(13px + var(--fa,0px))", fontWeight: 700, letterSpacing: 1, textTransform: "uppercase", color: T.accent, borderBottom: "none", fontFamily: "'Cinzel',Georgia,serif" } })),
+      h("div", { style: { flex: ssRollAt(si, fi).length ? "1 1 calc(118px + 7 * var(--fa,0px))" : "1 1 0", minWidth: 0, overflowWrap: "anywhere", pointerEvents: pe ? undefined : "none" } }, h(EditableValue, { dk: "t:" + f.id, value: f.title == null ? "" : f.title, onChange: function (v) { updateField(si, fi, "title", v); }, T: T, placeholder: "Table", noTranslate: true, style: { fontSize: "calc(13px + var(--fa,0px))", fontWeight: 700, letterSpacing: 1, textTransform: "uppercase", color: T.accent, borderBottom: "none", fontFamily: "'Cinzel',Georgia,serif" } })),
       h("div", { style: { flex: "none", display: "flex", alignItems: "center", gap: 8 } }, ssRollAt(si, fi).length ? h("button", { type: "button", onClick: function () { ssRollHere.go(si, fi); }, "aria-label": "Roll from " + (String(f.title || "").trim() || "this table"), className: "ss-press ss-rollbtn",
         style: { flex: "none", minHeight: 44, padding: "0 14px", display: "inline-flex", alignItems: "center", gap: 7, borderRadius: 12, border: "1px solid " + T.borderLight, background: T.accentFaint, color: T.accentBright || T.accent, fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: "calc(14px + var(--fa,0px))", cursor: "pointer" } }, SS_DIE_ICON, "Roll") : null,
       h(FieldMenu, { T: T, k: "t" + si + "_" + fi, menuKey: props.menuKey, setMenuKey: props.setMenuKey, onSetRoll: ssRollHere && rows.length ? function () { ssRollHere.set(si, fi); } : null, onEdit: function () { setEditing(true); }, onMoveUp: function () { moveField(si, fi, -1); }, onMoveDown: function () { moveField(si, fi, 1); }, onMoveToSection: (sectionsLen > 1 && setMoveItem) ? (function () { setMoveItem({ si: si, fi: fi }); }) : null, moveToLabel: "Move to section…", onDelete: function () { delField(si, fi); }, deleteLabel: "Delete table", canUp: props.canUp, canDown: props.canDown }))
     ),
     h("div", { style: { position: "relative" } },
       h("div", { ref: scRef, onScroll: recompute, "data-ss-table-scroll": "1", style: { overflowX: "auto", WebkitOverflowScrolling: "touch", border: "1px solid " + T.borderLight, borderRadius: 8, background: T.surface } },
-        h("table", { style: { borderCollapse: "collapse", width: "max-content", maxWidth: "none", tableLayout: "auto" } }, h("thead", null, h("tr", null, headCells)), h("tbody", null, bodyRows))
+        h("table", { style: { borderCollapse: "collapse", width: "max-content", maxWidth: "none", tableLayout: "auto" } }, h("thead", { style: pe ? undefined : { pointerEvents: "none" } }, h("tr", null, headCells)), h("tbody", null, bodyRows))
       ),
       fade.r ? h("div", { "aria-hidden": "true", style: Object.assign({}, fadeBase, { right: 1, borderRadius: "0 8px 8px 0", background: "linear-gradient(to right, rgba(0,0,0,0), " + T.surface + ")" }) }) : null,
       fade.l ? h("div", { "aria-hidden": "true", style: Object.assign({}, fadeBase, { left: 1, borderRadius: "8px 0 0 8px", background: "linear-gradient(to left, rgba(0,0,0,0), " + T.surface + ")" }) }) : null
     ),
     rows.length === 0 ? h("div", { style: { padding: "8px 2px", fontSize: "calc(12px + var(--fa,0px))", color: T.textMuted, fontStyle: "italic" } }, "Empty table") : null,
-    h("div", { className: "smx-twobtn", style: { display: "flex", gap: 8, marginTop: 8, flexWrap: "wrap" } },
+    pe && h("div", { className: "smx-twobtn", style: { display: "flex", gap: 8, marginTop: 8, flexWrap: "wrap" } },
       h("button", { onClick: addRow, className: "ss-press", style: ctrlBtn }, "+ Add row"),
       h("button", { onClick: addCol, className: "ss-press", style: ctrlBtn }, "+ Add column")
     ),
@@ -8690,6 +8730,7 @@ function V76Body(props) {
   var segs = v76Segments(fields);
   var bd = (kbScheme(T) === "light" ? (T.borderLight || T.border) : (T.border || T.borderLight)); /* T.border is all but invisible on paper/parchment */
   var mk = function (fi) { return "f" + si + "_" + fi; };
+  var pe = React.useContext(SsPageEdit);   /* v143 (K39) */
   /* v94 (S15): compact list state (per section, per visit) */
   var cpt = !!props.compact;
   var _op = React.useState({}), cOpen = _op[0], setCOpen = _op[1];
@@ -8722,7 +8763,7 @@ function V76Body(props) {
   var menu = function (fi, extra) {
     var rl = ssRollAt(si, fi);   /* v136 (K24) */
     return h(FieldMenu, { T: T, k: mk(fi), menuKey: props.menuKey, setMenuKey: props.setMenuKey,
-      onRoll: rl.length ? function () { ssRollHere.go(si, fi); } : null, rollLabel: rl.length ? ssRollWord(rl) : "", onSetRoll: ssRollHere ? function () { ssRollHere.set(si, fi); } : null,
+      onRoll: rl.length ? function () { ssRollHere.go(si, fi); } : null, rollLabel: rl.length ? ssRollWord(rl) : "", rollName: v76s((fields[fi] || {}).label).trim(), onSetRoll: ssRollHere ? function () { ssRollHere.set(si, fi); } : null,
       onEdit: function () { props.setEditField({ si: si, fi: fi }); },
       onMoveUp: function () { props.moveField(si, fi, -1); },
       onMoveDown: function () { props.moveField(si, fi, 1); },
@@ -8746,7 +8787,7 @@ function V76Body(props) {
   var tap = function (fi) { return function () { props.setEditField({ si: si, fi: fi, pad: pad(fi), key: sec.id + "/" + (fields[fi] || {}).id }); }; };
   /* v77: rows and long-text fields open Edit Field too; taps on the ⋮, the check marker or any
      other control inside the row keep doing their own thing. */
-  var tapRow = function (fi) { return function (e) { try { var t = e && e.target; if (t && t.closest && t.closest('button,a,input,textarea,select,[role="button"]')) return; } catch (_) {} props.setEditField({ si: si, fi: fi, pad: pad(fi), key: sec.id + "/" + (fields[fi] || {}).id }); }; };
+  var tapRow = function (fi) { return function (e) { try { var t = e && e.target; if (t && t.closest && t.closest('button,a,input,textarea,select,[role="button"]')) return; } catch (_) {} var rf = fields[fi]; if (!pe && rf && !pad(fi) && !v94Tick(rf.value) && ssLongText(rf.value) && !ssFieldKept(sec.id, rf.id)) { props.onRead(sec.id + "/" + rf.id); return; } props.setEditField({ si: si, fi: fi, pad: pad(fi), key: sec.id + "/" + (fields[fi] || {}).id }); }; };
   var out = [];
   segs.forEach(function (sg) {
     var gkey = "v76_" + sg.t + "_" + sg.a;
@@ -8794,7 +8835,7 @@ function V76Body(props) {
           /* The ⋮'s hit box is 48px wide and flush to the right edge, so the chip row
              reserves that column and centres the chip in what is left (measured, not
              assumed: see tests/results.txt "chip-hit"). */
-          sc.mod ? h("span", { style: { display: "block", boxSizing: "border-box", width: "100%", textAlign: "center", paddingRight: 48, marginTop: 8 } },
+          sc.mod ? h("span", { style: { display: "block", boxSizing: "border-box", width: "100%", textAlign: "center", paddingRight: pe ? 48 : 0, marginTop: 8 } },
             h("span", { className: "v76-num", style: { display: "inline-block", fontSize: "calc(13.5px + var(--fa,0px))",
               color: T.accentBright || T.accent, border: "1px solid " + T.borderLight, borderRadius: 999, padding: "2px 9px", background: T.accentFaint } }, sc.mod)) : null));
       })(q);
@@ -8840,21 +8881,21 @@ function V76Body(props) {
         h("div", { style: { maxWidth: "62ch" } }, val(pf, pfi, { fontSize: "calc(17px + var(--fa,0px))", fontWeight: 500, maxWidth: "62ch", whiteSpace: "pre-wrap", fontVariantNumeric: "normal" }))));
       return;
     }
-    var rows = [];
+    var rows = [], side = pe; for (var qs = sg.a; !side && qs < sg.b; qs++) if (ssRollAt(si, qs).length) side = true;   /* v143: room at the right only when something stands there */
     for (var q3 = sg.a; q3 < sg.b; q3++) (function (fi) {
       var f = fields[fi], sv = v76s(f.value), nm = v94Num(f), tk = nm ? null : v94Tick(f.value), cmx = (nm || tk) ? null : v96CurMaxOk(f);
       /* v96: every row is drawn with its value beside the label; v96FitRows (after layout, before paint) measures which
          values do not fit on one line there and moves every row under that heading to the under-the-label style
          (data-v96stk). No character count. A line break still always goes under the label (data-v96nl). */
       var nl = sv.indexOf("\n") >= 0, ctl = !!(nm || tk || cmx);
-      rows.push(h("div", { key: f.id, id: "fld-" + f.id, onClick: tapRow(fi), "data-v96nl": nl ? "1" : undefined, "data-v96ctl": ctl ? (tk ? "t" : "s") : undefined,
+      rows.push(h("div", { key: f.id, id: "fld-" + f.id, onClick: tapRow(fi), "data-noroll": !pe && side && !ssRollAt(si, fi).length ? "1" : undefined, "data-v96nl": nl ? "1" : undefined, "data-v96ctl": ctl ? (tk ? "t" : "s") : undefined,
         className: (props.hlField === f.id ? "ss-jump " : "") + "v76-row",
         /* v94 (P1-05): one wrapping line: label, then the value beside it or, when it does not fit, under it; the options button keeps the right 52 px */
         style: { position: "relative", display: "flex", flexWrap: "wrap", alignItems: "center",
           columnGap: 12, rowGap: 2, padding: "10px 0", minHeight: 44, borderBottom: "1px solid " + bd } },
-        h("span", { style: { flex: "0 1 auto", minWidth: 0, maxWidth: "calc(100% - 52px)", display: "flex", alignItems: "center", gap: 7 } },
+        h("span", { style: { flex: "0 1 auto", minWidth: 0, maxWidth: side ? "calc(100% - 52px)" : "100%", display: "flex", alignItems: "center", gap: 7 } },
           dot(f, fi), h("span", { style: { minWidth: 0, overflowWrap: "break-word" } }, lbl(f, fi))),
-        h("span", { className: "v76-num", style: { flex: "0 1 auto", minWidth: 0, maxWidth: "calc(100% - 52px)", marginLeft: "auto", marginRight: 52, textAlign: "right", overflowWrap: "anywhere",
+        h("span", { className: "v76-num", style: { flex: "0 1 auto", minWidth: 0, maxWidth: side ? "calc(100% - 52px)" : "100%", marginLeft: "auto", marginRight: side ? 52 : 0, textAlign: "right", overflowWrap: "anywhere",
               display: ctl ? "flex" : "block", alignItems: "center", justifyContent: "flex-end" } },
           /* v94 (S8, P3-5): one-tap tick box for checked/unchecked values; -/+ beside plain numbers. Both save through
              updateField (undo snapshot, saved, marked checked), the same path as an edit. */
@@ -8886,7 +8927,7 @@ function V76Body(props) {
      switches and page translation (class, lang) on the page root. Nothing they trigger can trigger them again, and a burst is capped. */
   /* r2: what the rows' layout depends on, for L5 (no measure when nothing changed) */
   var fitSt = React.useRef({ sig: null, T: null, rows: -1, t: 0, cur: "" }).current;
-  fitSt.cur = fields.map(function (f) { return f ? (f.id + "\u0001" + (f.type || "") + "\u0001" + v76s(f.label) + "\u0001" + v76s(f.value) + "\u0001" + (f.confidence === "low" ? "l" : "")) : ""; }).join("\u0002") + "\u0003" + (cAll ? 1 : 0) + Object.keys(cOpen).sort().join(",");
+  fitSt.cur = (pe ? "e" : "r") + fields.map(function (f) { return f ? (f.id + "\u0001" + (f.type || "") + "\u0001" + v76s(f.label) + "\u0001" + v76s(f.value) + "\u0001" + (f.confidence === "low" ? "l" : "")) : ""; }).join("\u0002") + "\u0003" + (cAll ? 1 : 0) + Object.keys(cOpen).sort().join(",");
   var fitNow = function () {
     var b = smxBodyRef.current; if (!b) return;
     var w = window.__v96Hold || 0, now = v97Now();   /* v97 (d) */
@@ -8911,7 +8952,7 @@ function V76Body(props) {
     return function () { clearTimeout(tl); clearTimeout(fitSt.t); try { ro && ro.disconnect(); } catch (_) {} try { mo && mo.disconnect(); } catch (_) {} try { fs && fs.removeEventListener("loadingdone", run); } catch (_) {} window.removeEventListener("orientationchange", run); window.removeEventListener("pageshow", run); };
   }, []);
   var smxDown = smxUseFieldDrag(smxBodyRef, fields, si, props.moveField);
-  return h("div", { ref: smxBodyRef, className: "v76-body smx-dnd-body", onPointerDown: smxDown, style: { display: "flex", flexDirection: "column", gap: 0 } }, out);
+  return h("div", { ref: smxBodyRef, className: "v76-body" + (pe ? " smx-dnd-body" : ""), onPointerDown: pe ? smxDown : undefined, style: { display: "flex", flexDirection: "column", gap: 0 } }, out);
 }
 
 function HeaderAwareBody({ T, sec, si, hlField, menuKey, setMenuKey, updateField, moveField, delField, delHeader, setEditField, setMoveItem, editKey, setEditKey, sectionsLen }) {
@@ -9335,7 +9376,7 @@ function SampleView({ T, onHome, onAddOwn, themeKey, setThemeKey, catBackRef }) 
   return E(React.Fragment, null,
     E("div", { style: { position: "sticky", top: 0, zIndex: 50, display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 10, padding: "calc(env(safe-area-inset-top,0px) + 8px) 12px 8px 16px", background: T.metalGrad, color: T.bg, boxShadow: "0 2px 12px rgba(0,0,0,0.35)" } },
       E("span", { className: "smx-pretty", style: { flex: "1000 1 calc(150px + 8 * var(--fa,0px))", fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: "calc(14px + var(--fa,0px))", lineHeight: 1.35 } }, onAddOwn ? "Sample character. Nothing is saved." : "Sample character."),
-      E("div", { style: { display: "flex", gap: 8, flex: "1 1 auto" } }, E("button", { onClick: onAddOwn, className: "ss-press", style: { flex: 1, minHeight: 44, minWidth: 92, padding: "8px 10px", borderRadius: 10, border: "1.5px solid " + T.bg, background: T.bg, color: T.accent, fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: "calc(13.5px + var(--fa,0px))", cursor: "pointer", whiteSpace: "nowrap" } },"Add mine"), E("button", { onClick: onHome, className: "ss-press", style: { flex: 1, minHeight: 44, minWidth: 92, padding: "8px 10px", borderRadius: 10, border: "1.5px solid " + T.bg, background: "rgba(255,255,255,0.18)", color: T.bg, fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: "calc(13.5px + var(--fa,0px))", cursor: "pointer", whiteSpace: "nowrap" } },"Done"))),
+      E("div", { style: { display: "flex", gap: 8, flex: "1 1 auto" } }, E("button", { onClick: onAddOwn, className: "ss-press", style: { flex: 1, minHeight: 44, minWidth: 92, padding: "8px 10px", borderRadius: 10, border: "1.5px solid " + T.bg, background: T.bg, color: T.accent, fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: "calc(13.5px + var(--fa,0px))", cursor: "pointer", whiteSpace: "nowrap" } },"Add mine"), E("button", { onClick: onHome, className: "ss-press", style: { flex: 1, minHeight: 44, minWidth: 92, padding: "8px 10px", borderRadius: 10, border: "1.5px solid " + T.bg, background: "rgba(255,255,255,0.18)", color: T.bg, fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: "calc(13.5px + var(--fa,0px))", cursor: "pointer", whiteSpace: "nowrap" } },"Home"))),
     E(SsBoundary, { key: "sample" + run, onFail: onHome }, E(CharacterScreen, {
       T: T, character: ssSampleChar(pics), isFallen: false, isSample: true, onBack: onHome, onSave: () => {}, onAddScan: null, onArchive: null, arrive: arrive, onArriveSeen: () => setArrive(null),
       samplePics: [["town", "Larkmoor at dusk"], ["map", "The map. Probably cursed."], ["page", "Page 1, after the coffee"]].filter(x => pics[x[0]]).map((x, i) => ({ id: "sp" + i, img: pics[x[0]], cap: x[1] })), onAddOwn: onAddOwn, onSampleAgain: pics.page && pics.wren && !ssStill() ? again : null,
@@ -9682,7 +9723,7 @@ function FirstLookCard({ T, onDone }) {
     role: "note", "aria-label": "Make it yours", className: "smx-pretty ss-firstlook",
     style: { position: "relative", zIndex: 1, width: "100%", maxWidth: 420, boxSizing: "border-box", margin: "0 auto 16px", padding: "16px 18px 12px", borderRadius: 14, border: "1.5px solid " + T.accent, background: T.cardGrad || ("linear-gradient(158deg," + T.surface + "," + T.accentFaint + ")"), boxShadow: T.cardShadow || "none", color: T.text, textAlign: "center" }
   }, /*#__PURE__*/React.createElement("div", { style: { fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: "calc(18px + var(--fa,0px))", lineHeight: 1.3, color: T.accent, letterSpacing: 0.3, margin: "0 0 6px" } }, "Make it yours"),
-    /*#__PURE__*/React.createElement("p", { style: { fontSize: "calc(16px + var(--fa,0px))", lineHeight: 1.5, color: T.text, margin: "0 0 10px" } }, "You can move, rename or edit almost anything: tap the ", /*#__PURE__*/React.createElement("b", { "aria-label": "three dots menu", style: { color: T.accent, fontWeight: 900, padding: "0 1px" } }, "\u22ee"), " on any section or field. Something missing? It may be in another group: try Search first."),
+    /*#__PURE__*/React.createElement("p", { style: { fontSize: "calc(16px + var(--fa,0px))", lineHeight: 1.5, color: T.text, margin: "0 0 10px" } }, "You can move, rename or edit almost anything: open a page, tap Edit, then the ", /*#__PURE__*/React.createElement("b", { "aria-label": "three dots menu", style: { color: T.accent, fontWeight: 900, padding: "0 1px" } }, "\u22ee"), " on any section or field. Something missing? It may be in another group: try Search first."),
     /*#__PURE__*/React.createElement("button", { onClick: onDone, className: "ss-press v94-onmetal", style: { minHeight: 44, minWidth: 140, padding: "10px 22px", borderRadius: 12, border: "none", background: T.metalGrad || T.accent, color: T.bg, fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: "calc(15px + var(--fa,0px))", letterSpacing: 0.4, cursor: "pointer", boxShadow: "0 3px 12px " + T.accentFaint } }, "Got it"));
 }
 /* v124 (K31): plurals, hyphens and one wrong letter (two in a long word). Only used when the exact search finds nothing. */
@@ -9788,6 +9829,20 @@ function CharacterScreen({
   const doneFirstLook = () => { ssFlDone(character && character.cid); setFirstLook(false); };
   const [undoStack, setUndoStack] = useState([]);
   const [verifyOnly, setVerifyOnly] = useState(false);
+  /* v143 (K39): off when a character opens; stays as it is while the character is open */
+  const [pageEdit, setPageEdit] = useState(() => !!window.__ssEditOpen), [readKey, setReadKey] = useState(null), keepAt = useRef(null);
+  const toggledAt = useRef(0);
+  const togglePageEdit = e => {   /* the button at the foot stays under the finger, though the page gets longer or shorter */
+    if (Date.now() - toggledAt.current < 400) return; toggledAt.current = Date.now(); buzz(12); setMenuKey(null);
+    const b = e.currentTarget; keepAt.current = b.getAttribute("data-pageedit") === "foot" ? { top: b.getBoundingClientRect().top } : null;
+    setPageEdit(v => !v);
+  };
+  const addStarts = si => {   /* the first entry of an empty section, added while reading: Edit goes on, and the section stays where it is */
+    if (Date.now() - toggledAt.current < 500) return false; if (pageEdit) return true;
+    toggledAt.current = Date.now(); const id = "sec-" + (data.sections[si] || {}).id, el = document.getElementById(id); keepAt.current = el ? { id: id, top: el.getBoundingClientRect().top } : null; setPageEdit(true); return true;
+  };
+  React.useLayoutEffect(() => { const k = keepAt.current; if (!k) return; const fix = () => { try { const el = k.id ? document.getElementById(k.id) : document.querySelector('[data-pageedit="foot"]'); if (!el) return; const d = el.getBoundingClientRect().top - k.top; if (Math.abs(d) < 1) return; let n = el.parentElement; while (n && n !== document.body && n !== document.documentElement) { const o = getComputedStyle(n).overflowY; if ((o === "auto" || o === "scroll") && n.scrollHeight > n.clientHeight) break; n = n.parentElement; } (n && n !== document.body ? n : document.scrollingElement || document.documentElement).scrollTop += d; } catch (_) {} }; fix(); const r = requestAnimationFrame(() => { fix(); keepAt.current = null; }); return () => cancelAnimationFrame(r); }, [pageEdit]);
+  const readAt = readKey ? ssRollKeyAt(data, readKey) : null; useEffect(() => { if (readKey && !readAt) setReadKey(null); });
   const [activeSec, setActiveSec] = useState(0);
   const [activeCat, setActiveCat] = useState(null);
   const [hlField, setHlField] = useState(null);
@@ -9817,8 +9872,8 @@ function CharacterScreen({
     if (msg) showToast(msg, true); };
   ssRollHere = { set: (si, fi) => { const s = data.sections[si], f = s && s.fields[fi]; if (f) setRollSet({ si: si, fi: fi, id: s.id + "/" + f.id }); },
     at: (si, fi) => { const s = data.sections[si], f = s && s.fields[fi]; return f ? _rollAll[si + "/" + fi] || [] : []; },
-    go: (si, fi) => { const s = data.sections[si], f = s && s.fields[fi]; if (!f) return; buzz(12); setMenuKey(null); setEditField(null); rollPos.current = { cat: activeCat, at: [window.scrollY || 0, swipeRef.current ? swipeRef.current.scrollTop : 0], back: false };
-      clearTimeout(window.__ssRollGo); const run = () => { ssdlPendingOpen = "mine"; setRollView({ sid: s.id, fid: f.id, at: si + "/" + fi, cat: activeCat, title: String(f.title || (f.type === "table" ? s.title : f.label) || "").trim() || "Roll" }); setActiveCat("__dice"); }; if (menuKey || editField) window.__ssRollGo = setTimeout(run, 160); else run(); /* the closing window gives its Back step back first */ } };
+    go: (si, fi) => { const s = data.sections[si], f = s && s.fields[fi]; if (!f) return; buzz(12); setMenuKey(null); setEditField(null); setReadKey(null); rollPos.current = { cat: activeCat, at: [window.scrollY || 0, swipeRef.current ? swipeRef.current.scrollTop : 0], back: false };
+      clearTimeout(window.__ssRollGo); const run = () => { ssdlPendingOpen = "mine"; setRollView({ sid: s.id, fid: f.id, at: si + "/" + fi, cat: activeCat, title: String(f.title || (f.type === "table" ? s.title : f.label) || "").trim() || "Roll" }); setActiveCat("__dice"); }; if (menuKey || editField || readKey) window.__ssRollGo = setTimeout(run, 160); else run(); /* the closing window gives its Back step back first */ } };
   useEffect(() => () => clearTimeout(window.__ssRollGo), []);
   useEffect(() => { if (rollView && activeCat !== "__dice") setRollView(null); }, [activeCat]);
   const _dieKey = "ss-dieok-" + (data.cid || ""), _dieAsk = !!rollView && !data.rollDie && !(function () { try { return localStorage.getItem(_dieKey); } catch (_) { return "1"; } })() && _rollOf(rollView.sid, rollView.fid).some(x => x.kind !== "dice");
@@ -10288,7 +10343,7 @@ function CharacterScreen({
       return n;
     });
   };
-  const addHeader = si => {
+  const addHeader = si => { if (!addStarts(si)) return;
     setData(p => {
       snap(p);
       const n = JSON.parse(JSON.stringify(p));
@@ -10296,7 +10351,7 @@ function CharacterScreen({
       return n;
     });
   };
-  const addField = si => {
+  const addField = si => { if (!addStarts(si)) return;   /* v143: not the second half of a double tap on Edit */
     setData(p => {
       snap(p);
       const n = JSON.parse(JSON.stringify(p));
@@ -10359,7 +10414,7 @@ function CharacterScreen({
       n.sections.push(ns);
       return n;
     });
-    setActiveCat(categorize(ns));
+    setActiveCat(categorize(ns)); setPageEdit(true);
     showToast("New section added. Tap its \u22ee to rename it");
   };
   const updateName = v => setData(p => {
@@ -10441,7 +10496,7 @@ function CharacterScreen({
       return n;
     });
     setAddGroup(false);
-    setActiveCat(key);
+    setActiveCat(key); setPageEdit(true);
     showToast('Group "' + nm + '" created. Open a section’s ⋮ to move it in', true);
   };
   const deleteCustomGroup = cat => {
@@ -10669,7 +10724,7 @@ function CharacterScreen({
       color: T.textSoft,
       lineHeight: 1.6
     }
-  }, /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", null, hb(T, "Double-check card"), ": Tap it if it appears, then \u2713 Looks right or \u270e Edit each flagged value. Your own pages show right there for up to 30 days, kept only on this device. If we couldn't read a value, Fill it in or Leave blank."), /*#__PURE__*/React.createElement("div", null, hb(T, "Search this character\u2026"), ": Find any field, value, note, table row or dice tool. Tap a result to jump there; Back returns to your results."), /*#__PURE__*/React.createElement("div", null, hb(T, "Group cards"), ": Tap Combat, Skills or any card to open it. Back returns; swipe to change groups."), /*#__PURE__*/React.createElement("div", null, hb(T, "Key numbers"), ": Up to four sit under the name. Tap one, type how much, then Take away, Add or Set to. Tap \u22ee beside them to choose which ones show, or to hide them."), /*#__PURE__*/React.createElement("div", null, hb(T, "Tap to edit"), ": Tap a number to open the number pad, or the small \u2212 and + to change it by one. Tap other fields to open their writing view. \u2713 Save keeps it; \u21b6 Undo steps back."), /*#__PURE__*/React.createElement("div", null, hb(T, "The \u22ee menu"), ": On any field, header, section or group: \u270e Edit, \u2191 Move up, \u2193 Move down. Edit renames titles."), /*#__PURE__*/React.createElement("div", null, hb(T, "Drag to reorder"), ": Press and hold a field or header, then drag it up or down within its section. Move up and Move down in the \u22ee menu still work."), /*#__PURE__*/React.createElement("div", null, hb(T, "Move or merge"), ": Fields use Move to section\u2026, sections Move to group\u2026, groups Merge into\u2026. Two sections with the same name can be joined. Delete always offers \u21b6 Undo."), /*#__PURE__*/React.createElement("div", null, hb(T, "Add fields and headers"), ": At a section's bottom, + Add Field or + Add Header (a titled divider)."), /*#__PURE__*/React.createElement("div", null, hb(T, "Add sections and groups"), ": On the character page, Add section adds a section and Add group makes your own group."), /*#__PURE__*/React.createElement("div", null, hb(T, "Tables"), ": Open a table's \u22ee \u2192 \u270e Edit, then + Add row or + Add column."), /*#__PURE__*/React.createElement("div", null, hb(T, "Portrait"), ": Tap Add a portrait, or Adjust/Replace Photo to drag, zoom or swap. \u2713 Done locks it."), /*#__PURE__*/React.createElement("div", null, hb(T, "Journal"), ": Keep session notes here. Add one after each game."), /*#__PURE__*/React.createElement("div", null, hb(T, "Photo Album"), ": + Add Photo keeps maps, minis and art. Needs a signed-in account; syncs across devices."), /*#__PURE__*/React.createElement("div", null, hb(T, "Dice Library & Calculator"), ": Rollers, cards, oracles, calculator. Tap one; \u2039 All Dice returns."), /*#__PURE__*/React.createElement("div", null, hb(T, "Add pages"), ": New pages arrive as fresh sections. Uses one Character Scan, up to 10 pages."), /*#__PURE__*/React.createElement("div", null, hb(T, "Export / Share"), ": \u2913 builds a polished PDF. Backup file saves a re-importable copy."), /*#__PURE__*/React.createElement("div", null, hb(T, "Retire"), ": On Home, tap ⋮ on a card, then Retire, to move a character to Fallen Heroes. Nothing is deleted; Restore brings it back."))), /*#__PURE__*/React.createElement("button", {
+  }, /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", null, hb(T, "Double-check card"), ": Tap it if it appears, then \u2713 Looks right or \u270e Edit each flagged value. Your own pages show right there for up to 30 days, kept only on this device. If we couldn't read a value, Fill it in or Leave blank."), /*#__PURE__*/React.createElement("div", null, hb(T, "Search this character\u2026"), ": Find any field, value, note, table row or dice tool. Tap a result to jump there; Back returns to your results."), /*#__PURE__*/React.createElement("div", null, hb(T, "Group cards"), ": Tap Combat, Skills or any card to open it. Back returns; swipe to change groups."), /*#__PURE__*/React.createElement("div", null, hb(T, "Key numbers"), ": Up to four sit under the name. Tap one, type how much, then Take away, Add or Set to. Tap \u22ee beside them to choose which ones show, or to hide them."), /*#__PURE__*/React.createElement("div", null, hb(T, "Tap to edit"), ": Tap a number to open the number pad, or the small \u2212 and + to change it by one. Tap other fields to open their writing view; long text opens as a page to read, with its own Edit button. \u2713 Save keeps it; \u21b6 Undo steps back."), /*#__PURE__*/React.createElement("div", null, hb(T, "Edit and Done"), ": Pages open for reading. Tap Edit, at the top or bottom of a page, to show the \u22ee menus and the Add boxes; tap Done to put them away. A small die beside an entry rolls it."), /*#__PURE__*/React.createElement("div", null, hb(T, "The \u22ee menu"), ": With Edit on, on any field, header, section or group: \u270e Edit, \u2191 Move up, \u2193 Move down. Edit renames titles."), /*#__PURE__*/React.createElement("div", null, hb(T, "Drag to reorder"), ": With Edit on, press and hold a field or header, then drag it up or down within its section. Move up and Move down in the \u22ee menu still work."), /*#__PURE__*/React.createElement("div", null, hb(T, "Move or merge"), ": Fields use Move to section\u2026, sections Move to group\u2026, groups Merge into\u2026. Two sections with the same name can be joined. Delete always offers \u21b6 Undo."), /*#__PURE__*/React.createElement("div", null, hb(T, "Add fields and headers"), ": With Edit on, at a section's bottom, + Add Field or + Add Header (a titled divider)."), /*#__PURE__*/React.createElement("div", null, hb(T, "Add sections and groups"), ": On the character page, Add section adds a section and Add group makes your own group."), /*#__PURE__*/React.createElement("div", null, hb(T, "Tables"), ": With Edit on, open a table's \u22ee \u2192 \u270e Edit, then + Add row or + Add column."), /*#__PURE__*/React.createElement("div", null, hb(T, "Portrait"), ": Tap Add a portrait, or Adjust/Replace Photo to drag, zoom or swap. \u2713 Done locks it."), /*#__PURE__*/React.createElement("div", null, hb(T, "Journal"), ": Keep session notes here. Add one after each game."), /*#__PURE__*/React.createElement("div", null, hb(T, "Photo Album"), ": + Add Photo keeps maps, minis and art. Needs a signed-in account; syncs across devices."), /*#__PURE__*/React.createElement("div", null, hb(T, "Dice Library & Calculator"), ": Rollers, cards, oracles, calculator. Tap one; \u2039 All Dice returns."), /*#__PURE__*/React.createElement("div", null, hb(T, "Add pages"), ": New pages arrive as fresh sections. Uses one Character Scan, up to 10 pages."), /*#__PURE__*/React.createElement("div", null, hb(T, "Export / Share"), ": \u2913 builds a polished PDF. Backup file saves a re-importable copy."), /*#__PURE__*/React.createElement("div", null, hb(T, "Retire"), ": On Home, tap ⋮ on a card, then Retire, to move a character to Fallen Heroes. Nothing is deleted; Restore brings it back."))), /*#__PURE__*/React.createElement("button", {
     onClick: () => setShowHelp(false),
     className: "ss-press",
     style: {
@@ -10919,7 +10974,8 @@ function CharacterScreen({
     T: T, title: "Rename group", initial: renameCat.current, onSave: name => renameCategory(renameCat.cat, name), onClose: () => setRenameCat(null)
   }), renameGroup && /*#__PURE__*/React.createElement(RenameModal, {
     T: T, title: "Rename item", initial: renameGroup.label, onSave: name => renameGroupLabel(renameGroup.si, renameGroup.label, name), onClose: () => setRenameGroup(null)
-  }), editField && editField.pad ? (padAt ? /*#__PURE__*/React.createElement(NumPad, {
+  }), readAt && !editField && /*#__PURE__*/React.createElement(ReadCard, { T: T, key: readKey, title: v76s(readAt.f.label).trim() || "Untitled", sub: v76s(readAt.s.title).trim(), items: [{ v: /^\s*unreadable\s*$/i.test(v76s(readAt.f.value)) ? "(couldn't read this)" : v76s(readAt.f.value).trim() }], roll: _rollFor(readAt.si, readAt.fi),
+    onClose: () => setReadKey(null), onEdit: () => { const a = readAt; setReadKey(null); setEditField({ si: a.si, fi: a.fi }); } }), editField && editField.pad ? (padAt ? /*#__PURE__*/React.createElement(NumPad, {
     key: editField.key, T: T, f: padAt.f, onClose: () => setEditField(null), onFull: () => setEditField({ si: padAt.si, fi: padAt.fi }), roll: _rollFor(padAt.si, padAt.fi), onSave: v => saveNumber(editField.key, v)
   }) : null) : editField && /*#__PURE__*/React.createElement(FieldEditModal, {
     T: T, data: data, si: editField.si, fi0: editField.fi, isHeader: !!editField.header, roll: editField.header ? null : _rollFor(editField.si, editField.fi), updateBoth: updateFieldBoth, moveField: moveField, moveToSection: (s, f) => setMoveItem({ si: s, fi: f }), onClose: () => setEditField(null)
@@ -11114,7 +11170,7 @@ function CharacterScreen({
     onDeleteCategory: delCategory,
     onRenameCategory: openRenameCategory,
     onMoveCategory: moveCategory,
-    onMergeCategory: openMergeCategory, onKeyNums: () => setPickNums(true), onPhotos: !isSample && photoN ? () => setPhotosOpen(true) : undefined, onAddOwn: isSample ? onAddOwn : undefined
+    onMergeCategory: openMergeCategory, pageEdit: pageEdit, onPageEdit: togglePageEdit, onKeyNums: () => setPickNums(true), onPhotos: !isSample && photoN ? () => setPhotosOpen(true) : undefined, onAddOwn: isSample ? onAddOwn : undefined
   }), activeCat === null && /*#__PURE__*/React.createElement("div", {
     className: "hub-foot", style: { width: "100%", margin: "4px auto 0", padding: "0 16px calc(env(safe-area-inset-bottom, 0px) + 56px)", boxSizing: "border-box", display: "flex", flexDirection: "column", gap: 10 }
   }, /*#__PURE__*/React.createElement("div", {
@@ -11161,7 +11217,7 @@ function CharacterScreen({
     body: "Tell us what the scan got wrong and we'll look into it. Email Will@DigiRuneStudios.com with the details below. Emailed notes may be read with help from an AI service (Anthropic). Please don't send passwords or payment details.",
     primary: "Email us", onPrimary: () => { try { const d = new Date(); const body = "Character: " + (data.name || "") + "\nGame: " + (data.system || "") + "\nApp build: " + (window.SS_BUILD || "") + "\nDate: " + d.toISOString().slice(0, 10) + "\nNote: emailed notes may be read with help from an AI service (Anthropic).\n\nWhat was wrong:\n"; window.open("mailto:Will@DigiRuneStudios.com?subject=" + encodeURIComponent("Sheetmancer scan problem") + "&body=" + encodeURIComponent(body), "_blank"); } catch (_) {} },
     secondary: "Close", onSecondary: () => setReportOpen(false), onBack: () => setReportOpen(false)
-  }, /*#__PURE__*/React.createElement("div", { style: { margin: "12px 0 0", padding: "10px 12px", borderRadius: 10, border: "1px dashed " + T.borderLight, textAlign: "left", fontSize: "calc(13.5px + var(--fa,0px))", lineHeight: 1.5, color: T.textSoft, userSelect: "text", WebkitUserSelect: "text" } }, "Send to: Will@DigiRuneStudios.com", /*#__PURE__*/React.createElement("br", null), "Character: " + (data.name || "") , /*#__PURE__*/React.createElement("br", null), "Game: " + (data.system || ""), /*#__PURE__*/React.createElement("br", null), "App build: " + (window.SS_BUILD || ""))), data.sections.map((sec, si) => {
+  }, /*#__PURE__*/React.createElement("div", { style: { margin: "12px 0 0", padding: "10px 12px", borderRadius: 10, border: "1px dashed " + T.borderLight, textAlign: "left", fontSize: "calc(13.5px + var(--fa,0px))", lineHeight: 1.5, color: T.textSoft, userSelect: "text", WebkitUserSelect: "text" } }, "Send to: Will@DigiRuneStudios.com", /*#__PURE__*/React.createElement("br", null), "Character: " + (data.name || "") , /*#__PURE__*/React.createElement("br", null), "Game: " + (data.system || ""), /*#__PURE__*/React.createElement("br", null), "App build: " + (window.SS_BUILD || ""))), /*#__PURE__*/React.createElement(SsPageEdit.Provider, { value: pageEdit }, data.sections.map((sec, si) => {
     if (activeCat === null || group.catOf[si] !== activeCat) return null;
     if (verifyOnly && !sec.fields.some(f => f.confidence === "low")) return /*#__PURE__*/React.createElement("div", {
       key: sec.id,
@@ -11394,7 +11450,7 @@ function CharacterScreen({
       onMoveUp: () => moveField(si, fi, -1), onMoveDown: () => moveField(si, fi, 1), onMoveToSection: data.sections.length > 1 ? (() => setMoveItem({ si: si, fi: fi })) : null,
       onDelete: () => delField(si, fi), canUp: fi > 0, canDown: fi < sec.fields.length - 1,
       style: { marginTop: 4 }
-    })))), sty === "__v76" && /*#__PURE__*/React.createElement(V76Body, { T: T, sec: sec, si: si, compact: ssCompactSec(sec, group.catOf[si]), hlField: hlField, menuKey: menuKey, setMenuKey: setMenuKey, updateField: updateField, moveField: moveField, delField: delField, delHeader: delHeader, setEditField: setEditField, setMoveItem: setMoveItem, editKey: editKey, setEditKey: setEditKey, sectionsLen: data.sections.length }), refillN[sec.id] > 0 && /*#__PURE__*/React.createElement("button", { onClick: () => setRefill(String(sec.id)), "data-refill": 1, className: "ss-press", style: { display: "block", width: "100%", minHeight: 48, marginTop: 14, padding: "8px 10px", borderRadius: 12, border: "1.5px solid " + T.accent, background: T.accentFaint, color: T.accentBright || T.accent, fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: "calc(14.5px + var(--fa,0px))", cursor: "pointer" } }, "Refill after a rest"), /*#__PURE__*/React.createElement("button", {
+    })))), sty === "__v76" && /*#__PURE__*/React.createElement(V76Body, { T: T, sec: sec, si: si, compact: ssCompactSec(sec, group.catOf[si]), hlField: hlField, menuKey: menuKey, setMenuKey: setMenuKey, updateField: updateField, moveField: moveField, delField: delField, delHeader: delHeader, setEditField: setEditField, setMoveItem: setMoveItem, onRead: setReadKey, editKey: editKey, setEditKey: setEditKey, sectionsLen: data.sections.length }), refillN[sec.id] > 0 && /*#__PURE__*/React.createElement("button", { onClick: () => setRefill(String(sec.id)), "data-refill": 1, className: "ss-press", style: { display: "block", width: "100%", minHeight: 48, marginTop: 14, padding: "8px 10px", borderRadius: 12, border: "1.5px solid " + T.accent, background: T.accentFaint, color: T.accentBright || T.accent, fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: "calc(14.5px + var(--fa,0px))", cursor: "pointer" } }, "Refill after a rest"), (pageEdit || !sec.fields.length) && /*#__PURE__*/React.createElement("button", {
       onClick: () => addField(si), "data-addfield": 1,
       style: {
         display: "flex",
@@ -11415,8 +11471,8 @@ function CharacterScreen({
         fontSize: "calc(14px + var(--fa,0px))",
         color: T.accentDim
       }
-    }, "+ Add Field")), /*#__PURE__*/React.createElement("button", { onClick: () => addHeader(si), style: { display: "flex", alignItems: "center", justifyContent: "center", gap: 6, minHeight: 44, padding: "10px", background: "none", border: "1px dashed " + T.borderLight, borderRadius: 8, cursor: "pointer", width: "100%", marginTop: 8 } }, /*#__PURE__*/React.createElement("span", { style: { fontSize: "calc(14px + var(--fa,0px))", color: T.accentDim } }, "+ Add Header")));
-  }), activeCat === "__dice" && /*#__PURE__*/React.createElement(DiceLibraryPage, { T: T, rolls: _rollsMsg, onRolls: (m, d) => { if (m === "keep") _rollKeep(); else if (m === "dieok") { try { localStorage.setItem(_dieKey, "1"); } catch (_) {} } else setRollsOpen({ m: m, d: d }); }, onScrollTop: function(){ var f=function(){ try { if (swipeRef.current) swipeRef.current.scrollTop = 0; } catch(e){} try { window.scrollTo(0,0); } catch(e){} }; f(); try { requestAnimationFrame(f); } catch(e){ setTimeout(f,0); } }, onSwipe: function(dir){ try { handleSwipeRef.current(dir); } catch(e){} } }), activeCat === "__album" && (isSample ? /*#__PURE__*/React.createElement(AlbumPage, { T: T, charId: "sample", signedIn: false, fixed: samplePics || [] }) : /*#__PURE__*/React.createElement(AlbumPage, { T: T, charId: charId, signedIn: signedIn })), activeCat === "journal" && /*#__PURE__*/React.createElement("div", {
+    }, "+ Add Field")), (pageEdit || !sec.fields.length) && /*#__PURE__*/React.createElement("button", { onClick: () => addHeader(si), style: { display: "flex", alignItems: "center", justifyContent: "center", gap: 6, minHeight: 44, padding: "10px", background: "none", border: "1px dashed " + T.borderLight, borderRadius: 8, cursor: "pointer", width: "100%", marginTop: 8 } }, /*#__PURE__*/React.createElement("span", { style: { fontSize: "calc(14px + var(--fa,0px))", color: T.accentDim } }, "+ Add Header")));
+  })), activeCat !== null && !verifyOnly && group.catOf.indexOf(activeCat) >= 0 && /*#__PURE__*/React.createElement("div", { className: "smx-pagefoot", style: { padding: "16px 10px 26px", clear: "both" } }, /*#__PURE__*/React.createElement(PageEditBtn, { T: T, on: pageEdit, onClick: togglePageEdit, wide: true })), activeCat === "__dice" && /*#__PURE__*/React.createElement(DiceLibraryPage, { T: T, rolls: _rollsMsg, onRolls: (m, d) => { if (m === "keep") _rollKeep(); else if (m === "dieok") { try { localStorage.setItem(_dieKey, "1"); } catch (_) {} } else setRollsOpen({ m: m, d: d }); }, onScrollTop: function(){ var f=function(){ try { if (swipeRef.current) swipeRef.current.scrollTop = 0; } catch(e){} try { window.scrollTo(0,0); } catch(e){} }; f(); try { requestAnimationFrame(f); } catch(e){ setTimeout(f,0); } }, onSwipe: function(dir){ try { handleSwipeRef.current(dir); } catch(e){} } }), activeCat === "__album" && (isSample ? /*#__PURE__*/React.createElement(AlbumPage, { T: T, charId: "sample", signedIn: false, fixed: samplePics || [] }) : /*#__PURE__*/React.createElement(AlbumPage, { T: T, charId: charId, signedIn: signedIn })), activeCat === "journal" && /*#__PURE__*/React.createElement("div", {
     className: "ss-jr",
     style: {
       padding: "24px 18px 40px",
