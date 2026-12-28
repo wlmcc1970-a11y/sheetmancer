@@ -3,7 +3,7 @@
 <head>
 <style>html{background:#0A0A0C}</style>
 <style>:root{--fb-accent:#8a6a2f;--fb-accent-ink:#ffffff}</style>
-<script>window.SS_BUILD='v140';window.DIGIRUNE_FEEDBACK={app:'Sheetmancer',version:'build '+window.SS_BUILD,endpoint:'https://digirune-feedback.will-6d6.workers.dev/report',siteKey:'0x4AAAAAAFW88K0K9FyRmEzA',fallbackEmail:'will@digirunestudios.com',aiNotice:'I understand my note may be read with help from an AI service (Anthropic).'};</script>
+<script>window.SS_BUILD='v141';window.DIGIRUNE_FEEDBACK={app:'Sheetmancer',version:'build '+window.SS_BUILD,endpoint:'https://digirune-feedback.will-6d6.workers.dev/report',siteKey:'0x4AAAAAAFW88K0K9FyRmEzA',fallbackEmail:'will@digirunestudios.com',aiNotice:'I understand my note may be read with help from an AI service (Anthropic).'};</script>
 <script src="digirune-feedback.js?v=89"></script>
 
 <!-- Sheetmancer (formerly SheetSnap) v1.1.0-chassis — DigiRune Studios. Self-contained PWA: precompiled React (no Babel/CDN), data-URI manifest + icons, offline service worker (sw-v1.js), install prompt, safe-area + back-button. Built 2026-06-06. -->
@@ -4359,6 +4359,9 @@ function BuyScansSheet({ T, onClose, onBought, reason }) {
   const [buying, setBuying] = useState(false);
   const [buyMsg, setBuyMsg] = useState(null);
   const ssBal = useSsBalance();
+  const msgRef = useRef(null); useEffect(() => { if (buyMsg && msgRef.current) try { msgRef.current.scrollIntoView({ block: 'nearest' }); } catch (_) {} }, [buyMsg]);   /* the result is always in view */
+  const [prices, setPrices] = useState(null);   /* v141 (K35): Google Play's own, or nothing */
+  useEffect(() => { let on = true; if (window.ssPurchaseAvailable && window.ssStorePrices) window.ssStorePrices().then(p => { if (on) setPrices(p); }); return () => { on = false; }; }, []);
   const grantBusy = useSsGrantBusy();
   const slotsLeft = (ssBal && typeof ssBal.remaining === "number" && !grantBusy) ? ssBal.remaining : null;   /* review r2 M-6 */
   /* v86 (P2-06): the sheet can always be closed. A purchase still in progress carries on and reports with a toast. */
@@ -4454,7 +4457,7 @@ function BuyScansSheet({ T, onClose, onBought, reason }) {
     style: { position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(0,0,0,0.7)", zIndex: 100600, display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }
   }, /*#__PURE__*/React.createElement("div", {
     onClick: e => e.stopPropagation(), role: "dialog", "aria-modal": "true", "aria-label": "Character Scans",
-    style: { background: T.surface, border: T.frame || `2px solid ${T.borderLight}`, borderRadius: 16, padding: "24px 22px", maxWidth: 360, width: "100%", boxShadow: `${T.surfaceShadow}, 0 0 30px ${T.accentFaint}`, textAlign: "center" }
+    style: { background: T.surface, border: T.frame || `2px solid ${T.borderLight}`, borderRadius: 16, padding: "24px 22px", maxWidth: 360, width: "100%", maxHeight: "100%", overflowY: "auto", boxSizing: "border-box", boxShadow: `${T.surfaceShadow}, 0 0 30px ${T.accentFaint}`, textAlign: "center" }
   }, /*#__PURE__*/React.createElement("div", {
     style: { fontSize: "calc(18px + var(--fa,0px))", fontWeight: 700, color: T.accent, fontFamily: "'Cinzel',Georgia,serif", marginBottom: 4 }
   }, "Character Scans"), reason && /*#__PURE__*/React.createElement("div", { className: "smx-pretty", style: { fontSize: "calc(14px + var(--fa,0px))", color: T.text, lineHeight: 1.5, margin: "2px 0 6px" } }, reason), /*#__PURE__*/React.createElement("div", {
@@ -4462,13 +4465,13 @@ function BuyScansSheet({ T, onClose, onBought, reason }) {
   }, slotsLeft == null ? /*#__PURE__*/React.createElement("span", { style: { fontSize: "calc(15px + var(--fa,0px))", color: T.textMuted, fontWeight: 400, fontFamily: "'EB Garamond',Georgia,serif" } }, "Checking your Character Scans\u2026") : /*#__PURE__*/React.createElement(React.Fragment, null, slotsLeft, /*#__PURE__*/React.createElement("span", { style: { fontSize: "calc(15px + var(--fa,0px))", color: T.textMuted, fontWeight: 400, fontFamily: "'EB Garamond',Georgia,serif" } }, slotsLeft === 1 ? " scan left" : " scans left"))), window.ssPurchaseAvailable ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("p", {
     className: "smx-pretty", style: { fontSize: "calc(14px + var(--fa,0px))", lineHeight: 1.6, color: T.textSoft, margin: "0 0 16px" }
   }, "Each new character, or Add pages on one you have, uses one Character Scan (up to 10 pages). Your purchase includes ", INCLUDED_SLOTS, ". Deleting a character doesn't give a scan back. You can buy more below anytime."), ["com.digirunestudios.sheetmancer.scan1", "com.digirunestudios.sheetmancer.scan5"].map(function (pid, ix) {
-    var pr = (window.ssProducts || {})[pid] || {};
-    return /*#__PURE__*/React.createElement("div", { key: pid, style: { marginBottom: 10 } }, /*#__PURE__*/React.createElement("button", { disabled: buying, onClick: () => doBuy(pid), className: "ss-press", style: pill }, "Buy " + (pr.scans || "") + (pr.scans === 1 ? " scan" : " scans")), ix === 1 && /*#__PURE__*/React.createElement("div", { style: { fontSize: "calc(12.5px + var(--fa,0px))", color: T.accent, marginTop: 4, fontFamily: "'Cinzel',Georgia,serif", letterSpacing: 0.4 } }, "Best value"));
+    var pr = (window.ssProducts || {})[pid] || {}, cost = prices && prices[pid];
+    return /*#__PURE__*/React.createElement("div", { key: pid, style: { marginBottom: 10 } }, /*#__PURE__*/React.createElement("button", { disabled: buying, onClick: () => doBuy(pid), className: "ss-press", style: cost ? Object.assign({}, pill, { display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "2px 10px" }) : pill }, "Buy " + (pr.scans || "") + (pr.scans === 1 ? " scan" : " scans"), cost && /*#__PURE__*/React.createElement("span", { "data-price": 1, translate: "no", className: "v76-num", style: { fontFamily: "'EB Garamond',Georgia,serif", fontSize: "calc(19px + var(--fa,0px))", letterSpacing: 0, whiteSpace: "nowrap", lineHeight: 1.1 } }, cost.text)), ix === 1 && (!cost || cost.each) && /*#__PURE__*/React.createElement("div", { style: { fontSize: "calc(12.5px + var(--fa,0px))", color: T.accent, marginTop: 4, fontFamily: "'Cinzel',Georgia,serif", letterSpacing: 0.4 } }, cost ? /*#__PURE__*/React.createElement("span", { style: { fontFamily: "'EB Garamond',Georgia,serif", fontWeight: 600, fontSize: "calc(15px + var(--fa,0px))", letterSpacing: 0, display: "block", textWrap: "balance" } }, "Best value: about ", /*#__PURE__*/React.createElement("span", { translate: "no", className: "v76-num", style: { whiteSpace: "nowrap" } }, cost.each), " a scan") : "Best value"));
   }), /*#__PURE__*/React.createElement("p", { className: "smx-pretty", style: { fontSize: "calc(13.5px + var(--fa,0px))", lineHeight: 1.5, color: T.textMuted, margin: "2px 0 10px" } },   /* v94 (S16, P1-09) */
-    (/PWAShell/.test(navigator.userAgent || "") ? "The App Store" : "Google Play") + " shows the price and asks you to confirm before anything is charged."), canRestore && /*#__PURE__*/React.createElement("button", {
+    (/PWAShell/.test(navigator.userAgent || "") ? "The App Store" : "Google Play") + (prices ? " shows the final price" : " shows the price") + " and asks you to confirm before anything is charged."), canRestore && /*#__PURE__*/React.createElement("button", {
     disabled: buying, onClick: doRestore, className: "ss-press",
     style: { display: "block", width: "100%", minHeight: 44, padding: "10px 12px", margin: "2px 0 10px", background: "transparent", border: "none", cursor: buying ? "default" : "pointer", fontFamily: "'EB Garamond',Georgia,serif", fontSize: "calc(14px + var(--fa,0px))", color: T.accent, textDecoration: "underline", textUnderlineOffset: 3 }
-  }, "Restore my included scans"), buyMsg && /*#__PURE__*/React.createElement("div", { role: "status", style: { fontSize: "calc(13.5px + var(--fa,0px))", lineHeight: 1.5, textWrap: "balance", color: buyMsg.ok ? (T.green || "#3a7d44") : (T.danger || "#a3402a"), margin: "4px 0 12px" } }, buyMsg.text), /*#__PURE__*/React.createElement("button", {
+  }, "Restore my included scans"), buyMsg && /*#__PURE__*/React.createElement("div", { role: "status", ref: msgRef, style: { fontSize: "calc(13.5px + var(--fa,0px))", lineHeight: 1.5, textWrap: "balance", color: buyMsg.ok ? (T.green || "#3a7d44") : (T.danger || "#a3402a"), margin: "4px 0 12px" } }, buyMsg.text), /*#__PURE__*/React.createElement("button", {
     onClick: close, className: "ss-press",
     style: { minHeight: 44, minWidth: 120, padding: "10px 24px", background: "transparent", border: `1.5px solid ${T.borderLight}`, borderRadius: 22, cursor: "pointer", whiteSpace: "nowrap", maxWidth: "100%", fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, color: T.textMuted, fontSize: "calc(14px + var(--fa,0px))", letterSpacing: 0.5 }
   }, buying ? (restoreBusy.current ? "Close" : "Close, still buying") : (buyMsg && buyMsg.ok ? "Done" : "Not now"))) : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("p", {
@@ -12643,8 +12646,8 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
   window.ssPurchaseAvailable = iosBuy || androidBuy;         /* React shows Buy buttons only when true */
   window.ssPurchasePlatform  = iosBuy ? 'apple' : (androidBuy ? 'android' : null);
   window.ssProducts = {
-    'com.digirunestudios.sheetmancer.scan1': { scans: 1, price: '$1.99', label: '1 Character Scan'  },
-    'com.digirunestudios.sheetmancer.scan5': { scans: 5, price: '$7.99', label: '5 Character Scans' }
+    'com.digirunestudios.sheetmancer.scan1': { scans: 1, label: '1 Character Scan'  },
+    'com.digirunestudios.sheetmancer.scan5': { scans: 5, label: '5 Character Scans' }
   };
 
   async function postJson(path, body){
@@ -12694,6 +12697,26 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
       return { ok:true, token: token, svc: svc };
     } catch (e) { return { ok:false, error: (e && e.name === 'AbortError') ? 'cancelled' : 'purchase-failed' }; }
   }
+
+  /* v141 (K35): the store's own price for this customer, asked each time the sheet opens and never kept. Nothing is ever guessed: unless Google
+     answers for every product, in one currency, this gives null and the buttons stay as they are. It never holds up or changes a purchase. */
+  window.ssStorePrices = async function(){
+    try {
+      if (!androidBuy || !window.__ssGDS) return null;
+      var ids = Object.keys(window.ssProducts), late = new Promise(function(r){ setTimeout(function(){ r(null); }, 15000); });
+      var list = await Promise.race([late, (async function(){ var svc = await window.__ssGDS('https://play.google.com/billing'); return svc && svc.getDetails ? await svc.getDetails(ids) : null; })()]);
+      var out = {}, cur = null;
+      for (var i = 0; i < ids.length; i++) {
+        var hit = (list || []).filter(function(d){ return d && d.itemId === ids[i]; })[0], p = hit && hit.price, v = p && /^\d+(\.\d+)?$/.test(String(p.value)) ? Number(p.value) : 0;
+        if (!(v > 0) || !/^[A-Z]{3}$/.test(String(p.currency)) || (cur && cur !== p.currency)) return null;
+        cur = p.currency; out[ids[i]] = v;
+      }
+      var say = function(v){ return new Intl.NumberFormat(navigator.language || undefined, { style: 'currency', currency: cur }).format(v); };
+      var one = out[ids[0]] / window.ssProducts[ids[0]].scans, res = {};
+      ids.forEach(function(id){ var n = window.ssProducts[id].scans, each = out[id] / n; res[id] = { text: say(out[id]), each: n > 1 && each < one && say(each) !== say(one) ? say(each) : '' }; });
+      return res;
+    } catch (_) { return null; }
+  };
 
   /* Buy one product end to end: native purchase -> server verify+grant -> { ok, budget }. */
   window.ssBuyScans = async function(productId){
