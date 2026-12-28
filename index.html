@@ -3,7 +3,7 @@
 <head>
 <style>html{background:#0A0A0C}</style>
 <style>:root{--fb-accent:#8a6a2f;--fb-accent-ink:#ffffff}</style>
-<script>window.SS_BUILD='v139';window.DIGIRUNE_FEEDBACK={app:'Sheetmancer',version:'build '+window.SS_BUILD,endpoint:'https://digirune-feedback.will-6d6.workers.dev/report',siteKey:'0x4AAAAAAFW88K0K9FyRmEzA',fallbackEmail:'will@digirunestudios.com',aiNotice:'I understand my note may be read with help from an AI service (Anthropic).'};</script>
+<script>window.SS_BUILD='v140';window.DIGIRUNE_FEEDBACK={app:'Sheetmancer',version:'build '+window.SS_BUILD,endpoint:'https://digirune-feedback.will-6d6.workers.dev/report',siteKey:'0x4AAAAAAFW88K0K9FyRmEzA',fallbackEmail:'will@digirunestudios.com',aiNotice:'I understand my note may be read with help from an AI service (Anthropic).'};</script>
 <script src="digirune-feedback.js?v=89"></script>
 
 <!-- Sheetmancer (formerly SheetSnap) v1.1.0-chassis — DigiRune Studios. Self-contained PWA: precompiled React (no Babel/CDN), data-URI manifest + icons, offline service worker (sw-v1.js), install prompt, safe-area + back-button. Built 2026-06-06. -->
@@ -144,8 +144,14 @@ body input,body textarea,body select,body [contenteditable="true"]{-webkit-user-
 .hub-col{box-sizing:border-box;width:min(760px,100% + 8px)!important;max-width:none!important;margin-left:0!important;margin-right:0!important}
 .hub-nav{max-width:792px;margin:0 auto;box-sizing:border-box;width:100%}
 .hub-acts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;margin-top:22px;grid-auto-rows:1fr}
-.hub-acts>button{display:flex;align-items:center;justify-content:center;min-height:52px;padding:8px 6px;border-radius:12px;cursor:pointer;font-family:'Cinzel',Georgia,serif;font-weight:700;font-size:calc(13.5px + var(--fc,0px));line-height:1.25;letter-spacing:.4px;text-align:center}
-.hub-acts>.hub-one{grid-column:1/-1}
+.hub-acts>button{display:flex;align-items:center;justify-content:flex-start;gap:10px;min-height:54px;padding:8px 8px 8px 14px;border-radius:12px;cursor:pointer;font-family:'Cinzel',Georgia,serif;font-weight:700;font-size:calc(13.5px + var(--fc,0px));line-height:1.25;letter-spacing:.4px;text-align:left}
+.hub-acts>.hub-one{grid-column:1/-1;justify-content:center}
+.hub-ic{flex:none;display:block}
+.hub-foot{max-width:792px}.hub-foot .hub-col{width:100%!important;margin:0!important}
+@media (max-width:399px){.hub-acts>button{gap:7px;padding:8px 2px 8px 10px;letter-spacing:.1px}}
+@media (max-width:379px){.hub-acts>button{gap:6px;padding-left:8px;letter-spacing:0;font-size:calc(12.6px + var(--fc,0px))}}
+@media (max-width:359px){.hub-ic{display:none}.hub-acts>button{justify-content:center;text-align:center;padding:8px 6px}}
+@media (max-width:430px){html[data-text] .hub-ic{display:none}html[data-text] .hub-acts>button{justify-content:center;text-align:center;padding:8px 6px}}
 .v76-prose span{max-width:62ch}
 
 
@@ -1122,6 +1128,7 @@ html[data-smx-theme="candlelit"] .v94-onmetal{text-shadow:0 0 1px rgba(255,240,1
   .ss-body[data-view="hub"]>*{grid-column:2}
   .ss-body[data-view="hub"]>.smx-page{grid-column:1;grid-row:1/9;max-width:none;padding-left:0!important;padding-right:0!important;box-sizing:border-box}
   .ss-body[data-view="hub"]>.hub-nav{padding:20px 0 8px!important;max-width:none}
+  .ss-body[data-view="hub"]>.hub-foot{padding-left:0!important;padding-right:0!important;max-width:none}
   .ss-body[data-view="hub"] .hub-col{width:100%!important}
   .ss-body[data-view="hub"] .v76-navgrid>.hub-cell{grid-column:span var(--c,4)}
   html:is([data-text="l"],[data-text="xl"]) .ss-body[data-view="hub"] .v76-navgrid>.hub-cell{grid-column:span var(--d,6)}
@@ -6664,6 +6671,10 @@ function CatIcon(props) {
     magic: [p("M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z")],
     inventory: [p("M4 7.5l8 4 8-4M12 11.5V21M4 7.5l8-4 8 4v9l-8 4-8-4z")],
     notes: [p("M6 3h9l4 4v14H6zM15 3v4h4")],
+    /* v140: the actions under the cards */
+    actNums: [p("M9.5 4L7.5 20M16.5 4l-2 16M4.5 9h16M3.5 15h16")], actSec: [p("M6 3h12v18H6zM12 9v6M9 12h6")],
+    actGrp: [p("M4.5 4.5h6v6h-6zM13.5 4.5h6v6h-6zM4.5 13.5h6v6h-6zM16.5 13.5v6M13.5 16.5h6")], actExp: [p("M12 15V3.5M7.5 8L12 3.5 16.5 8M4.5 13v7h15v-7")],
+    actBak: [p("M12 3.5V15M7.5 10.5L12 15l4.5-4.5M4.5 13v7h15v-7")], actPics: [p("M4 5h16v14H4zM4 16l4.5-4.5 4 4 2.5-2.5 5 5"), c(15.5, 9, 1.3)],
     journal: [p("M5 4h10a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM9 4v12")],
     other: [c(6, 7, 1.4), c(12, 7, 1.4), c(18, 7, 1.4), c(6, 12, 1.4), c(12, 12, 1.4), c(18, 12, 1.4), c(6, 17, 1.4), c(12, 17, 1.4), c(18, 17, 1.4)]
   };
@@ -7071,7 +7082,7 @@ function HubNav({
     const diceCard = { key: "__dice", label: "Dice Library & Calculator", members: [], fields: 0, low: false };
     const cards = cats.concat([albumCard, diceCard, journalCard]);
     const cell = i => { const a = hubRow(cards.length, 2, i); return { className: "hub-cell" + (a === 1 ? " hub-wide" : ""), style: { position: "relative", "--a": 2 / a, "--b": 12 / hubRow(cards.length, 4, i), "--c": 12 / hubRow(cards.length, 3, i), "--d": 12 / hubRow(cards.length, 2, i) } }; };
-    const act = (key, label, onClick, look, one) => /*#__PURE__*/React.createElement("button", { key: key, onClick: onClick, className: "ss-press" + (one ? " hub-one" : ""), style: look === "gold" ? { background: T.accent, color: T.bg, border: "1.5px solid " + T.accent } : look === "line" ? { background: T.accentFaint, color: T.accent, border: "1.5px solid " + T.accent } : { background: "none", color: T.textSoft, border: "1.5px solid " + T.borderLight } }, label);
+    const act = (key, icon, label, onClick, one) => /*#__PURE__*/React.createElement("button", { key: key, onClick: onClick, className: "ss-press" + (one ? " hub-one" : ""), style: { background: T.cardGrad || T.surface, color: T.text, border: "1px solid " + T.borderLight, boxShadow: T.cardShadow } }, /*#__PURE__*/React.createElement("span", { className: "hub-ic", "aria-hidden": "true" }, /*#__PURE__*/React.createElement(CatIcon, { name: icon, size: 21, color: T.accent })), /*#__PURE__*/React.createElement("span", null, label));
     return /*#__PURE__*/React.createElement("div", {
       className: "hub-nav",
       style: {
@@ -7176,9 +7187,9 @@ function HubNav({
         style: { position: "absolute", top: "50%", right: 4, transform: "translateY(-50%)" }
       }));
     })), /*#__PURE__*/React.createElement("div", { className: "hub-acts" },
-      act("nums", "Key numbers", onKeyNums, undefined, !onAddScan), onAddScan && act("scan", "+ Add pages", onAddScan, "line"),
-      act("sec", "+ Add Section", onAddSection), act("grp", "+ Add Group", onAddGroup),
-      act("exp", "Export / Share", onExport, onAddOwn ? undefined : "gold"), act("bak", "Backup file", onBackup), onPhotos && act("pics", "Page photos", onPhotos, undefined, true)));
+      act("nums", "actNums", "Key numbers", onKeyNums, !onAddScan), onAddScan && act("scan", "camera", "Add pages", onAddScan),
+      act("sec", "actSec", "Add section", onAddSection), act("grp", "actGrp", "Add group", onAddGroup),
+      act("exp", "actExp", "Export / Share", onExport), act("bak", "actBak", "Backup file", onBackup), onPhotos && act("pics", "actPics", "Page photos", onPhotos, true)));
   }
   const cur = cats.find(c => c.key === activeCat);
   const meta = CAT_META[activeCat] || {
@@ -7974,7 +7985,7 @@ function MoveModal({
     }
   }, subtitle), targets.length === 0 ? /*#__PURE__*/React.createElement("div", {
     style: { fontSize: "calc(14px + var(--fa,0px))", fontStyle: "italic", color: T.textMuted, padding: "6px 2px 14px" }
-  }, "No other group yet. Use + Add Group on the hub.") : targets.map(tg => /*#__PURE__*/React.createElement("button", {
+  }, "No other group yet. Use Add group on the character page.") : targets.map(tg => /*#__PURE__*/React.createElement("button", {
     key: String(tg.key),
     onClick: () => onPick(tg.key),
     className: "ss-press",
@@ -10773,7 +10784,7 @@ function CharacterScreen({
       color: T.textSoft,
       lineHeight: 1.6
     }
-  }, /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", null, hb(T, "Double-check card"), ": Tap it if it appears, then \u2713 Looks right or \u270e Edit each flagged value. Your own pages show right there for up to 30 days, kept only on this device. If we couldn't read a value, Fill it in or Leave blank."), /*#__PURE__*/React.createElement("div", null, hb(T, "Search this character\u2026"), ": Find any field, value, note, table row or dice tool. Tap a result to jump there; Back returns to your results."), /*#__PURE__*/React.createElement("div", null, hb(T, "Group cards"), ": Tap Combat, Skills or any card to open it. Back returns; swipe to change groups."), /*#__PURE__*/React.createElement("div", null, hb(T, "Key numbers"), ": Up to four sit under the name. Tap one, type how much, then Take away, Add or Set to. Tap \u22ee beside them to choose which ones show, or to hide them."), /*#__PURE__*/React.createElement("div", null, hb(T, "Tap to edit"), ": Tap a number to open the number pad, or the small \u2212 and + to change it by one. Tap other fields to open their writing view. \u2713 Save keeps it; \u21b6 Undo steps back."), /*#__PURE__*/React.createElement("div", null, hb(T, "The \u22ee menu"), ": On any field, header, section or group: \u270e Edit, \u2191 Move up, \u2193 Move down. Edit renames titles."), /*#__PURE__*/React.createElement("div", null, hb(T, "Drag to reorder"), ": Press and hold a field or header, then drag it up or down within its section. Move up and Move down in the \u22ee menu still work."), /*#__PURE__*/React.createElement("div", null, hb(T, "Move or merge"), ": Fields use Move to section\u2026, sections Move to group\u2026, groups Merge into\u2026. Two sections with the same name can be joined. Delete always offers \u21b6 Undo."), /*#__PURE__*/React.createElement("div", null, hb(T, "Add fields and headers"), ": At a section's bottom, + Add Field or + Add Header (a titled divider)."), /*#__PURE__*/React.createElement("div", null, hb(T, "Add sections and groups"), ": On the hub, + Add Section adds a section; + Add Group makes your own group."), /*#__PURE__*/React.createElement("div", null, hb(T, "Tables"), ": Open a table's \u22ee \u2192 \u270e Edit, then + Add row or + Add column."), /*#__PURE__*/React.createElement("div", null, hb(T, "Portrait"), ": Tap Add a portrait, or Adjust/Replace Photo to drag, zoom or swap. \u2713 Done locks it."), /*#__PURE__*/React.createElement("div", null, hb(T, "Journal"), ": Keep session notes here. Add one after each game."), /*#__PURE__*/React.createElement("div", null, hb(T, "Photo Album"), ": + Add Photo keeps maps, minis and art. Needs a signed-in account; syncs across devices."), /*#__PURE__*/React.createElement("div", null, hb(T, "Dice Library & Calculator"), ": Rollers, cards, oracles, calculator. Tap one; \u2039 All Dice returns."), /*#__PURE__*/React.createElement("div", null, hb(T, "+ Add pages"), ": New pages arrive as fresh sections. Uses one Character Scan, up to 10 pages."), /*#__PURE__*/React.createElement("div", null, hb(T, "Export / Share"), ": \u2913 builds a polished PDF. Backup file saves a re-importable copy."), /*#__PURE__*/React.createElement("div", null, hb(T, "Retire"), ": On Home, tap ⋮ on a card, then Retire, to move a character to Fallen Heroes. Nothing is deleted; Restore brings it back."))), /*#__PURE__*/React.createElement("button", {
+  }, /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", null, hb(T, "Double-check card"), ": Tap it if it appears, then \u2713 Looks right or \u270e Edit each flagged value. Your own pages show right there for up to 30 days, kept only on this device. If we couldn't read a value, Fill it in or Leave blank."), /*#__PURE__*/React.createElement("div", null, hb(T, "Search this character\u2026"), ": Find any field, value, note, table row or dice tool. Tap a result to jump there; Back returns to your results."), /*#__PURE__*/React.createElement("div", null, hb(T, "Group cards"), ": Tap Combat, Skills or any card to open it. Back returns; swipe to change groups."), /*#__PURE__*/React.createElement("div", null, hb(T, "Key numbers"), ": Up to four sit under the name. Tap one, type how much, then Take away, Add or Set to. Tap \u22ee beside them to choose which ones show, or to hide them."), /*#__PURE__*/React.createElement("div", null, hb(T, "Tap to edit"), ": Tap a number to open the number pad, or the small \u2212 and + to change it by one. Tap other fields to open their writing view. \u2713 Save keeps it; \u21b6 Undo steps back."), /*#__PURE__*/React.createElement("div", null, hb(T, "The \u22ee menu"), ": On any field, header, section or group: \u270e Edit, \u2191 Move up, \u2193 Move down. Edit renames titles."), /*#__PURE__*/React.createElement("div", null, hb(T, "Drag to reorder"), ": Press and hold a field or header, then drag it up or down within its section. Move up and Move down in the \u22ee menu still work."), /*#__PURE__*/React.createElement("div", null, hb(T, "Move or merge"), ": Fields use Move to section\u2026, sections Move to group\u2026, groups Merge into\u2026. Two sections with the same name can be joined. Delete always offers \u21b6 Undo."), /*#__PURE__*/React.createElement("div", null, hb(T, "Add fields and headers"), ": At a section's bottom, + Add Field or + Add Header (a titled divider)."), /*#__PURE__*/React.createElement("div", null, hb(T, "Add sections and groups"), ": On the character page, Add section adds a section and Add group makes your own group."), /*#__PURE__*/React.createElement("div", null, hb(T, "Tables"), ": Open a table's \u22ee \u2192 \u270e Edit, then + Add row or + Add column."), /*#__PURE__*/React.createElement("div", null, hb(T, "Portrait"), ": Tap Add a portrait, or Adjust/Replace Photo to drag, zoom or swap. \u2713 Done locks it."), /*#__PURE__*/React.createElement("div", null, hb(T, "Journal"), ": Keep session notes here. Add one after each game."), /*#__PURE__*/React.createElement("div", null, hb(T, "Photo Album"), ": + Add Photo keeps maps, minis and art. Needs a signed-in account; syncs across devices."), /*#__PURE__*/React.createElement("div", null, hb(T, "Dice Library & Calculator"), ": Rollers, cards, oracles, calculator. Tap one; \u2039 All Dice returns."), /*#__PURE__*/React.createElement("div", null, hb(T, "Add pages"), ": New pages arrive as fresh sections. Uses one Character Scan, up to 10 pages."), /*#__PURE__*/React.createElement("div", null, hb(T, "Export / Share"), ": \u2913 builds a polished PDF. Backup file saves a re-importable copy."), /*#__PURE__*/React.createElement("div", null, hb(T, "Retire"), ": On Home, tap ⋮ on a card, then Retire, to move a character to Fallen Heroes. Nothing is deleted; Restore brings it back."))), /*#__PURE__*/React.createElement("button", {
     onClick: () => setShowHelp(false),
     className: "ss-press",
     style: {
@@ -11220,14 +11231,14 @@ function CharacterScreen({
     onMoveCategory: moveCategory,
     onMergeCategory: openMergeCategory, onKeyNums: () => setPickNums(true), onPhotos: !isSample && photoN ? () => setPhotosOpen(true) : undefined, onAddOwn: isSample ? onAddOwn : undefined
   }), activeCat === null && /*#__PURE__*/React.createElement("div", {
-    style: { width: "100%", maxWidth: 340, margin: "4px auto 0", padding: "0 0 calc(env(safe-area-inset-bottom, 0px) + 56px)", boxSizing: "border-box", display: "flex", flexDirection: "column", gap: 10 }
+    className: "hub-foot", style: { width: "100%", margin: "4px auto 0", padding: "0 16px calc(env(safe-area-inset-bottom, 0px) + 56px)", boxSizing: "border-box", display: "flex", flexDirection: "column", gap: 10 }
   }, /*#__PURE__*/React.createElement("div", {
     className: "smx-balance",
     style: { textAlign: "center", fontSize: "calc(12.5px + var(--fa,0px))", color: T.textMuted, opacity: 0.8, marginTop: 2, padding: "0 12px", lineHeight: 1.45 }
   }, "Share or save a polished PDF, or back up this\u00a0character."), isSample && onAddOwn && /*#__PURE__*/React.createElement("div", { className: "smx-ownwrap", style: { width: "100%" } }, /*#__PURE__*/React.createElement("div", { className: "smx-own", style: { marginTop: 22, border: "1.5px solid " + T.accent, borderRadius: 14, background: T.cardGrad || T.surface, boxShadow: T.cardShadow, padding: "16px 14px 14px", textAlign: "center" } },
         /*#__PURE__*/React.createElement("div", { style: { fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: "calc(17px + var(--fa,0px))", lineHeight: 1.3, color: T.accent } }, "Your character next?"),
         /*#__PURE__*/React.createElement("div", { className: "smx-pretty", style: { fontSize: "calc(16px + var(--fa,0px))", lineHeight: 1.45, color: T.text, margin: "4px 0 12px" } }, "Photograph your own pages, handwritten or printed, then add your own picture. Any tabletop RPG."),
-        /*#__PURE__*/React.createElement("div", { style: { display: "flex", gap: 9 } }, onSampleAgain && /*#__PURE__*/React.createElement("button", { onClick: onSampleAgain, className: "ss-press", style: ssKnBtn(T, false) }, "Watch again"), /*#__PURE__*/React.createElement("button", { onClick: onAddOwn, className: "ss-press v94-onmetal", style: ssKnBtn(T, true) }, "Add mine")))), !isSample && lowConfCount === 0 && /*#__PURE__*/React.createElement("div", { style: { position: "relative", left: -4, margin: "0 auto", width: "min(332px, 100vw - 62px)" } }, /*#__PURE__*/React.createElement(ScanCheck, {
+        /*#__PURE__*/React.createElement("div", { style: { display: "flex", gap: 9 } }, onSampleAgain && /*#__PURE__*/React.createElement("button", { onClick: onSampleAgain, className: "ss-press", style: ssKnBtn(T, false) }, "Watch again"), /*#__PURE__*/React.createElement("button", { onClick: onAddOwn, className: "ss-press v94-onmetal", style: ssKnBtn(T, true) }, "Add mine")))), !isSample && lowConfCount === 0 && /*#__PURE__*/React.createElement("div", { style: { width: "100%" } }, /*#__PURE__*/React.createElement(ScanCheck, {
     T: T,
     low: lowConfCount,
     totalFields: totalFields,
