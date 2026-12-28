@@ -3,7 +3,7 @@
 <head>
 <style>html{background:#0A0A0C}</style>
 <style>:root{--fb-accent:#8a6a2f;--fb-accent-ink:#ffffff}</style>
-<script>window.SS_BUILD='v136';window.DIGIRUNE_FEEDBACK={app:'Sheetmancer',version:'build '+window.SS_BUILD,endpoint:'https://digirune-feedback.will-6d6.workers.dev/report',siteKey:'0x4AAAAAAFW88K0K9FyRmEzA',fallbackEmail:'will@digirunestudios.com',aiNotice:'I understand my note may be read with help from an AI service (Anthropic).'};</script>
+<script>window.SS_BUILD='v137';window.DIGIRUNE_FEEDBACK={app:'Sheetmancer',version:'build '+window.SS_BUILD,endpoint:'https://digirune-feedback.will-6d6.workers.dev/report',siteKey:'0x4AAAAAAFW88K0K9FyRmEzA',fallbackEmail:'will@digirunestudios.com',aiNotice:'I understand my note may be read with help from an AI service (Anthropic).'};</script>
 <script src="digirune-feedback.js?v=89"></script>
 
 <!-- Sheetmancer (formerly SheetSnap) v1.1.0-chassis — DigiRune Studios. Self-contained PWA: precompiled React (no Babel/CDN), data-URI manifest + icons, offline service worker (sw-v1.js), install prompt, safe-area + back-button. Built 2026-06-06. -->
@@ -2176,23 +2176,55 @@ var SS_ROLL_NOT = /\b(proficiency|prof|armou?r|ac|speed|movement|hit points?|hp|
 var SS_ROLL_CHK = /^(str|dex|con|int|wis|cha|strength|dexterity|constitution|intelligence|wisdom|charisma|initiative|init|perception|stealth|fortitude|fort|reflex|ref|will|strike|parry|dodge|melee|ranged|attack|to hit|.*\b(save|saves|saving throw|attack|check|initiative))\b/i;
 var SS_ROLL_SEC = /\b(abilit|attribute|stats?|statistic|saves?|saving|skills?|combat|attacks?|weapons?|checks?|initiative|maneuvers?|characteristic)/i;
 /* every roll this sheet plainly holds. die = what this game rolls for a check. Each: { k, n, a, b, kind: "attack" | "check" | "dice", sec } */
-var SS_ROLL_NTH = "⁣", ssRollBase = function (k) { return String(k).split(SS_ROLL_NTH)[0]; };   /* a mark nobody types: the 2nd row with one name */
+var ssRollBase = function (k) { return String(k).split(SS_ROLL_NTH)[0]; };   /* a mark nobody types: the 2nd row with one name */
 /* the die this game rolls for a check: what the player chose, else what the game is known for, else d20 */
 function ssRollDie(data) { if (data && data.rollDie) return data.rollDie; var g = String(data && data.system || ""); return /travell?er|apocalypse world|dungeon world|pbta|monster of the week|masks: a new|^\s*masks\s*$|stonetop/i.test(g) ? "2d6" : /gurps|hero system|^\s*champions\b(?!\s+of)/i.test(g) ? "3d6" : /cyberpunk|witcher/i.test(g) ? "d10" : "d20"; }
 /* v136: the rolls of the open character, for the pages that show it: { at(si, fi) -> rolls of that field, go(si, fi) } */
 var ssRollHere = null;
 function ssRollAt(si, fi) { try { return ssRollHere ? ssRollHere.at(si, fi) : []; } catch (_) { return []; } }
 function ssRollWord(xs) { return xs.length === 1 && !xs[0].b ? "Roll " + ssRollText(ssRollRead(xs[0].a), true).replace(/ /g, " ") : "Roll it"; }
-function ssRollFind(data, die) {
+/* v137: a roll the player set on an item, kept in the item itself so it moves with it: f.rolls = { "r:" + row name ("" for a value): "dice|damage|f" } or "off".
+   "=" as dice or damage: as the app reads it on the sheet. f: add the item's own number. One text per row, so two devices never mix halves of two choices. */
+function ssRollRowKey(n) { return String(n == null ? "" : n).toLowerCase().trim().slice(0, 60); }
+var SS_ROLL_NTH = "\u2063";   /* a mark nobody types: the 2nd row with one name */
+function ssRollNameCol(cols) { var i = (cols || []).findIndex(function (c) { return /^(name|weapon|attack|skill|save|saves|save vs|saving throw|spell|power|maneuver|manoeuvre|ability|item|action|move)s?$/.test(String(c || "").toLowerCase().trim()); }); return i < 0 ? 0 : i; }
+/* what a row is called: its name, or its first filled cell when the name is blank */
+function ssRollRowName(r, c) { var t = Array.isArray(r) ? String(r[c] == null ? "" : r[c]).trim() || String(r.find(function (x) { return String(x == null ? "" : x).trim(); }) || "").trim() : ""; return t; }
+function ssRollRowKeys(cols, rows) { var c = ssRollNameCol(cols), n = Object.create(null); return (Array.isArray(rows) ? rows : []).map(function (r) { var k = ssRollRowKey(ssRollRowName(r, c)); if (!k) return ""; n[k] = (n[k] || 0) + 1; return n[k] > 1 ? k + SS_ROLL_NTH + n[k] : k; }); }
+function ssRollNum(v) { var t = String(v == null ? "" : v).trim(), m = /^([+\-\u2212\u2013]?)\s?(\d{1,3})$/.exec(t) || /^\d{1,3}\s*[(\[]\s*([+\-\u2212\u2013])\s?(\d{1,2})\s*[)\]]$/.exec(t) || /^([+\-\u2212\u2013])\s?(\d{1,2})\s*[(\[]\s*\d{1,3}\s*[)\]]$/.exec(t); if (!m || +m[2] > 99) return null; return (m[1] && m[1] !== "+" ? -1 : 1) * +m[2]; }
+function ssRollPct(v, plain) { var m = /^(\d{1,3})\s*(%?)$/.exec(String(v == null ? "" : v).trim()); return m && (m[2] || plain) && +m[1] >= 1 && +m[1] < 200 ? +m[1] : null; }
+function ssRollSet(f) { var o = null, r = f && f.rolls; if (!r || typeof r !== "object" || Array.isArray(r)) return null; Object.keys(r).forEach(function (k) { var v = r[k]; if (k.slice(0, 2) !== "r:" || typeof v !== "string" || v.length > 140) return; var p = v.split("|"), x = null;
+    if (v === "off") x = { off: 1 }; else if (p.length === 3 && (p[0] === "=" || ssRollRead(p[0])) && (p[1] === "" || p[1] === "=" || ssRollRead(p[1]))) x = { a: p[0] === "=" ? "=" : ssRollRead(p[0]), b: p[1] === "=" ? "=" : p[1] ? ssRollRead(p[1]) : null, f: p[2] === "f" }; if (x) (o = o || Object.create(null))[k.slice(2)] = x; }); return o; }
+/* rows or headings changed: every roll stays with its own row. org[j] = where new row j was before */
+function ssRollRekey(f, cols, rows, org) { if (!f || !f.rolls || typeof f.rolls !== "object" || Array.isArray(f.rolls) || !Array.isArray(rows)) return; var was = ssRollRowKeys(f.columns, f.rows), now = ssRollRowKeys(cols, rows); if (!Array.isArray(org) || org.length !== rows.length) { if (rows.length < was.length) return; org = rows.map(function (x, i) { return i < was.length ? i : null; }); }
+  var out = {}; Object.keys(f.rolls).forEach(function (k) { var i = was.indexOf(k.slice(2)); if (i < 0) return; var j = org.indexOf(i); if (j >= 0 && now[j]) out["r:" + now[j]] = f.rolls[k]; }); if (Object.keys(out).length) f.rolls = out; else delete f.rolls; }
+var ssRollOne100 = function (a) { return !!a && !a.mod && a.pool.d100 === 1 && Object.keys(a.pool).length === 1; };
+/* the player's choices laid over what the app found */
+function ssRollMine(data, out) {
+  if (!(data && data.sections || []).some(function (s) { return (s.fields || []).some(function (f) { return f && f.rolls; }); })) return out;
+  var used = Object.create(null); out.forEach(function (x) { used[x.k] = 1; }); var gone = [], more = [];
+  data.sections.forEach(function (s, si) { (s.fields || []).forEach(function (f, fi) { var set = f && f.type !== "header" ? ssRollSet(f) : null; if (!set) return; var table = f.type === "table", keys = table ? ssRollRowKeys(f.columns, f.rows) : [""], nc = table ? ssRollNameCol(f.columns) : 0;
+    keys.forEach(function (key, ri) { var c = set[key]; if (!c || (table && !key)) return; var x = out.find(function (y) { return y.si === si && y.fi === fi && y.ri === ri; }); if (c.off) { if (x) gone.push(x); return; }
+      var a = c.a === "=" ? (x ? ssRollRead(x.a) : null) : { pool: c.a.pool, mod: c.a.mod }, b = c.b === "=" ? (x && x.b ? ssRollRead(x.b) : null) : c.b, num = !table && ssRollNum(f.value) != null ? ssRollNum(f.value) : x && x.num != null ? x.num : null; if (!a || (c.f && c.a !== "=" && num == null && x)) return; if (x) gone.push(x);
+      if (c.f && c.a !== "=" && num != null) a.mod += num; a.mod = Math.max(-99, Math.min(99, a.mod));
+      var st = String(s.title || "").trim() || "Section", nm = String(table ? ssRollRowName(f.rows[ri], nc) : f.label || "").replace(/\s+/g, " ").trim() || st, k = x ? x.k : s.id + "/" + f.id + (table ? "/" + key : ""); if (!x) { var k0 = k, i = 2; while (used[k]) k = k0 + SS_ROLL_NTH + (i++); used[k] = 1; }
+      more.push({ k: k, n: x ? x.n : nm.length > 40 ? nm.slice(0, 39).trim() + "\u2026" : nm, a: ssRollText(a), b: b ? ssRollText(b) : null, g: !b && ssRollOne100(a) ? (x && x.g) || ssRollPctOf(s, f, ri) || undefined : undefined, set: 1, num: x ? x.num : undefined, kind: b ? "attack" : a.pool.d20 ? "check" : "dice", sec: st, si: si, fi: fi, ri: ri }); }); }); });
+  return out.filter(function (x) { return gone.indexOf(x) < 0; }).concat(more).map(function (x, i) { return [x, i]; }).sort(function (p, q) { return p[0].si - q[0].si || p[0].fi - q[0].fi || p[0].ri - q[0].ri || p[1] - q[1]; }).map(function (p) { return p[0]; });
+}
+/* a percent the sheet shows for this item: written with %, or a plain number that can only be a skill */
+function ssRollPctOf(s, f, ri) { var v = f && f.value; if (f && f.type === "table") { var r = (f.rows || [])[ri], c = ssRollNameCol(f.columns), l = Array.isArray(r) ? r.filter(function (x, i) { return i !== c && ssRollPct(x, true) != null; }) : []; if (l.length !== 1) return null; v = l[0]; }
+  var p = ssRollPct(v, true); return p != null && (ssRollPct(v) != null || (p >= 20 && !SS_ROLL_NOT.test(String(f.label || ""))) || /skill|proficien|thie|rogue/i.test(String(s && s.title || "")) || (s && s.catKey === "skills")) ? p : null; }
+function ssRollFind(data, die) { return ssRollMine(data, ssRollAuto(data, die)); }
+function ssRollAuto(data, die) {
   var here = [0, 0], out = [], used = Object.create(null), chk = ssRollRead(die) || ssRollRead("d20");
-  var add = function (k, name, sec, hit, dice, atk, own) {   /* own = a check with its dice written out */
+  var add = function (k, name, sec, hit, dice, atk, own, g) {   /* own = a check with its dice written out */
     var n = String(name || "").replace(/\s+/g, " ").trim(); if (!n || !/[^\d\s+\-\u2212\u2013\u2014.,:;%()\/<>\u2265\u2264]/.test(n) && !(atk && dice.length) || /^\d+(st|nd|rd|th)$|^\d+\s*to\s*\d+$|^no\.?\s*of\b|\battacks?\s*\/|\/\s*(round|melee)/i.test(n) || out.length >= 400) return;   /* v136: "2-3" is a row of a chart, not a roll */
     if (n.length > 40) n = n.slice(0, 39).trim() + "\u2026";
     var ds = dice.slice(), a = own || null, b = null, at = a ? -1 : ds.findIndex(function (d) { return d.pool.d20; });
     if (at >= 0) a = ds.splice(at, 1)[0]; else if (!a && hit != null) a = { pool: chk.pool, mod: hit };
     var isChk = !!a; if (a) b = ds[0] || null; else a = ds[0] || null;
     if (!a) return; var key = k, i = 2; while (used[key]) key = k + SS_ROLL_NTH + (i++); used[key] = 1;
-    out.push({ k: key, n: n, a: ssRollText(a), b: b ? ssRollText(b) : null, kind: b ? "attack" : isChk ? (atk ? "attack" : "check") : "dice", sec: sec, si: here[0], fi: here[1] });
+    out.push({ k: key, n: n, a: ssRollText(a), b: b ? ssRollText(b) : null, kind: b ? "attack" : isChk ? (atk ? "attack" : "check") : "dice", sec: sec, si: here[0], fi: here[1], ri: here[2] || 0, num: own || dice.some(function (d) { return d.pool.d20; }) ? undefined : hit, g: g });
   };
   var one = function (v) { return /^\s*[+\-\u2212\u2013]?\s?\d{1,2}\s*$/.test(String(v == null ? "" : v)); }, signed = function (v) { return one(v) && /[+\-\u2212\u2013]/.test(v); };
   (data && data.sections || []).forEach(function (s, si) {
@@ -2202,18 +2234,24 @@ function ssRollFind(data, die) {
       if (f.type === "table") {
         var cols = (f.columns || []).map(function (c) { return String(c || "").toLowerCase().trim(); }), rows = f.rows || [];
         if (/\b(breakdown|advancement|levels?|slots?|armou?r)\b/i.test(String(f.title || "") + " " + st)) return;
-        var nm = cols.findIndex(function (c) { return /^(name|weapon|attack|skill|save|saves|save vs|saving throw|spell|power|maneuver|manoeuvre|ability|item|action|move)s?$/.test(c); }); if (nm < 0) nm = 0;
+        var nm = ssRollNameCol(cols);
         var free = function (i) { return i !== nm && i !== dm && !/%|dice|points?/.test(cols[i]); }, col = function (re, use) { return cols.findIndex(function (c, i) { return free(i) && re.test(c) && rows.some(function (r) { return use(r[i]); }); }); };
         var dm = -1; dm = cols.findIndex(function (c, i) { return i !== nm && /\b(dam|damage|dmg)\b/.test(c); });
-        var reads = function (v) { var p = ssRollPull(v); return p.hit != null || p.dice.length > 0; }, pct = cols.some(function (c) { return /%|percent/.test(c); }), sums = cols.some(function (c, i) { return i !== nm && rows.some(function (r) { return signed(r[i]); }); });
+        var reads = function (v) { var p = ssRollPull(v); return p.hit != null || p.dice.length > 0; }, pc = -1, pct = cols.some(function (c) { return /%|percent/.test(c); }), sums = cols.some(function (c, i) { return i !== nm && rows.some(function (r) { return signed(r[i]); }); });
+        if (dm < 0 && (/skill|proficien|thie|rogue/i.test(st + " " + (f.title || "")) || s.catKey === "skills")) {   /* v137: percent skills. The total if there is one, else the only column that can be the skill itself; else not sure, so nothing */
+          var pcs = cols.map(function (c, i) { return i; }).filter(function (i) { return i !== nm && rows.some(function (r) { return ssRollPct(r[i], /%|percent/.test(cols[i])); }); });
+          if (pct || (pcs.length && !sums)) { pct = true; var tc = cols.map(function (c, i) { return i; }).filter(function (i) { return i !== nm && /\b(total|current|final|rating)\b/.test(cols[i]); });
+            if (tc.length) pc = tc.length === 1 ? tc[0] : -1; else { pcs = pcs.filter(function (i) { return !/\bper\b|\/|lvl|level|bonus|base|increase|adj|race|racial|\bdex|armou?r|fail|crit|\bxp\b|exper|\bmods?\b|modif|misc|\+/.test(cols[i]); }); pc = pcs.length === 1 && !sums && !cols.some(function (c, i) { return i !== pcs[0] && /\b(score|value)\b/.test(c); }) ? pcs[0] : -1; } }
+        }
         var ht = pct ? -1 : col(/\bto[ -]?hit\b|\b(hit|atk|att|attack|strike)( bonus| mod(ifier)?)?$/, reads), tot = false;
         if (ht < 0 && !pct) { var plain = sums && /skill|sav|abilit|attribute|stat|check/i.test(st + " " + (f.title || "")) && !cols.some(function (c) { return /need|target|\bdc\b/.test(c); });
           ht = col(/^(?!.*(rank|dam|cost|weight|level|score)).*\btotal\b/, function (v) { var q = ssRollPull(v); return q.hit != null || q.dice.some(function (x) { return dm < 0 || x.pool.d20; }) || (plain && one(v)); }); tot = ht >= 0 && plain; }
         if (ht < 0 && !pct) { ht = col(/\b(bonus|mod|modifier|check|roll|save)\b/, reads);
           var last = ht >= 0 && /bonus|check|roll|save/.test(cols[ht]), nums = cols.filter(function (c, i) { return i !== nm && i !== dm && !/\bscore\b/.test(c) && !(last && /\branks?\b/.test(c)) && rows.some(function (r) { return dm >= 0 ? signed(r[i]) : one(r[i]); }); }).length; if (nums > 1) ht = -1; }   /* parts of a sum with no total: not sure */
-        rows.forEach(function (r) {
+        rows.forEach(function (r, ri) { here = [si, fi, ri];
           var h = ht >= 0 ? ssRollPull(r[ht]) : { hit: null, dice: [] }, d = dm >= 0 ? ssRollPull(r[dm]).dice : [], name = r[nm];
           if (!String(name || "").trim() || (typeof ssCellUnread === "function" && ssCellUnread(name)) || SS_ROLL_NOT.test(String(name))) return;
+          if (pc >= 0) { var pg = ssRollPct(r[pc], true); if (pg) add(s.id + "/" + f.id + "/" + ssRollRowKey(name), name, st, null, [ssRollRead("d100")], false, null, pg); return; }
           if (tot && h.hit == null && !h.dice.length && one(r[ht])) h = { hit: +r[ht], dice: [] };
           var own = h.dice.length && (dm >= 0 || h.dice[0].pool.d20) ? h.dice[0] : null;
           add(s.id + "/" + f.id + "/" + String(name).toLowerCase().trim().slice(0, 60), name, st, h.hit, own ? h.dice.slice(1).concat(d) : h.dice.concat(d), dm >= 0 || atkSec, own);
@@ -2221,6 +2259,7 @@ function ssRollFind(data, die) {
         return;
       }
       var v = String(f.value == null ? "" : f.value).trim(), lab = String(f.label || "").trim(); if (!v || v.length > 160 || !lab || SS_ROLL_NOT.test(lab)) return;
+      if (ssRollPct(v) != null) { if ((/skill|proficien|thie|rogue/i.test(st) || s.catKey === "skills") && !/bonus|fail|progress|discount|resist|per level|\bxp\b|exper|crit|chance|base|penalt|increase/i.test(lab)) add(s.id + "/" + f.id, lab, st, null, [ssRollRead("d100")], false, null, ssRollPct(v)); return; }
       var p = ssRollPull(v), flat = /^[+\-\u2212\u2013]\s?\d{1,2}$|^\d{1,2}\s*[(\[]\s*[+\-\u2212\u2013]\s?\d{1,2}\s*[)\]]$|^[+\-\u2212\u2013]\s?\d{1,2}\s*[(\[]\s*\d{1,2}\s*[)\]]$/.test(v);
       if (/\b(damage|dmg)\b/i.test(lab) && !p.dice.length) return;
       if (flat && !okSec && !SS_ROLL_CHK.test(lab)) return;
@@ -2256,7 +2295,7 @@ function ssRollsChanged(data) {
   var all = ssRollFind(data, ssRollDie(data)), kin = function (t) { var q = ssRollRead(t); return q ? Object.keys(q.pool).sort().join() : ""; }, seen = Object.create(null);
   all.forEach(function (x) { var b = ssRollBase(x.k); seen[b] = (seen[b] || 0) + 1; });
   return ssRollPair(rs, all).filter(function (p) { return !p.same && (p.x || ssRollSrc(data, p.r.k) > (seen[ssRollBase(p.r.k)] || 0)); })
-    .map(function (p) { var x = p.x; return { r: p.r, x: x && !(p.r.kb && !x.b) && (x.kind !== "dice" || kin(x.a) === kin(p.r.ka)) ? x : null }; });
+    .map(function (p) { var x = p.x; return { r: p.r, x: x && x.set ? x : x && !(p.r.kb && !x.b) && (x.kind !== "dice" || kin(x.a) === kin(p.r.ka)) ? x : null }; });
 }
 function ssSanitizeChar(c0, used, opts) {
   if (!c0 || typeof c0 !== "object" || Array.isArray(c0)) return null;
@@ -4099,7 +4138,7 @@ function ssMergeInto(n, pairs) {
       }
       if (named) {
         var twin = orig.filter(function (g) { return g && !isH(g) && used.indexOf(g) < 0 && fKey(g) === k && fSame(g, f); })[0];
-        if (twin) { used.push(twin); return; }                     /* this copy is already there */
+        if (twin) { used.push(twin); if (f.rolls && typeof f.rolls === "object") twin.rolls = Object.assign({}, f.rolls, twin.rolls); return; }                     /* this copy is already there */
         var last = -1;
         to.fields.forEach(function (g, gi) { if (g && !isH(g) && fKey(g) === k) last = gi; });
         if (last >= 0) { to.fields.splice(last + 1, 0, f); return; }
@@ -6738,6 +6777,57 @@ function MyRollsSheet({ T, data, start, onSave, onClose }) {
   }
   return E(SsSheet, { T: T, title: "My Rolls", size: low ? 760 : undefined, onClose: () => { if (mode === "edit") { const o = rolls.find(r => r.id === ed.id), t = r => r ? [r.n, ssRollText(ssRollRead(r.a), true), r.b ? ssRollText(ssRollRead(r.b), true) : ""].join("|") : "|" + (start.d ? ssRollText(start.d, true) : "") + "|"; if ([ed.n, ed.a, ed.b].join("|") !== t(o)) return; } mode === "edit" && !alone ? done() : onClose(); } }, kids);
 }
+/* v137 (Will): SET A ROLL. The player taps the dice together; nothing is typed. */
+function SetRollSheet({ T, data, at, onSave, onClose }) {
+  const E = React.createElement, fa = n => "calc(" + n + "px + var(--fa,0px))", sec = data.sections[at.si], f0 = sec && sec.fields[at.fi], f = f0 && sec.id + "/" + f0.id === at.id ? f0 : null, table = !!f && f.type === "table";
+  const gone = useRef(false); useEffect(() => { if (!f && !gone.current) { gone.current = true; onClose(); } });
+  const mineOf = list => list.filter(x => x.si === at.si && x.fi === at.fi), found = React.useMemo(() => mineOf(ssRollFind(data, ssRollDie(data))), [data]), autos = React.useMemo(() => mineOf(ssRollAuto(data, ssRollDie(data))), [data]), set = ssRollSet(f) || Object.create(null), keys = table ? ssRollRowKeys(f.columns, f.rows) : [""], c0 = table ? ssRollNameCol(f.columns) : 0;
+  const rowsOf = table ? keys.map((k, i) => ({ k: k, i: i, n: k ? ssRollRowName(f.rows[i], c0) : "" })).filter(r => r.k) : [], item = k => found.find(x => x.ri === keys.indexOf(k)) || null, auto = k => autos.find(x => x.ri === keys.indexOf(k)) || null;
+  const val = f && !table ? f.value : "", numOf = k => { const x = auto(k), v = table ? null : ssRollNum(val); return v != null ? v : x && x.num != null ? x.num : null; }, pctOf = k => { const x = auto(k); return (x && x.g) || ssRollPctOf(sec, f, keys.indexOf(k)); }, high = !table && /^\d+$/.test(String(val == null ? "" : val).trim()) && +val > 30;   /* a plain 62 is a percent skill, not a bonus */
+  const cp = r => r ? { pool: Object.assign({}, r.pool), mod: r.mod } : { pool: {}, mod: 0 };
+  /* eq: this part is still exactly what the app reads on the sheet, so it keeps following it */
+  const fromAuto = k => { const x = auto(k), num = numOf(k); if (!x) return null; const a = cp(ssRollRead(x.a)), fol = num != null && a.mod === num && !x.g; if (fol) a.mod = 0; a.eq = true; const b = cp(x.b ? ssRollRead(x.b) : null); b.eq = true; return { k: k, a: a, b: b, f: fol, w: "a" }; };
+  const begin = k => { const s = set[k], z = fromAuto(k), num = numOf(k); if (s && !s.off) { const e = { k: k, a: s.a === "=" ? (z ? z.a : cp(null)) : cp(s.a), b: s.b === "=" ? (z ? z.b : cp(null)) : cp(s.b), f: s.a === "=" ? !!z && z.f : s.f, w: "a" }; return e; } if (z) return z;
+    return { k: k, a: pctOf(k) != null && (high || /%/.test(String(val))) ? cp(ssRollRead("d100")) : num != null ? cp(ssRollRead(ssRollDie(data))) : cp(null), b: cp(null), f: num != null && !high, w: "a" }; };
+  const [ed, setEd] = useState(() => table || !f ? null : begin("")), [low, setLow] = useState(() => window.innerHeight < 520 && window.innerWidth > 560);
+  useEffect(() => { const r = () => setLow(window.innerHeight < 520 && window.innerWidth > 560); window.addEventListener("resize", r); return () => window.removeEventListener("resize", r); }, []);
+  useSsBack(table && !!ed, () => setEd(null));
+  const bodyRef = useRef(null); useEffect(() => { try { bodyRef.current.scrollTop = 0; } catch (_) {} }, [!!ed]);
+  if (!f) return null;
+  const num = ed ? numOf(ed.k) : null, pct = ed ? pctOf(ed.k) : null, clamp = m => Math.max(-99, Math.min(99, m)), cnt = r => Object.keys(r.pool).reduce((n, k) => n + r.pool[k], 0), full = (r, fol) => cnt(r) ? ssRollText({ pool: r.pool, mod: clamp(r.mod + (fol && num != null ? num : 0)) }, true) : "";
+  const sub = { textAlign: "center", fontSize: fa(15.5), lineHeight: 1.45, color: T.textSoft || T.text, marginTop: 4 };
+  const head = (t, s) => E("div", { key: "h", style: { padding: low ? "10px 18px 8px" : "16px 18px 12px", borderBottom: "1px solid " + T.borderLight } }, E("div", { style: { textAlign: "center", fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: fa(18), color: T.accent, overflowWrap: "anywhere" } }, t), s && !low && E("div", { className: "smx-balance", style: sub }, s));
+  const btn = (label, fn, gold, off) => E("button", { key: label, onClick: off ? undefined : fn, "aria-disabled": off ? "true" : undefined, className: "ss-press" + (gold ? " v94-onmetal" : ""), style: Object.assign(ssKnBtn(T, !!gold), { minHeight: gold ? 50 : 46 }, off ? { opacity: 0.5 } : null) }, label);
+  const foot = (a, b) => E("div", { key: "f", style: { padding: low ? "8px 18px 10px" : "12px 18px 16px", borderTop: "1px solid " + T.borderLight, display: "flex", flexDirection: low ? "row" : "column", gap: 8 } }, a && E("div", { style: { display: "flex", flex: low ? "1 1 0" : undefined } }, a), E("div", { style: { display: "flex", gap: 8, flex: low ? (b.filter(Boolean).length > 1 ? "2 1 0" : "1 1 0") : undefined } }, b));
+  let kids;
+  if (!ed) kids = [head("Set a roll", "Which row is it for?"),
+    E("div", { key: "b", ref: bodyRef, style: { flex: 1, minHeight: 80, overflowY: "auto", overscrollBehavior: "contain", padding: "0 18px 12px" } }, rowsOf.length ? rowsOf.map(r => { const x = item(r.k); return E("button", { key: r.i, onClick: () => { buzz(8); setEd(begin(r.k)); }, style: { display: "flex", alignItems: "center", gap: 12, width: "100%", minHeight: 52, padding: "6px 2px", background: "none", border: "none", borderBottom: "1px solid " + T.accentFaint, color: T.text, fontFamily: "'EB Garamond',Georgia,serif", fontSize: fa(17), textAlign: "left", cursor: "pointer" } },
+      E("span", { style: { flex: "1 1 0", minWidth: 0, overflowWrap: "anywhere", lineHeight: 1.25 } }, r.n), E("span", { style: { flex: "0 1 auto", maxWidth: "56%", textAlign: "right", lineHeight: 1.25, fontWeight: x ? 700 : 400, color: x ? T.text : T.textSoft || T.text } }, (x ? ssRollLine(x) : "No roll yet").split(",  ").map((p, i) => E("span", { key: i, style: { display: "block", whiteSpace: "nowrap" } }, p))), E("span", { "aria-hidden": "true", style: { flex: "none", color: T.accent, fontSize: 20, lineHeight: 1 } }, "\u203a")); })
+      : E("div", { className: "smx-balance", style: Object.assign({}, sub, { padding: "26px 0" }) }, "Give a row a name first, then set its roll.")), foot(null, [btn("Done", onClose, true)])];
+  else {
+    const name = table ? (rowsOf.find(r => r.k === ed.k) || { n: "" }).n : String(f.label || "").trim() || "This item", cur = ed[ed.w], n = cnt(cur), x = item(ed.k), s = set[ed.k], plain100 = ssRollOne100(ed.a) && !cnt(ed.b) && !(ed.f && num != null);
+    const put = q => { buzz(8); const e = Object.assign({}, ed, { [ed.w]: q }); if (ed.w === "a" && ssRollOne100(q)) e.f = false; setEd(e); }, die = d => () => { if (n >= 20) return; const p = Object.assign({}, cur.pool); p[d] = (p[d] || 0) + 1; put({ pool: p, mod: cur.mod }); }, step = d => () => { const m = Math.max(-99, Math.min(99, cur.mod + d)); put({ pool: cur.pool, mod: m }); };
+    const box = (w, label, text, none) => E("button", { key: w, onClick: () => { buzz(8); setEd(Object.assign({}, ed, { w: w })); }, "aria-pressed": ed.w === w, className: "ss-press", style: { flex: "1 1 0", minWidth: 0, minHeight: 68, padding: "6px 8px", borderRadius: 12, border: ed.w === w ? "2px solid " + T.accent : "1px solid " + T.borderLight, background: ed.w === w ? T.accentFaint : "none", color: T.text, cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 3, fontFamily: "'EB Garamond',Georgia,serif" } },
+      E("span", { style: { fontSize: fa(14.5), color: T.textSoft || T.text } }, label), E("span", { style: { fontSize: fa(19), fontWeight: text ? 700 : 400, lineHeight: 1.2, overflowWrap: "anywhere", textAlign: "center" } }, text || none));
+    const db = d => E("button", { key: d, onClick: die(d), "aria-label": "Add a " + d, className: "ss-press", style: { minHeight: low ? 44 : 50, padding: 0, borderRadius: 12, border: "1px solid " + T.borderLight, background: T.cardGrad || T.accentFaint, color: T.text, fontFamily: "'EB Garamond',Georgia,serif", fontWeight: 700, fontSize: "calc(18px + var(--fc,0px))", cursor: "pointer" } }, d);
+    const fol = ed.w === "a" && num != null, tot = cur.mod, sb = (d, l) => E("button", { onClick: step(d), "aria-label": l, className: "ss-press", style: { flex: "none", width: 56, minHeight: 46, borderRadius: 12, border: "1px solid " + T.borderLight, background: "none", color: T.text, fontSize: 24, lineHeight: 1, fontWeight: 700, cursor: "pointer" } }, d < 0 ? "\u2212" : "+");
+    const signed = v => (v < 0 ? "\u2212" : "+") + Math.abs(v);
+    kids = [head(name, "Tap the dice you roll for this."),
+      E("div", { key: "b", ref: bodyRef, style: { flex: 1, minHeight: 80, overflowY: "auto", overscrollBehavior: "contain", padding: low ? "10px 18px" : "14px 18px", display: low ? "flex" : "block", gap: 16 } },
+        E("div", { style: { flex: "1 1 0", minWidth: 0 } }, E("div", { role: "group", "aria-label": "Which roll", style: { display: "flex", gap: 8 } }, box("a", cnt(ed.b) ? "To hit" : "Roll", full(ed.a, ed.f), "Tap dice"), box("b", "Damage", full(ed.b, false), "None")),
+          pct != null && plain100 && E("div", { className: "smx-balance", style: Object.assign({}, sub, { marginTop: 10 }) }, "You'll see your " + pct + "% beside the roll."),
+          auto(ed.k) && cnt(ed.a) > 0 && !ed.a.eq && !(ed.f && num != null) && !plain100 && E("div", { className: "smx-balance", style: Object.assign({}, sub, { marginTop: 10 }) }, "This stays as you set it, even if your sheet changes."),
+          fol && E("button", { role: "checkbox", "aria-checked": ed.f ? "true" : "false", onClick: () => { buzz(8); setEd(Object.assign({}, ed, { f: !ed.f, a: { pool: ed.a.pool, mod: ed.a.mod } })); }, style: { display: "flex", alignItems: "center", gap: 12, width: "100%", minHeight: 48, marginTop: 10, padding: "4px 2px", background: "none", border: "none", color: T.text, fontFamily: "'EB Garamond',Georgia,serif", fontSize: fa(16.5), lineHeight: 1.3, textAlign: "left", cursor: "pointer" } },
+            E("span", { "aria-hidden": "true", style: { width: 26, height: 26, flex: "none", borderRadius: 7, boxSizing: "border-box", border: "2px solid " + T.accent, background: ed.f ? T.accent : "transparent", color: T.bg, display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700, fontSize: 17, lineHeight: 1 } }, ed.f ? "\u2713" : ""), E("span", { className: "smx-balance" }, "Add the " + signed(num) + " on your sheet and keep it up to date"))),
+        E("div", { style: { flex: "1 1 0", minWidth: 0 } }, E("div", { role: "group", "aria-label": "Dice", style: { display: "grid", gridTemplateColumns: "repeat(4,minmax(0,1fr))", gap: 8, marginTop: low ? 0 : 12 } }, ["d4", "d6", "d8", "d10", "d12", "d20", "d100"].map(db), E("button", { key: "clear", onClick: () => put({ pool: {}, mod: 0 }), className: "ss-press", style: { minHeight: low ? 44 : 50, padding: 0, borderRadius: 12, border: "1px solid " + T.borderLight, background: "none", color: T.textSoft || T.text, fontFamily: "'EB Garamond',Georgia,serif", fontWeight: 600, fontSize: "calc(16px + var(--fc,0px))", cursor: "pointer" } }, "Clear")),
+          E("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginTop: 10 } }, sb(-1, "Take one off the bonus"), E("span", { role: "status", style: { flex: 1, textAlign: "center", fontSize: fa(16.5), color: T.text } }, tot ? "Bonus " + signed(tot) : fol && ed.f ? "No extra" : "No bonus"), sb(1, "Add one to the bonus")))),
+      foot(btn("Save", () => { const z = auto(ed.k), only = !cnt(ed.a) && cnt(ed.b), a = only ? ed.b : ed.a, b = only ? null : cnt(ed.b) ? ed.b : null, leave = () => { if (table) setEd(null); else onClose(); };
+          if (z && !only && a.eq && ed.b.eq) { onSave(ed.k, null, s ? "The app picks this roll again" : null); leave(); return; }   /* nothing changed: it keeps following the sheet */
+          onSave(ed.k, (a.eq && !only ? "=" : ssRollText({ pool: a.pool, mod: a.mod })) + "|" + (b ? (b.eq ? "=" : ssRollText(b)) : "") + "|" + (!only && ed.f && num != null && !a.eq ? "f" : ""), "Roll set"); leave(); }, true, !cnt(ed.a) && !cnt(ed.b)),
+        [s ? btn(auto(ed.k) ? "Let the app pick" : "Remove roll", () => { onSave(ed.k, null, auto(ed.k) ? "The app picks this roll again" : "Roll removed"); if (table) setEd(null); else onClose(); }) : x ? btn("No roll here", () => { onSave(ed.k, "off", "No roll there now"); if (table) setEd(null); else onClose(); }) : null, btn("Cancel", () => table ? setEd(null) : onClose())])];
+  }
+  return E(SsSheet, { T: T, title: "Set a roll", size: low ? 760 : 400, onClose: onClose }, kids);
+}
 function KeyNumPicker({ T, data, onSave, onClose }) {
   const all = ssKnAll(data), auto = ssKeyNums(data).map(ssKnKey), [ids, setIds] = useState(auto), [q, setQ] = useState("");
   const low = v => String(v || "").toLowerCase(), show = all.filter(x => ids.indexOf(ssKnKey(x)) >= 0 || !q.trim() || low(x.f.label + " " + x.s.title).includes(low(q).trim())), full = ids.length >= SS_KN_MAX;
@@ -7471,6 +7561,7 @@ function FieldMenu({
   setMenuKey,
   onRoll,
   rollLabel,
+  onSetRoll,
   onEdit,
   onMoveUp,
   onMoveDown,
@@ -7502,7 +7593,7 @@ function FieldMenu({
     const vw = window.innerWidth || 360,
       vh = window.innerHeight || 640;
     const left = Math.max(8, Math.min(r.right - W, vw - W - 8));
-    const top = Math.max(8, Math.min(r.bottom + 4, vh - (onJoin ? 280 : 236) - (onRoll ? 44 : 0)));   /* v94: five 44 px items */
+    const top = Math.max(8, Math.min(r.bottom + 4, vh - (onJoin ? 280 : 236) - (onRoll ? 44 : 0) - (onSetRoll ? 44 : 0)));   /* v94: five 44 px items */
     setPos({
       top,
       left
@@ -7598,11 +7689,14 @@ function FieldMenu({
       border: `1px solid ${T.borderLight}`,
       borderRadius: 10,
       boxShadow: "0 10px 28px rgba(0,0,0,0.32)",
-      overflow: "hidden"
+      overflowX: "hidden", overflowY: "auto", overscrollBehavior: "contain", maxHeight: "calc(100% - 16px)"
     }
   }, onRoll && item(true, SS_DIE_ICON, rollLabel || "Roll it", () => {
     setMenuKey(null);
     onRoll();
+  }), onSetRoll && item(true, onRoll ? "\u00b1" : SS_DIE_ICON, onRoll ? "Change roll" : "Set a roll", () => {
+    onSetRoll();
+    setMenuKey(null);
   }), onEdit && item(true, "✎", "Edit", () => {
     onEdit();
     setMenuKey(null);
@@ -8008,12 +8102,12 @@ function TableEditModal(props) {
   var mk = function () {
     return { title: props.title == null ? "" : String(props.title),
       cols: (Array.isArray(props.columns) ? props.columns : []).map(function (c) { return c == null ? "" : String(c); }),
-      rows: (Array.isArray(props.rows) ? props.rows : []).map(function (r) { return Array.isArray(r) ? r.map(function (c) { return c == null ? "" : String(c); }) : []; }) };
+      rows: (Array.isArray(props.rows) ? props.rows : []).map(function (r) { return Array.isArray(r) ? r.map(function (c) { return c == null ? "" : String(c); }) : []; }), org: (Array.isArray(props.rows) ? props.rows : []).map(function (r, i) { return i; }) };
   };
-  var base0 = useRef(null); if (base0.current == null) base0.current = JSON.stringify(mk());
+  var base0 = useRef(null); var ser = function (d) { var same = Array.isArray(d.org) && d.org.length === d.rows.length && d.rows.length === (props.rows || []).length && d.org.every(function (x, i) { return x === i; }), o = { title: d.title, cols: d.cols, rows: d.rows }; if (!same && d.org) o.org = d.org; return JSON.stringify(o); }; if (base0.current == null) base0.current = ser(mk());
   var bdk = "T:" + props.fid;
-  var stt = useState(function () { var t = ssBoxRead(bdk, base0.current); if (t) { try { var o = JSON.parse(t); if (o && Array.isArray(o.cols) && Array.isArray(o.rows)) return o; } catch (_) {} } return mk(); });   /* v110 (K07) */
-  var dirtyT = JSON.stringify(stt[0]);
+  var stt = useState(function () { var t = ssBoxRead(bdk, base0.current); if (t) { try { var o = JSON.parse(t); if (o && Array.isArray(o.cols) && Array.isArray(o.rows)) { if (!Array.isArray(o.org) && o.rows.length === (props.rows || []).length) o.org = o.rows.map(function (r, i) { return i; }); return o; } } catch (_) {} } return mk(); });   /* v110 (K07) */
+  var dirtyT = ser(stt[0]);
   var box = useSsBoxDraft(true, bdk, base0.current, dirtyT);
   var askSt = useState(false);
   useSsBack(true, function () { if (dirtyT === base0.current) { props.onClose(); return; } if (box.flush()) ssShowToast(SS_KEPT, 6000); else { save(); return; } props.onClose(); });
@@ -8022,13 +8116,13 @@ function TableEditModal(props) {
   for (var i = 0; i < d.rows.length; i++) if (d.rows[i].length > nCol) nCol = d.rows[i].length;
   if (nCol < 1) nCol = 1;
   var pad = function (arr, n) { var a = arr.slice(); while (a.length < n) a.push(""); return a; };
-  var setTitle = function (v) { setD(function (p) { return { title: v, cols: p.cols, rows: p.rows }; }); };
-  var setColName = function (c, v) { setD(function (p) { var nc = pad(p.cols, nCol); nc[c] = v; return { title: p.title, cols: nc, rows: p.rows }; }); };
-  var setCellV = function (r, c, v) { setD(function (p) { var nr = p.rows.map(function (row) { return row.slice(); }); nr[r] = pad(nr[r], nCol); nr[r][c] = v; return { title: p.title, cols: p.cols, rows: nr }; }); };
-  var addColD = function () { setD(function (p) { var nc = pad(p.cols, nCol); nc.push(""); return { title: p.title, cols: nc, rows: p.rows }; }); };
-  var delColD = function (c) { setD(function (p) { var nc = pad(p.cols, nCol); nc.splice(c, 1); var nr = p.rows.map(function (row) { var rr = pad(row, nCol); rr.splice(c, 1); return rr; }); return { title: p.title, cols: nc, rows: nr }; }); };
-  var addRowD = function () { setD(function (p) { var nr = p.rows.map(function (row) { return row.slice(); }); var blank = []; for (var c = 0; c < nCol; c++) blank.push(""); nr.push(blank); return { title: p.title, cols: p.cols, rows: nr }; }); };
-  var delRowD = function (r) { setD(function (p) { return { title: p.title, cols: p.cols, rows: p.rows.filter(function (_, i) { return i !== r; }) }; }); };
+  var setTitle = function (v) { setD(function (p) { return { title: v, cols: p.cols, rows: p.rows, org: p.org }; }); };
+  var setColName = function (c, v) { setD(function (p) { var nc = pad(p.cols, nCol); nc[c] = v; return { title: p.title, cols: nc, rows: p.rows, org: p.org }; }); };
+  var setCellV = function (r, c, v) { setD(function (p) { var nr = p.rows.map(function (row) { return row.slice(); }); nr[r] = pad(nr[r], nCol); nr[r][c] = v; return { title: p.title, cols: p.cols, rows: nr, org: p.org }; }); };
+  var addColD = function () { setD(function (p) { var nc = pad(p.cols, nCol); nc.push(""); return { title: p.title, cols: nc, rows: p.rows, org: p.org }; }); };
+  var delColD = function (c) { setD(function (p) { var nc = pad(p.cols, nCol); nc.splice(c, 1); var nr = p.rows.map(function (row) { var rr = pad(row, nCol); rr.splice(c, 1); return rr; }); return { title: p.title, cols: nc, rows: nr, org: p.org }; }); };
+  var addRowD = function () { setD(function (p) { var nr = p.rows.map(function (row) { return row.slice(); }); var blank = []; for (var c = 0; c < nCol; c++) blank.push(""); nr.push(blank); return { title: p.title, cols: p.cols, rows: nr, org: Array.isArray(p.org) ? p.org.concat([null]) : p.org }; }); };
+  var delRowD = function (r) { setD(function (p) { return { title: p.title, cols: p.cols, rows: p.rows.filter(function (_, i) { return i !== r; }), org: Array.isArray(p.org) ? p.org.filter(function (_, i) { return i !== r; }) : p.org }; }); };
   var inp = function (value, onChange, ph, extra) { return h("input", { className: "smx-tin", value: ssCellUnread(value) ? "" : value, onChange: function (e) { onChange(e.target.value); }, placeholder: ssCellUnread(value) ? "couldn't read this" : ph, translate: "no", style: Object.assign({ width: "100%", boxSizing: "border-box", fontSize: "calc(15px + var(--fa,0px))", color: T.text, background: T.accentFaint, border: "1px solid " + T.borderLight, borderRadius: 6, padding: "7px 8px", outline: "none", fontFamily: "'EB Garamond',Georgia,serif", colorScheme: (typeof kbScheme === "function" ? kbScheme(T) : undefined) }, extra || {}) }); };
   var xBtn = function (onClick, label, sz) { return h("button", { onClick: onClick, "aria-label": label, className: "ss-press smx-tx", style: { background: "none", border: "none", color: T.textMuted, cursor: "pointer", fontSize: "calc(" + (sz || 16) + "px + var(--fa,0px))", lineHeight: 1, padding: 2, flexShrink: 0 } }, "×"); };
   var addBtn = { flex: "1 1 0", minWidth: 0, background: "none", border: "1px dashed " + T.borderLight, borderRadius: 8, color: T.textMuted, cursor: "pointer", fontSize: "calc(12px + var(--fa,0px))", fontWeight: 700, letterSpacing: 0.5, textTransform: "uppercase", padding: "8px 12px", fontFamily: "'Cinzel',Georgia,serif" };
@@ -8056,7 +8150,7 @@ function TableEditModal(props) {
   }
   var save = function () {
     box.drop();
-    props.onSave(d.title, d.cols.slice(0, nCol), d.rows.map(function (row) { return pad(row, nCol).slice(0, nCol); }));
+    props.onSave(d.title, d.cols.slice(0, nCol), d.rows.map(function (row) { return pad(row, nCol).slice(0, nCol); }), d.org);
     props.onClose();
   };
   return ReactDOM.createPortal(h("div", { "data-ss-busy": "field", style: { position: "fixed", top: 0, left: 0, right: 0, bottom: "var(--ss-kb, 0px)", zIndex: 100460, background: T.bg, display: "flex", flexDirection: "column", paddingTop: "calc(env(safe-area-inset-top, 0px) + 10px)", paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 10px)" } },
@@ -8170,7 +8264,7 @@ function TableField(props) {
       h("div", { style: { flex: ssRollAt(si, fi).length ? "1 1 calc(118px + 7 * var(--fa,0px))" : "1 1 0", minWidth: 0, overflowWrap: "anywhere" } }, h(EditableValue, { dk: "t:" + f.id, value: f.title == null ? "" : f.title, onChange: function (v) { updateField(si, fi, "title", v); }, T: T, placeholder: "Table", noTranslate: true, style: { fontSize: "calc(13px + var(--fa,0px))", fontWeight: 700, letterSpacing: 1, textTransform: "uppercase", color: T.accent, borderBottom: "none", fontFamily: "'Cinzel',Georgia,serif" } })),
       h("div", { style: { flex: "none", display: "flex", alignItems: "center", gap: 8 } }, ssRollAt(si, fi).length ? h("button", { type: "button", onClick: function () { ssRollHere.go(si, fi); }, "aria-label": "Roll from " + (String(f.title || "").trim() || "this table"), className: "ss-press ss-rollbtn",
         style: { flex: "none", minHeight: 44, padding: "0 14px", display: "inline-flex", alignItems: "center", gap: 7, borderRadius: 12, border: "1px solid " + T.borderLight, background: T.accentFaint, color: T.accentBright || T.accent, fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: "calc(14px + var(--fa,0px))", cursor: "pointer" } }, SS_DIE_ICON, "Roll") : null,
-      h(FieldMenu, { T: T, k: "t" + si + "_" + fi, menuKey: props.menuKey, setMenuKey: props.setMenuKey, onEdit: function () { setEditing(true); }, onMoveUp: function () { moveField(si, fi, -1); }, onMoveDown: function () { moveField(si, fi, 1); }, onMoveToSection: (sectionsLen > 1 && setMoveItem) ? (function () { setMoveItem({ si: si, fi: fi }); }) : null, moveToLabel: "Move to section…", onDelete: function () { delField(si, fi); }, deleteLabel: "Delete table", canUp: props.canUp, canDown: props.canDown }))
+      h(FieldMenu, { T: T, k: "t" + si + "_" + fi, menuKey: props.menuKey, setMenuKey: props.setMenuKey, onSetRoll: ssRollHere && rows.length ? function () { ssRollHere.set(si, fi); } : null, onEdit: function () { setEditing(true); }, onMoveUp: function () { moveField(si, fi, -1); }, onMoveDown: function () { moveField(si, fi, 1); }, onMoveToSection: (sectionsLen > 1 && setMoveItem) ? (function () { setMoveItem({ si: si, fi: fi }); }) : null, moveToLabel: "Move to section…", onDelete: function () { delField(si, fi); }, deleteLabel: "Delete table", canUp: props.canUp, canDown: props.canDown }))
     ),
     h("div", { style: { position: "relative" } },
       h("div", { ref: scRef, onScroll: recompute, "data-ss-table-scroll": "1", style: { overflowX: "auto", WebkitOverflowScrolling: "touch", border: "1px solid " + T.borderLight, borderRadius: 8, background: T.surface } },
@@ -8184,7 +8278,7 @@ function TableField(props) {
       h("button", { onClick: addRow, className: "ss-press", style: ctrlBtn }, "+ Add row"),
       h("button", { onClick: addCol, className: "ss-press", style: ctrlBtn }, "+ Add column")
     ),
-    editing ? h(TableEditModal, { T: T, fid: f.id, title: f.title, columns: cols, rows: rows, onSave: function (t, c, r) { updateField(si, fi, "title", t); updateField(si, fi, "columns", c); updateField(si, fi, "rows", r); }, onClose: function () { setEditing(false); } }) : null
+    editing ? h(TableEditModal, { T: T, fid: f.id, title: f.title, columns: cols, rows: rows, onSave: function (t, c, r, org) { updateField(si, fi, "table", { title: t, columns: c, rows: r }, org); }, onClose: function () { setEditing(false); } }) : null
   );
 }
 
@@ -8553,7 +8647,7 @@ function V76Body(props) {
   var menu = function (fi, extra) {
     var rl = ssRollAt(si, fi);   /* v136 (K24) */
     return h(FieldMenu, { T: T, k: mk(fi), menuKey: props.menuKey, setMenuKey: props.setMenuKey,
-      onRoll: rl.length ? function () { ssRollHere.go(si, fi); } : null, rollLabel: rl.length ? ssRollWord(rl) : "",
+      onRoll: rl.length ? function () { ssRollHere.go(si, fi); } : null, rollLabel: rl.length ? ssRollWord(rl) : "", onSetRoll: ssRollHere ? function () { ssRollHere.set(si, fi); } : null,
       onEdit: function () { props.setEditField({ si: si, fi: fi }); },
       onMoveUp: function () { props.moveField(si, fi, -1); },
       onMoveDown: function () { props.moveField(si, fi, 1); },
@@ -9224,7 +9318,7 @@ var SSDL_CATALOG = [{"id":"calc","name":"Calculator","family":"Tools","aliases":
 /* v119 (K44): the library is its own file, so opening the app no longer downloads it. The name carries the contents: a release
    that leaves the dice alone downloads nothing again. It is fetched quietly soon after the app opens and kept on the device,
    so the dice still work offline. If a newer one cannot be reached, the one already on the device is used. */
-var SSDL_LIB_URL = "./dice/library-3463da5ccf.txt", SSDL_LIB_LEN = 1105430, SSDL_STORE = "sheetmancer-dice";
+var SSDL_LIB_URL = "./dice/library-80db9f95f4.txt", SSDL_LIB_LEN = 1105548, SSDL_STORE = "sheetmancer-dice";
 var ssdlLibText = null, ssdlLibJob = null;
 function ssdlWhole(t){ return typeof t === "string" && t.length > 200000 && /<\/html>\s*$/.test(t); }
 async function ssdlKept(any){
@@ -9631,7 +9725,15 @@ function CharacterScreen({
   const _rollAll = React.useMemo(() => { const m = Object.create(null); ssRollFind(data, ssRollDie(data)).forEach(x => { const k = x.si + "/" + x.fi; (m[k] = m[k] || []).push(x); }); return m; }, [data]);
   const _rollOf = (sid, fid) => { const at = rollView && rollView.at, q = at ? at.split("/") : [], qs = data.sections[q[0]], qf = qs && qs.fields[q[1]]; if (qf && qs.id === sid && qf.id === fid) return _rollAll[at] || []; const si = data.sections.findIndex(s => s.id === sid), fi = si < 0 ? -1 : data.sections[si].fields.findIndex(f => f && f.id === fid); return _rollAll[si + "/" + fi] || []; };
   const _rollFor = (si, fi) => { const xs = ssRollAt(si, fi); return xs.length ? { t: ssRollWord(xs), go: () => ssRollHere.go(si, fi) } : null; };
-  ssRollHere = { at: (si, fi) => { const s = data.sections[si], f = s && s.fields[fi]; return f ? _rollAll[si + "/" + fi] || [] : []; },
+  const [rollSet, setRollSet] = useState(null);   /* v137: { si, fi, id } */
+  const saveSetRoll = (si, fi, id, row, val, msg) => { setData(p => { const s0 = p.sections[si], f0 = s0 && s0.fields[fi]; if (!f0 || s0.id + "/" + f0.id !== id) return p; const l = Object.assign({}, f0.rolls && typeof f0.rolls === "object" && !Array.isArray(f0.rolls) ? f0.rolls : null); if (val == null ? !("r:" + row in l) : l["r:" + row] === val) return p; snap(p);
+      if (val == null) delete l["r:" + row]; else l["r:" + row] = val; const f = Object.assign({}, f0); if (Object.keys(l).length) f.rolls = l; else delete f.rolls;
+      const p2 = Object.assign({}, p, { sections: p.sections.map((s, i) => i !== si ? s : Object.assign({}, s, { fields: s.fields.map((x, j) => j !== fi ? x : f) })) });
+      if (Array.isArray(p.rolls) && p.rolls.length) { const at = d => ssRollFind(d, ssRollDie(d)).filter(x => x.si === si && x.fi === fi).map(x => x.k), now = at(p2), lost = at(p).filter(k => now.indexOf(k) < 0); if (lost.length) p2.rolls = p.rolls.map(r => { if (!r || lost.indexOf(r.k) < 0) return r; const q = Object.assign({}, r); delete q.k; delete q.ka; delete q.kb; return q; }); }
+      return p2; });
+    if (msg) showToast(msg, true); };
+  ssRollHere = { set: (si, fi) => { const s = data.sections[si], f = s && s.fields[fi]; if (f) setRollSet({ si: si, fi: fi, id: s.id + "/" + f.id }); },
+    at: (si, fi) => { const s = data.sections[si], f = s && s.fields[fi]; return f ? _rollAll[si + "/" + fi] || [] : []; },
     go: (si, fi) => { const s = data.sections[si], f = s && s.fields[fi]; if (!f) return; buzz(12); setMenuKey(null); setEditField(null); rollPos.current = { cat: activeCat, at: [window.scrollY || 0, swipeRef.current ? swipeRef.current.scrollTop : 0], back: false };
       clearTimeout(window.__ssRollGo); const run = () => { ssdlPendingOpen = "mine"; setRollView({ sid: s.id, fid: f.id, at: si + "/" + fi, cat: activeCat, title: String(f.title || (f.type === "table" ? s.title : f.label) || "").trim() || "Roll" }); setActiveCat("__dice"); }; if (menuKey || editField) window.__ssRollGo = setTimeout(run, 160); else run(); /* the closing window gives its Back step back first */ } };
   useEffect(() => () => clearTimeout(window.__ssRollGo), []);
@@ -9640,7 +9742,8 @@ function CharacterScreen({
   const _rollKeep = () => { if (!rollView) return; const have = data.rolls || [], all = _rollOf(rollView.sid, rollView.fid).filter(x => !have.some(r => r.k === x.k)), xs = all.slice(0, Math.max(0, SS_ROLL_MAX - have.length)); if (!xs.length) { setRollsOpen({ m: "list" }); return; }
     setData(p => { const ys = xs.filter(x => !(p.rolls || []).some(r => r.k === x.k)); if (!ys.length) return p; snap(p); const n0 = { rolls: (p.rolls || []).concat(ys.map(x => { const n = { id: ssRollId(), n: x.n, a: x.a, k: x.k, ka: x.a }; if (x.b) { n.b = x.b; n.kb = x.b; } return n; })) }; if (!p.rollDie && ys.some(x => x.kind !== "dice")) n0.rollDie = ssRollDie(p); return Object.assign({}, p, n0); });
     showToast((xs.length === 1 ? xs[0].n + " saved to My Rolls" : xs.length + " rolls saved to My Rolls") + (xs.length < all.length ? ". Your list is full." : ""), true); };
-  const _rollsMsg = React.useMemo(() => activeCat !== "__dice" ? null : { view: rollView ? { title: rollView.title, left: _rollOf(rollView.sid, rollView.fid).filter(x => !(data.rolls || []).some(r => r.k === x.k)).length, die: _dieAsk ? ssRollDie(data) : "", rolls: _rollOf(rollView.sid, rollView.fid).slice(0, 80).map(x => ({ id: "v:" + x.k, n: x.n, a: ssRollRead(x.a), b: x.b ? ssRollRead(x.b) : null })) } : null, cid: data.cid || "", can: true, changed: ssRollsChanged(data).length, rolls: (data.rolls || []).map(r => ({ id: r.id, n: r.n, a: ssRollRead(r.a), b: r.b ? ssRollRead(r.b) : null })) }, [data, activeCat, rollView, _dieAsk]);   /* v135 (K24) */
+  const _rollGoal = React.useMemo(() => { const m = Object.create(null); Object.keys(_rollAll).forEach(k => _rollAll[k].forEach(x => { if (x.g) m[x.k] = x.g; })); return m; }, [_rollAll]);
+  const _rollsMsg = React.useMemo(() => activeCat !== "__dice" ? null : { view: rollView ? { title: rollView.title, left: _rollOf(rollView.sid, rollView.fid).filter(x => !(data.rolls || []).some(r => r.k === x.k)).length, die: _dieAsk ? ssRollDie(data) : "", rolls: _rollOf(rollView.sid, rollView.fid).slice(0, 80).map(x => ({ id: "v:" + x.k, n: x.n, g: x.g, a: ssRollRead(x.a), b: x.b ? ssRollRead(x.b) : null })) } : null, cid: data.cid || "", can: true, changed: ssRollsChanged(data).length, rolls: (data.rolls || []).map(r => ({ id: r.id, n: r.n, g: r.k && r.a === "d100" ? _rollGoal[r.k] : undefined, a: ssRollRead(r.a), b: r.b ? ssRollRead(r.b) : null })) }, [data, activeCat, rollView, _dieAsk]);   /* v135 (K24) */
   const [reportOpen, setReportOpen] = useState(false);
   const verifyTotalRef = useRef(0);
   const group = buildGroups(data.sections, data.catOrder, data.groups, data);
@@ -10020,10 +10123,11 @@ function CharacterScreen({
       };
     });
   };
-  const updateField = (si, fi, key, val) => {
+  const updateField = (si, fi, key, val, org) => {
     setData(p => {
       snap(p);
       const n = JSON.parse(JSON.stringify(p));
+      const f0 = n.sections[si].fields[fi]; if (key === "table") { ssRollRekey(f0, val.columns, val.rows, org); Object.assign(f0, val); return n; } if (key === "rows") ssRollRekey(f0, f0.columns, val, org); else if (key === "columns") ssRollRekey(f0, val, f0.rows);   /* v137 */
       n.sections[si].fields[fi][key] = val;
       if (key === "value") n.sections[si].fields[fi].confidence = "high";
       if ((key === "value" || (key === "confidence" && val === "high")) && n.sections[si].fields[fi].alt != null) delete n.sections[si].fields[fi].alt;
@@ -10733,7 +10837,7 @@ function CharacterScreen({
     key: editField.key, T: T, f: padAt.f, onClose: () => setEditField(null), onFull: () => setEditField({ si: padAt.si, fi: padAt.fi }), roll: _rollFor(padAt.si, padAt.fi), onSave: v => saveNumber(editField.key, v)
   }) : null) : editField && /*#__PURE__*/React.createElement(FieldEditModal, {
     T: T, data: data, si: editField.si, fi0: editField.fi, isHeader: !!editField.header, roll: editField.header ? null : _rollFor(editField.si, editField.fi), updateBoth: updateFieldBoth, moveField: moveField, moveToSection: (s, f) => setMoveItem({ si: s, fi: f }), onClose: () => setEditField(null)
-  }), rollsOpen && /*#__PURE__*/React.createElement(MyRollsSheet, { T: T, data: data, start: rollsOpen, onClose: () => setRollsOpen(null), onSave: (rolls, die, msg) => { setData(p => { snap(p); const n = Object.assign({}, p, { rolls: rolls }); if (die) n.rollDie = die; return n; }); if (msg) showToast(msg, true); } }), exportPrompt && /*#__PURE__*/React.createElement(ExportInfoDialog, {
+  }), rollSet && /*#__PURE__*/React.createElement(SetRollSheet, { key: rollSet.id, T: T, data: data, at: rollSet, onClose: () => setRollSet(null), onSave: (row, val, msg) => saveSetRoll(rollSet.si, rollSet.fi, rollSet.id, row, val, msg) }), rollsOpen && /*#__PURE__*/React.createElement(MyRollsSheet, { T: T, data: data, start: rollsOpen, onClose: () => setRollsOpen(null), onSave: (rolls, die, msg) => { setData(p => { snap(p); const n = Object.assign({}, p, { rolls: rolls }); if (die) n.rollDie = die; return n; }); if (msg) showToast(msg, true); } }), exportPrompt && /*#__PURE__*/React.createElement(ExportInfoDialog, {
     T: T, name: data.name, nNotes: (data.sessionNotes || []).filter(n => n && n.text).length, onConfirm: (dontShow, withJ) => { if (dontShow) store.set("ss_export_ok", true); setExportPrompt(false); exportSheet(withJ === true); }, onClose: () => setExportPrompt(false)
   }), /*#__PURE__*/React.createElement("div", {
     ref: swipeRef, className: "ss-body", "data-view": activeCat === null ? "hub" : undefined,
@@ -12729,11 +12833,11 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
   if(m3Obj(b)&&m3Obj(l)&&m3Obj(c))return m3O(b,l,c,lab,cf,cn);
   if(m3IdArr(b)&&m3IdArr(l)&&m3IdArr(c))return m3A(b,l,c,lab,cf,cn);
   cf.push({f:lab,keep:cn?c:l,lost:cn?l:c,here:!!cn});return cn?c:l;}
- function m3O(b,l,c,lab,cf,cn,top){var w=cn?c:l,o=cn?l:c,keys=[],seen={},out={};
+ function m3O(b,l,c,lab,cf,cn,top){var rf=[],w=cn?c:l,o=cn?l:c,keys=[],seen={},out={};
   [w,o,b].forEach(function(x){for(var k in x)if(Object.prototype.hasOwnProperty.call(x,k)&&!seen[k]){seen[k]=1;keys.push(k);}});
   keys.forEach(function(k){if(top&&(k==="cid"||k==="upd"||k==="sessionNotes"||k==="avatarImg"||k==="avatarRef"))return;
    var kl=top?({name:"Name",keyNums:"Key numbers",rolls:"My Rolls",rollDie:"My Rolls",system:"Game system",avatarPan:"Portrait position",avatarFit:"Portrait position",archivedAt:"Fallen Heroes date"}[k]||lab):lab;
-   var v=m3Val(top&&k==="rolls"&&b[k]===undefined&&l[k]!==undefined&&c[k]!==undefined?[]:b[k],l[k],c[k],kl,cf,cn);if(v!==undefined)out[k]=v;});return out;}
+   var v=m3Val(k==="rolls"&&b[k]===undefined&&l[k]!==undefined&&c[k]!==undefined?(top?[]:{}):b[k],l[k],c[k],kl,k==="rolls"&&!top?rf:cf,cn);if(rf.length){rf.forEach(function(x){cf.push({f:String(lab||"An item").slice(0,29)+" (its roll)",keep:null,lost:null,here:x.here});});rf=[];}if(v!==undefined)out[k]=v;});return out;}
  function m3A(b,l,c,lab,cf,cn){var w=cn?c:l,o=cn?l:c,B0=Object.create(null),L0=Object.create(null),C0=Object.create(null),ids=[],seen=Object.create(null),out=[];/* v94 (R2-D4) */
   b.forEach(function(x){B0[x.id]=x;});l.forEach(function(x){L0[x.id]=x;});c.forEach(function(x){C0[x.id]=x;});
   w.concat(o).forEach(function(x){if(!seen[x.id]){seen[x.id]=1;ids.push(x.id);}});
