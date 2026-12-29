@@ -3,7 +3,7 @@
 <head>
 <style>html{background:#0A0A0C}</style>
 <style>:root{--fb-accent:#8a6a2f;--fb-accent-ink:#ffffff}</style>
-<script>window.SS_BUILD='v145';window.DIGIRUNE_FEEDBACK={app:'Sheetmancer',version:'build '+window.SS_BUILD,endpoint:'https://digirune-feedback.will-6d6.workers.dev/report',siteKey:'0x4AAAAAAFW88K0K9FyRmEzA',fallbackEmail:'will@digirunestudios.com',aiNotice:'I understand my note may be read with help from an AI service (Anthropic).'};</script>
+<script>window.SS_BUILD='v146';window.DIGIRUNE_FEEDBACK={app:'Sheetmancer',version:'build '+window.SS_BUILD,endpoint:'https://digirune-feedback.will-6d6.workers.dev/report',siteKey:'0x4AAAAAAFW88K0K9FyRmEzA',fallbackEmail:'will@digirunestudios.com',aiNotice:'I understand my note may be read with help from an AI service (Anthropic).'};</script>
 <script src="digirune-feedback.js?v=89"></script>
 
 <!-- Sheetmancer (formerly SheetSnap) v1.1.0-chassis — DigiRune Studios. Self-contained PWA: precompiled React (no Babel/CDN), data-URI manifest + icons, offline service worker (sw-v1.js), install prompt, safe-area + back-button. Built 2026-06-06. -->
@@ -1217,6 +1217,12 @@ html[data-smx-theme]:not([data-smx-theme="candlelit"]) .smx-sec{box-sizing:borde
 
 .smx-twobtn>button{flex:1 1 0!important;min-width:0}
 @media (min-width:900px){.smx-pagefoot,.smx-emptygrp{box-sizing:border-box;max-width:760px;margin-left:auto!important;margin-right:auto!important}.smx-pagefoot{padding-left:0!important;padding-right:0!important}}
+.smx-herosheet{display:flex;flex-direction:column;min-width:0}
+/* a phone held sideways: the picture on the left, as tall as the screen allows */
+@media (max-height:480px) and (min-width:560px){[role="dialog"]:has(>.smx-herosheet){max-width:620px!important}
+.smx-herosheet{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr auto;align-items:center}
+.smx-herosheet>.smx-card-pic{grid-column:1;grid-row:1/4;width:auto!important;height:calc(100dvh - 58px);margin:12px 0 12px 14px!important}
+.smx-herosheet>:not(.smx-card-pic){grid-column:2}}
 /* ---------- Arcane Violet gets its room: violet dice on the table ---------- */
 html[data-smx-theme="arcaneViolet"] .atmo-bg+div[style*="padding: 28px 20px 14px"]{padding-top:150px!important;border-bottom:0!important;background:linear-gradient(180deg,rgba(26,16,40,0) 0%,rgba(26,16,40,.2) 45%,rgba(26,16,40,.9) 88%,#1A1028 100%),url(studio/room-violet.webp) center 30%/cover no-repeat!important}
 html[data-smx-theme="arcaneViolet"]:has(.v76-portrait) .atmo-bg,html[data-smx-theme="arcaneViolet"]:has(.smx-sec) .atmo-bg{background:linear-gradient(180deg,rgba(26,16,40,.05) 0%,rgba(26,16,40,.45) 30%,rgba(26,16,40,.90) 52%,#1A1028 70%),url(studio/room-violet-plate.webp) center top/100% auto no-repeat,#1A1028!important}
@@ -4757,7 +4763,7 @@ function HomeScreen({
       /*#__PURE__*/React.createElement("div", null, hb(T, "Add pages later"), ": Tap ⋮ on a character's card, then Add pages, to read more pages into it. It uses one Character Scan."),
       /*#__PURE__*/React.createElement("div", null, hb(T, "Character Scans"), ": Each new character, or Add pages, uses one Character Scan. When you run out, tap Get more."),
       /*#__PURE__*/React.createElement("div", null, hb(T, "Inside every character"), ": a Journal, a Photo Album and the Dice Library. Tap Theme in a character to change its look. Home has its own Theme button."),
-      /*#__PURE__*/React.createElement("div", null, hb(T, "Share"), ": Export / Share inside a character makes a polished PDF."),
+      /*#__PURE__*/React.createElement("div", null, hb(T, "Share"), ": Export / Share inside a character makes a hero card, one picture to send to a friend, or a polished PDF."),
       /*#__PURE__*/React.createElement("div", null, hb(T, "Theme"), ": Tap Theme at the top of Home to choose how Home looks. Each character keeps its own, set with Theme inside it."),
       /*#__PURE__*/React.createElement("div", null, hb(T, "Text size"), ": Tap Aa at the top of Home, or Theme inside a character. Pick Normal, Large or Extra large. Each device keeps its own choice."),
       /*#__PURE__*/React.createElement("div", null, hb(T, "Back up"), ": Back up all characters (below) saves every character in one file. Import from Backup on Home brings them back on any device, free."),
@@ -9126,6 +9132,91 @@ function FieldEditModal({ T, data, si, fi0, updateBoth, moveField, moveToSection
   }, "⇄ Move to section…")));
 }
 
+/* ━━━━ v146 (K46): THE HERO CARD. One picture to send to a friend: the player's own portrait, the name and the key numbers, in the
+   character's own room. Drawn on the phone (1080 x 1350); nothing is sent anywhere until the player shares it. ━━━━ */
+const SS_CARD_ROOM = { candlelit: "table-plate", yule: "room-yule", darkGold: "room-gold", parchment: "room-parch", neonCircuit: "room-neon", silverIce: "room-frost", crimson: "room-iron", arcaneViolet: "room-violet", verdant: "room-verdant", paper: "room-paper" };
+const ssImg = src => new Promise(res => { const im = new Image(), t = setTimeout(() => res(null), 7000); im.onload = () => { clearTimeout(t); res(im.naturalWidth > 0 ? im : null); }; im.onerror = () => { clearTimeout(t); res(null); }; im.src = src; });
+function ssCardLines(g, text, max, most) {   /* words onto at most `most` lines; null when they don't fit */
+  const out = []; let line = "";
+  for (const w of String(text).split(/\s+/).filter(Boolean)) { const t = line ? line + " " + w : w; if (g.measureText(t).width <= max) { line = t; continue; } if (!line || out.length + 1 >= most) return null; out.push(line); line = w; if (g.measureText(w).width > max) return null; }
+  if (line) out.push(line); return out;
+}
+function ssCardFit(g, text, font, sizes, max, most) {   /* the biggest size that fits; at the smallest, cut with … */
+  for (const [px, n] of sizes) { g.font = font(px); const l = ssCardLines(g, text, max, Math.min(n, most)); if (l) return { px: px, lines: l }; }
+  const px = sizes[sizes.length - 1][0], out = []; g.font = font(px); let a = Array.from(String(text).replace(/\s+/g, " ").trim());   /* too long for any size: letter by letter, and … at the very end */
+  while (a.length && out.length < most) { const end = out.length + 1 === most; let k = a.length; const cut = () => a.slice(0, k).join("").trim() + (end && k < a.length ? "\u2026" : ""); while (k > 1 && g.measureText(cut()).width > max) k--; const sp = k < a.length ? a.slice(0, k).lastIndexOf(" ") : -1; if (sp > k * 0.5) k = sp; out.push(cut()); a = a.slice(k); }
+  return { px: px, lines: out };
+}
+async function ssHeroCard(data, key, withNums) {
+  const T = THEMES[key] || THEMES.candlelit, W = 1080, H = 1350, cin = px => "700 " + px + "px Cinzel,'EB Garamond',Georgia,serif", gar = (px, w) => (w || 500) + " " + px + "px 'EB Garamond',Georgia,serif";
+  const name = String(data.name || "").trim() || "Unnamed character", sys = String(data.system || "").replace(/\s+/g, " ").trim(), tags = ssNameTags(data).join(" \u00b7 ");
+  try { await Promise.race([Promise.all([document.fonts.load(cin(60), name), document.fonts.load(gar(40), "A"), document.fonts.load(gar(40, 700), "1")]), new Promise(r => setTimeout(r, 2500))]); } catch (_) {}
+  const [room, art] = await Promise.all([ssImg("studio/" + (SS_CARD_ROOM[key] || "table-plate") + ".webp"), typeof data.avatarImg === "string" && data.avatarImg ? ssImg(data.avatarImg) : null]);
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H; const g = cv.getContext("2d"); g.textBaseline = "alphabetic"; g.textAlign = "center"; g.lineJoin = "round";
+  const rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+  const fade = (hex, a) => { const n = parseInt(hex.slice(1), 16); return "rgba(" + (n >> 16) + "," + (n >> 8 & 255) + "," + (n & 255) + "," + a + ")"; }, bg = T.bg.length === 7 ? T.bg : "#0E0A08", ac = T.accent;
+  /* the room, going quiet toward the words */
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  if (room) { const s = Math.max(W / room.naturalWidth, 1050 / room.naturalHeight), w = room.naturalWidth * s, h = room.naturalHeight * s; g.drawImage(room, (W - w) / 2, 0, w, h); const f = g.createLinearGradient(0, 0, 0, Math.min(h, H)); f.addColorStop(0, fade(bg, 0.12)); f.addColorStop(0.45, fade(bg, 0.42)); f.addColorStop(0.78, fade(bg, 0.94)); f.addColorStop(1, bg); g.fillStyle = f; g.fillRect(0, 0, W, Math.ceil(h) + 1); }
+  /* what goes under the picture is measured first; the picture gets all the room that is left */
+  const nums = withNums ? ssKeyNums(data).slice(0, 4).map(x => ({ v: (v96CurMaxOk(x.f) ? v76s(x.f.value).replace(/\s+/g, "") : v76s(x.f.value).trim()) || "\u2013", l: String(x.f.label || "").trim() })) : [];
+  const nm = ssCardFit(g, name, cin, [[92, 1], [80, 1], [70, 1], [66, 2], [58, 2], [50, 2], [44, 3], [38, 3]], W - 130, 3), nmH = nm.lines.length * nm.px * 1.12;
+  try { g.letterSpacing = "4px"; } catch (_) {}
+  const sy = sys ? ssCardFit(g, sys.toUpperCase(), px => "600 " + px + "px Cinzel,'EB Garamond',Georgia,serif", [[32, 1], [28, 1], [24, 1]], W - 200, 1) : null; try { g.letterSpacing = "0px"; } catch (_) {}
+  const tg = tags ? ssCardFit(g, tags, px => gar(px, 500), [[42, 1], [36, 1], [32, 1]], W - 160, 1) : null;
+  const numH = nums.length ? 146 : 0, foot = 92, under = 30 + nmH + (tg ? 56 : 0) + (sy ? 52 : 0) + (nums.length ? numH + 26 : 8) + foot, ph = Math.min(930, H - 66 - under - 14), top = 66 + Math.round((H - 66 - under - 14 - ph) / 2), pw = Math.round(ph * SS_PF_A), px = Math.round((W - pw) / 2);
+  /* the portrait: a picture the player framed keeps that framing, any other fills the frame, as on Home */
+  g.save(); g.shadowColor = "rgba(0,0,0,.6)"; g.shadowBlur = 60; g.shadowOffsetY = 22; g.fillStyle = T.surface; rr(px, top, pw, ph, 30); g.fill(); g.restore();
+  g.save(); rr(px, top, pw, ph, 30); g.clip();
+  if (art) {
+    const r = art.naturalWidth / art.naturalHeight, f0 = ssFitOf(data), pan = data.avatarPan || {}, plain = f0 ? f0.z === 1 && !f0.x && !f0.y : (data.avatarZoom || 1) === 1 && !pan.x && !pan.y; g.imageSmoothingQuality = "high";
+    if (plain) { const s = Math.max(pw / art.naturalWidth, ph / art.naturalHeight), w = art.naturalWidth * s, h = art.naturalHeight * s; g.drawImage(art, px + (pw - w) / 2, top + (ph - h) * 0.15, w, h); }
+    else { let f = f0; if (!f) { const fw = Math.max(60, Math.min(330, window.innerHeight * 0.23)) - 8; f = ssPfFromLegacy(art.naturalWidth, art.naturalHeight, fw, (fw + 8) / SS_PF_A - 8, data.avatarZoom || 1, data.avatarPan); } const b = ssPfBox(r, f.z), w = b.w * pw, h = b.h * ph; g.drawImage(art, px + (0.5 + f.x) * pw - w / 2, top + (0.5 + f.y) * ph - h / 2, w, h); }
+  } else {
+    const m = px + pw / 2, c = top + ph / 2, R = pw * 0.31, q = g.createRadialGradient(m, c, 10, m, c, ph * 0.62); q.addColorStop(0, fade(ac.length === 7 ? ac : "#D6A852", 0.3)); q.addColorStop(1, fade(ac.length === 7 ? ac : "#D6A852", 0)); g.fillStyle = q; g.fillRect(px, top, pw, ph);
+    g.strokeStyle = ac; g.lineWidth = 7; g.beginPath(); g.arc(m, c, R, 0, 7); g.stroke(); g.lineWidth = 2.5; g.beginPath(); g.arc(m, c, R - 17, 0, 7); g.stroke(); g.fillStyle = ac; g.font = cin(Math.round(R * 1.02)); g.textBaseline = "middle"; g.fillText(ssInitial(data.name) || "?", m, c + R * 0.05); g.textBaseline = "alphabetic";
+  }
+  g.restore();
+  g.strokeStyle = ac; g.lineWidth = 7; rr(px, top, pw, ph, 30); g.stroke(); g.lineWidth = 2; rr(px - 13, top - 13, pw + 26, ph + 26, 40); g.stroke();
+  /* the words */
+  let y = top + ph + 30; g.save(); g.fillStyle = T.text; g.font = cin(nm.px); nm.lines.forEach(l => { y += nm.px * 1.12; g.fillText(l, W / 2, y - nm.px * 0.12); }); g.restore();
+  if (tg) { y += 56; g.font = gar(tg.px); g.fillStyle = T.text; g.fillText(tg.lines[0], W / 2, y - 10); }
+  if (sy) { y += 52; g.font = "600 " + sy.px + "px Cinzel,'EB Garamond',Georgia,serif"; g.fillStyle = ac; try { g.letterSpacing = "4px"; } catch (_) {} g.fillText(sy.lines[0], W / 2, y - 10); try { g.letterSpacing = "0px"; } catch (_) {} }
+  if (nums.length) {
+    y += 26; const bw = nums.length === 1 ? 340 : Math.min(W - 120, nums.length * 236), x0 = (W - bw) / 2, cw = bw / nums.length; g.fillStyle = fade(bg, 0.55); rr(x0, y, bw, numH, 26); g.fill(); g.strokeStyle = ac; g.lineWidth = 2; g.globalAlpha = 0.65; g.stroke(); g.globalAlpha = 1;
+    const vp = Math.min(...nums.map(n => ssCardFit(g, n.v, px => gar(px, 700), [[66, 1], [56, 1], [46, 1], [38, 1], [30, 1]], cw - 26, 1).px));
+    nums.forEach((n, i) => { const m = x0 + cw * (i + 0.5); if (i) { g.globalAlpha = 0.4; g.beginPath(); g.moveTo(x0 + cw * i, y + 20); g.lineTo(x0 + cw * i, y + numH - 20); g.stroke(); g.globalAlpha = 1; } g.fillStyle = T.text; g.font = gar(vp, 700); g.fillText(ssCardFit(g, n.v, px => gar(px, 700), [[vp, 1]], cw - 20, 1).lines[0], m, y + 74); g.fillStyle = ac; const l = ssCardFit(g, n.l, px => gar(px, 600), [[32, 1], [28, 1], [25, 1], [25, 2]], cw - 24, 2); g.font = gar(l.px, 600); l.lines.forEach((t, k) => g.fillText(t, m, y + (l.lines.length > 1 ? 106 : 116) + k * 25)); });
+  }
+  /* the foot: the app's own name and line, small */
+  g.textAlign = "left"; const wm = px => "700 " + px + "px 'EB Garamond',Georgia,serif"; g.font = wm(36); const a = g.measureText("Sheet").width, b = g.measureText("mancer").width; g.font = "italic 500 30px 'EB Garamond',Georgia,serif"; const line = "From paper to pocket.", c = g.measureText(line).width, tot = a + b + 26 + c; let fx = (W - tot) / 2; const fy = H - 38;
+  g.font = wm(36); g.fillStyle = T.text; g.fillText("Sheet", fx, fy); g.fillStyle = ac; g.fillText("mancer", fx + a, fy); g.font = "italic 500 30px 'EB Garamond',Georgia,serif"; g.fillStyle = T.text; g.globalAlpha = 0.85; g.fillText(line, fx + a + b + 26, fy); g.globalAlpha = 1;
+  g.strokeStyle = ac; g.globalAlpha = 0.55; g.lineWidth = 2; rr(20, 20, W - 40, H - 40, 26); g.stroke(); g.globalAlpha = 1;
+  return await new Promise((res, rej) => { try { cv.toBlob(x => { cv.width = cv.height = 1; x ? res(x) : rej(new Error("blob")); }, "image/jpeg", 0.92); } catch (e) { rej(e); } });
+}
+function HeroCardSheet({ T, data, look, onClose, say, onPdf }) {
+  const has = ssKeyNums(data).length > 0, [nums, setNums] = useState(has), [pic, setPic] = useState(null), [bad, setBad] = useState(false), [busy, setBusy] = useState(false), [again, setAgain] = useState(0);
+  useEffect(() => { let on = true, url = null; setPic(null); setBad(false); ssHeroCard(data, look, nums).then(b => { if (!on) return; url = URL.createObjectURL(b); setPic({ blob: b, url: url, nums: nums }); }).catch(() => { if (on) setBad(true); }); return () => { on = false; if (url) setTimeout(() => URL.revokeObjectURL(url), 60000); }; }, [nums, again]);
+  const low = nums && ssKeyNums(data).slice(0, 4).some(x => x.f.confidence === "low");
+  const send = async () => {
+    if (!pic || busy || pic.nums !== nums) return; setBusy(true); const fname = ssPdfName(data.name).replace(/_?sheet\.pdf$|\.pdf$/, "") + "_hero_card.jpg";
+    try {
+      let file = null; try { file = new File([pic.blob], fname, { type: "image/jpeg" }); } catch (_) {}
+      if (file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file] }); onClose(); say("Shared"); return; } catch (e) { if (e && e.name === "AbortError") return; } }
+      const a = document.createElement("a"); a.href = pic.url; a.download = fname; a.click(); onClose(); say(ssPdfSavedMsg().replace("PDF", "Picture"));
+    } catch (_) { say("Couldn't share the picture. Please try again"); } finally { setBusy(false); }
+  };
+  return /*#__PURE__*/React.createElement(SsSheet, { T: T, title: "Export and share", onClose: onClose, size: 430 }, /*#__PURE__*/React.createElement("div", { className: "smx-herosheet" },
+    /*#__PURE__*/React.createElement("div", { style: { display: "flex", gap: 9, padding: "14px 14px 0" } },
+      [["Hero card", "One picture"], ["Full PDF", "Every page"]].map((b, i) => /*#__PURE__*/React.createElement("button", { key: i, onClick: i ? onPdf : undefined, "aria-current": i ? undefined : "true", className: i ? "ss-press" : undefined, style: Object.assign(ssKnBtn(T, false), { boxSizing: "border-box", cursor: i ? "pointer" : "default" }, i ? {} : { border: "1px solid " + T.accent, background: T.accentFaint, color: T.accent, boxShadow: "inset 0 0 0 1px " + T.accent }) }, b[0], /*#__PURE__*/React.createElement("span", { style: { display: "block", fontFamily: "'EB Garamond',Georgia,serif", fontWeight: 600, fontSize: "calc(14px + var(--fc,0px))", lineHeight: 1.15, color: T.textSoft || T.text } }, b[1])))),
+    /*#__PURE__*/React.createElement("div", { className: "smx-card-pic", style: { margin: "10px auto 0", aspectRatio: "4/5", width: "min(calc(100% - 28px), calc((100dvh - 272px) * 0.8), 400px)", flex: "none", borderRadius: 12, overflow: "hidden", background: T.bg, border: "1px solid " + T.borderLight, boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center" } },
+      pic ? /*#__PURE__*/React.createElement("img", { src: pic.url, alt: "Hero card of " + (String(data.name || "").trim() || "your character"), draggable: false, style: { width: "100%", height: "100%", objectFit: "contain", display: "block" } })
+        : /*#__PURE__*/React.createElement("span", { role: "status", style: { padding: 16, fontSize: "calc(16px + var(--fc,0px))", lineHeight: 1.4, color: T.textSoft || T.text, textAlign: "center" } }, bad ? "The picture couldn't be made. Close this and try again." : "Drawing the card\u2026")),
+    /*#__PURE__*/React.createElement("div", { className: "smx-balance", style: { padding: "9px 14px 0", textAlign: "center", fontSize: "calc(14.5px + var(--fc,0px))", lineHeight: 1.3, color: T.textSoft || T.text } }, low ? "Some of these numbers still need a check." : data.avatarImg ? "Nothing is sent until you share it." : "Add your character's picture first, and it goes on the card."),
+    /*#__PURE__*/React.createElement("div", { style: { display: "flex", gap: 9, padding: "11px 14px 14px" } },
+      has && /*#__PURE__*/React.createElement("button", { onClick: () => { buzz(12); setNums(v => !v); }, "aria-pressed": nums, className: "ss-press", style: ssKnBtn(T, false) }, nums ? "Hide numbers" : "Show numbers"),
+      !has && /*#__PURE__*/React.createElement("button", { onClick: onClose, className: "ss-press", style: ssKnBtn(T, false) }, "Close"),
+      /*#__PURE__*/React.createElement("button", { onClick: send, "aria-disabled": !pic || busy ? "true" : undefined, className: "ss-press v94-onmetal", style: Object.assign(ssKnBtn(T, true), { border: "1px solid transparent", backgroundOrigin: "border-box", opacity: pic && !busy ? 1 : 0.55 }) }, "Share"))));
+}
 function ExportInfoDialog({ T, name, nNotes, onConfirm, onClose }) {
   useSsBack(true, onClose);
   const [dontShow, setDontShow] = useState(false);
@@ -9787,6 +9878,7 @@ const SS_PLACES = [
   { k: "journal", label: "Journal", w: "journal diary session notes log" },
   { k: "album", label: "Photo Album", w: "photo album pictures photos images gallery" },
   { k: "export", label: "Export / Share", w: "export share pdf print printing send" },
+  { k: "hero", label: "Hero card", w: "hero card share picture image friend post" },
   { k: "backup", label: "Backup file", w: "backup file save download copy" },
   { k: "theme", label: "Theme", w: "theme themes colors colours look style" },
   { k: "scan", label: "Add pages", w: "add pages scan more photos" },
@@ -9994,7 +10086,7 @@ function CharacterScreen({
   })(), [_qRaw, data]);
   const _ssdlDiceHits = (!_q ? [] : SSDL_CATALOG.filter(function (e) { var hay = (e.name + " " + e.aliases).toLowerCase(); for (var i = 0; i < _tokens.length; i++) { if (hay.indexOf(_tokens[i]) < 0) return false; } return true; }).slice(0, 8).map(function (e) { return { catKey: "__dice", tool: e.id, sectionTitle: "Dice Library & Calculator", label: e.name, value: e.family }; }));
   const _places = _qRaw.length < 3 ? [] : SS_PLACES.filter(function (p) { if (p.k === "scan" && !onAddScan) return false; var ws = p.w.split(" "); return _qRaw.split(/\s+/).every(function (t) { return ws.some(function (w) { return w.indexOf(t) === 0; }); }); }).map(function (p) { return { place: p.k, catKey: null, sectionTitle: "Go to", label: p.label, value: "" }; });   /* v124 (K31) */
-  const openPlace = function (k) { if (k === "journal") setActiveCat("journal"); else if (k === "album") setActiveCat("__album"); else if (k === "dice") { ssdlPendingOpen = null; setActiveCat("__dice"); } else { setQuery(""); if (k === "export") requestExport(); else if (k === "backup") doBackup(); else if (k === "scan") onAddScan(); else if (k === "theme") { try { window.scrollTo(0, 0); if (swipeRef.current) swipeRef.current.scrollTop = 0; } catch (_) {} setThemeOpen(true); } } };
+  const openPlace = function (k) { if (k === "journal") setActiveCat("journal"); else if (k === "album") setActiveCat("__album"); else if (k === "dice") { ssdlPendingOpen = null; setActiveCat("__dice"); } else { setQuery(""); if (k === "export" || k === "hero") setHeroOpen(true); else if (k === "backup") doBackup(); else if (k === "scan") onAddScan(); else if (k === "theme") { try { window.scrollTo(0, 0); if (swipeRef.current) swipeRef.current.scrollTop = 0; } catch (_) {} setThemeOpen(true); } } };
   const doBackup = () => { const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }); ssDownload(blob, `${(data.name || "character").replace(/[^a-z0-9]/gi, "_")}.json`); };
   const openHit = function (r) {
     if (r.place) return openPlace(r.place);
@@ -10503,7 +10595,7 @@ function CharacterScreen({
   const [editField, setEditField] = useState(null);
   const padAt = editField && editField.pad ? ssKnFind(ssKnAll(data), editField.key) : null;
   useEffect(() => { if (editField && editField.pad && !padAt) setEditField(null); }, [editField, !!padAt]);   /* the field is gone */
-  const [exportPrompt, setExportPrompt] = useState(false);
+  const [exportPrompt, setExportPrompt] = useState(false), [heroOpen, setHeroOpen] = useState(false);   /* v146 (K46) */
   const askConfirm = (title, message, run, confirmLabel) => setConfirm({ title: title, message: message, confirmLabel: confirmLabel, run: () => { run(); setConfirm(null); } });
   const [toast, setToast] = useState(null);
   const toastTimer = useRef(null);
@@ -10775,7 +10867,7 @@ function CharacterScreen({
       color: T.textSoft,
       lineHeight: 1.6
     }
-  }, /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", null, hb(T, "Double-check card"), ": Tap it if it appears, then \u2713 Looks right or \u270e Edit each flagged value. Your own pages show right there for up to 30 days, kept only on this device. If we couldn't read a value, Fill it in or Leave blank."), /*#__PURE__*/React.createElement("div", null, hb(T, "Search this character\u2026"), ": Find any field, value, note, table row or dice tool. Tap a result to jump there; Back returns to your results."), /*#__PURE__*/React.createElement("div", null, hb(T, "Group cards"), ": Tap Combat, Skills or any card to open it. Back returns; swipe to change groups."), /*#__PURE__*/React.createElement("div", null, hb(T, "Key numbers"), ": Up to four sit under the name. Tap one, type how much, then Take away, Add or Set to. Tap \u22ee beside them to choose which ones show, or to hide them."), /*#__PURE__*/React.createElement("div", null, hb(T, "Tap to edit"), ": Tap a number to open the number pad, or the small \u2212 and + to change it by one. Tap other fields to open their writing view; long text opens as a page to read, with its own Edit button. \u2713 Save keeps it; \u21b6 Undo steps back."), /*#__PURE__*/React.createElement("div", null, hb(T, "Edit and Done"), ": Pages open for reading. Tap Edit, at the top or bottom of a page, to show the \u22ee menus and the Add boxes; tap Done to put them away. A small die beside an entry rolls it."), /*#__PURE__*/React.createElement("div", null, hb(T, "The \u22ee menu"), ": With Edit on, on any field, header, section or group: \u270e Edit, \u2191 Move up, \u2193 Move down. Edit renames titles."), /*#__PURE__*/React.createElement("div", null, hb(T, "Drag to reorder"), ": With Edit on, press and hold a field or header, then drag it up or down within its section. Move up and Move down in the \u22ee menu still work."), /*#__PURE__*/React.createElement("div", null, hb(T, "Move or merge"), ": Fields use Move to section\u2026, sections Move to group\u2026, groups Merge into\u2026. Two sections with the same name can be joined. Delete always offers \u21b6 Undo."), /*#__PURE__*/React.createElement("div", null, hb(T, "Add fields, headers and tables"), ": With Edit on, at a section's bottom, tap + Field, + Header (a titled divider) or + Table (rows and columns)."), /*#__PURE__*/React.createElement("div", null, hb(T, "Add sections and groups"), ": On the character page, Add section adds a section and Add group makes your own group."), /*#__PURE__*/React.createElement("div", null, hb(T, "Tables"), ": With Edit on, open a table's \u22ee \u2192 \u270e Edit, then + Add row or + Add column."), /*#__PURE__*/React.createElement("div", null, hb(T, "Portrait"), ": Tap Add a portrait, or Adjust/Replace Photo to drag, zoom or swap. \u2713 Done locks it."), /*#__PURE__*/React.createElement("div", null, hb(T, "Journal"), ": Keep session notes here. Add one after each game."), /*#__PURE__*/React.createElement("div", null, hb(T, "Photo Album"), ": + Add Photo keeps maps, minis and art. Needs a signed-in account; syncs across devices."), /*#__PURE__*/React.createElement("div", null, hb(T, "Dice Library & Calculator"), ": Rollers, cards, oracles, calculator. Tap one; \u2039 All Dice returns."), /*#__PURE__*/React.createElement("div", null, hb(T, "Add pages"), ": New pages arrive as fresh sections. Uses one Character Scan, up to 10 pages."), /*#__PURE__*/React.createElement("div", null, hb(T, "Export / Share"), ": \u2913 builds a polished PDF. Backup file saves a re-importable copy."), /*#__PURE__*/React.createElement("div", null, hb(T, "Retire"), ": On Home, tap ⋮ on a card, then Retire, to move a character to Fallen Heroes. Nothing is deleted; Restore brings it back."))), /*#__PURE__*/React.createElement("button", {
+  }, /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", null, hb(T, "Double-check card"), ": Tap it if it appears, then \u2713 Looks right or \u270e Edit each flagged value. Your own pages show right there for up to 30 days, kept only on this device. If we couldn't read a value, Fill it in or Leave blank."), /*#__PURE__*/React.createElement("div", null, hb(T, "Search this character\u2026"), ": Find any field, value, note, table row or dice tool. Tap a result to jump there; Back returns to your results."), /*#__PURE__*/React.createElement("div", null, hb(T, "Group cards"), ": Tap Combat, Skills or any card to open it. Back returns; swipe to change groups."), /*#__PURE__*/React.createElement("div", null, hb(T, "Key numbers"), ": Up to four sit under the name. Tap one, type how much, then Take away, Add or Set to. Tap \u22ee beside them to choose which ones show, or to hide them."), /*#__PURE__*/React.createElement("div", null, hb(T, "Tap to edit"), ": Tap a number to open the number pad, or the small \u2212 and + to change it by one. Tap other fields to open their writing view; long text opens as a page to read, with its own Edit button. \u2713 Save keeps it; \u21b6 Undo steps back."), /*#__PURE__*/React.createElement("div", null, hb(T, "Edit and Done"), ": Pages open for reading. Tap Edit, at the top or bottom of a page, to show the \u22ee menus and the Add boxes; tap Done to put them away. A small die beside an entry rolls it."), /*#__PURE__*/React.createElement("div", null, hb(T, "The \u22ee menu"), ": With Edit on, on any field, header, section or group: \u270e Edit, \u2191 Move up, \u2193 Move down. Edit renames titles."), /*#__PURE__*/React.createElement("div", null, hb(T, "Drag to reorder"), ": With Edit on, press and hold a field or header, then drag it up or down within its section. Move up and Move down in the \u22ee menu still work."), /*#__PURE__*/React.createElement("div", null, hb(T, "Move or merge"), ": Fields use Move to section\u2026, sections Move to group\u2026, groups Merge into\u2026. Two sections with the same name can be joined. Delete always offers \u21b6 Undo."), /*#__PURE__*/React.createElement("div", null, hb(T, "Add fields, headers and tables"), ": With Edit on, at a section's bottom, tap + Field, + Header (a titled divider) or + Table (rows and columns)."), /*#__PURE__*/React.createElement("div", null, hb(T, "Add sections and groups"), ": On the character page, Add section adds a section and Add group makes your own group."), /*#__PURE__*/React.createElement("div", null, hb(T, "Tables"), ": With Edit on, open a table's \u22ee \u2192 \u270e Edit, then + Add row or + Add column."), /*#__PURE__*/React.createElement("div", null, hb(T, "Portrait"), ": Tap Add a portrait, or Adjust/Replace Photo to drag, zoom or swap. \u2713 Done locks it."), /*#__PURE__*/React.createElement("div", null, hb(T, "Journal"), ": Keep session notes here. Add one after each game."), /*#__PURE__*/React.createElement("div", null, hb(T, "Photo Album"), ": + Add Photo keeps maps, minis and art. Needs a signed-in account; syncs across devices."), /*#__PURE__*/React.createElement("div", null, hb(T, "Dice Library & Calculator"), ": Rollers, cards, oracles, calculator. Tap one; \u2039 All Dice returns."), /*#__PURE__*/React.createElement("div", null, hb(T, "Add pages"), ": New pages arrive as fresh sections. Uses one Character Scan, up to 10 pages."), /*#__PURE__*/React.createElement("div", null, hb(T, "Export / Share"), ": \u2913 builds a polished PDF. Export / Share also makes a hero card, one picture to send to a friend. Backup file saves a re-importable copy."), /*#__PURE__*/React.createElement("div", null, hb(T, "Retire"), ": On Home, tap ⋮ on a card, then Retire, to move a character to Fallen Heroes. Nothing is deleted; Restore brings it back."))), /*#__PURE__*/React.createElement("button", {
     onClick: () => setShowHelp(false),
     className: "ss-press",
     style: {
@@ -10985,7 +11077,7 @@ function CharacterScreen({
     key: editField.key, T: T, f: padAt.f, onClose: () => setEditField(null), onFull: () => setEditField({ si: padAt.si, fi: padAt.fi }), roll: _rollFor(padAt.si, padAt.fi), onSave: v => saveNumber(editField.key, v)
   }) : null) : editField && /*#__PURE__*/React.createElement(FieldEditModal, {
     T: T, data: data, si: editField.si, fi0: editField.fi, isHeader: !!editField.header, roll: editField.header ? null : _rollFor(editField.si, editField.fi), updateBoth: updateFieldBoth, moveField: moveField, moveToSection: (s, f) => setMoveItem({ si: s, fi: f }), onClose: () => setEditField(null)
-  }), refill && /*#__PURE__*/React.createElement(RefillSheet, { T: T, data: data, sec: refill, onClose: () => setRefill(null), onSave: picks => { setRefill(null); setData(p => { const n = ssRefillRun(p, picks); if (n !== p) snap(p); return n; }); showToast(picks.length === 1 ? picks[0].name + " refilled" : picks.length + " refilled", true); } }), statusOpen && /*#__PURE__*/React.createElement(StatusSheet, { T: T, data: data, onSave: saveStatus, onClose: () => setStatusOpen(false) }), rollSet && /*#__PURE__*/React.createElement(SetRollSheet, { key: rollSet.id, T: T, data: data, at: rollSet, onClose: () => setRollSet(null), onSave: (row, val, msg) => saveSetRoll(rollSet.si, rollSet.fi, rollSet.id, row, val, msg) }), rollsOpen && /*#__PURE__*/React.createElement(MyRollsSheet, { T: T, data: data, start: rollsOpen, onClose: () => setRollsOpen(null), onSave: (rolls, die, msg) => { setData(p => { snap(p); const n = Object.assign({}, p, { rolls: rolls }); if (die) n.rollDie = die; return n; }); if (msg) showToast(msg, true); } }), exportPrompt && /*#__PURE__*/React.createElement(ExportInfoDialog, {
+  }), heroOpen && /*#__PURE__*/React.createElement(HeroCardSheet, { T: T, data: data, look: themeKey, onClose: () => setHeroOpen(false), say: m => showToast(m), onPdf: () => { setHeroOpen(false); requestExport(); } }), refill && /*#__PURE__*/React.createElement(RefillSheet, { T: T, data: data, sec: refill, onClose: () => setRefill(null), onSave: picks => { setRefill(null); setData(p => { const n = ssRefillRun(p, picks); if (n !== p) snap(p); return n; }); showToast(picks.length === 1 ? picks[0].name + " refilled" : picks.length + " refilled", true); } }), statusOpen && /*#__PURE__*/React.createElement(StatusSheet, { T: T, data: data, onSave: saveStatus, onClose: () => setStatusOpen(false) }), rollSet && /*#__PURE__*/React.createElement(SetRollSheet, { key: rollSet.id, T: T, data: data, at: rollSet, onClose: () => setRollSet(null), onSave: (row, val, msg) => saveSetRoll(rollSet.si, rollSet.fi, rollSet.id, row, val, msg) }), rollsOpen && /*#__PURE__*/React.createElement(MyRollsSheet, { T: T, data: data, start: rollsOpen, onClose: () => setRollsOpen(null), onSave: (rolls, die, msg) => { setData(p => { snap(p); const n = Object.assign({}, p, { rolls: rolls }); if (die) n.rollDie = die; return n; }); if (msg) showToast(msg, true); } }), exportPrompt && /*#__PURE__*/React.createElement(ExportInfoDialog, {
     T: T, name: data.name, nNotes: (data.sessionNotes || []).filter(n => n && n.text).length, onConfirm: (dontShow, withJ) => { if (dontShow) store.set("ss_export_ok", true); setExportPrompt(false); exportSheet(withJ === true); }, onClose: () => setExportPrompt(false)
   }), /*#__PURE__*/React.createElement("div", {
     ref: swipeRef, className: "ss-body", "data-view": activeCat === null ? "hub" : undefined,
@@ -11167,7 +11259,7 @@ function CharacterScreen({
     activeCat: activeCat,
     setActiveCat: setActiveCat,
     onAddScan: onAddScan,
-    onExport: requestExport,
+    onExport: () => { ssTapShield(); setHeroOpen(true); },
     onBackup: doBackup,
     onAddSection: addSection,
     onAddGroup: () => setAddGroup(true),
@@ -11182,7 +11274,7 @@ function CharacterScreen({
   }, /*#__PURE__*/React.createElement("div", {
     className: "smx-balance",
     style: { textAlign: "center", fontSize: "calc(12.5px + var(--fa,0px))", color: T.textMuted, opacity: 0.8, marginTop: 2, padding: "0 12px", lineHeight: 1.45 }
-  }, "Share or save a polished PDF, or back up this\u00a0character."), isSample && onAddOwn && /*#__PURE__*/React.createElement("div", { className: "smx-ownwrap", style: { width: "100%" } }, /*#__PURE__*/React.createElement("div", { className: "smx-own", style: { marginTop: 22, border: "1.5px solid " + T.accent, borderRadius: 14, background: T.cardGrad || T.surface, boxShadow: T.cardShadow, padding: "16px 14px 14px", textAlign: "center" } },
+  }, "Share a hero card or a PDF, or back up this\u00a0character."), isSample && onAddOwn && /*#__PURE__*/React.createElement("div", { className: "smx-ownwrap", style: { width: "100%" } }, /*#__PURE__*/React.createElement("div", { className: "smx-own", style: { marginTop: 22, border: "1.5px solid " + T.accent, borderRadius: 14, background: T.cardGrad || T.surface, boxShadow: T.cardShadow, padding: "16px 14px 14px", textAlign: "center" } },
         /*#__PURE__*/React.createElement("div", { style: { fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: "calc(17px + var(--fa,0px))", lineHeight: 1.3, color: T.accent } }, "Your character next?"),
         /*#__PURE__*/React.createElement("div", { className: "smx-pretty", style: { fontSize: "calc(16px + var(--fa,0px))", lineHeight: 1.45, color: T.text, margin: "4px 0 12px" } }, "Photograph your own pages, handwritten or printed, then add your own picture. Any tabletop RPG."),
         /*#__PURE__*/React.createElement("div", { style: { display: "flex", gap: 9 } }, onSampleAgain && /*#__PURE__*/React.createElement("button", { onClick: onSampleAgain, className: "ss-press", style: ssKnBtn(T, false) }, "Watch again"), /*#__PURE__*/React.createElement("button", { onClick: onAddOwn, className: "ss-press v94-onmetal", style: ssKnBtn(T, true) }, "Add mine")))), !isSample && lowConfCount === 0 && /*#__PURE__*/React.createElement("div", { style: { width: "100%" } }, /*#__PURE__*/React.createElement(ScanCheck, {
