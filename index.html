@@ -3,7 +3,7 @@
 <head>
 <style>html{background:#0A0A0C}</style>
 <style>:root{--fb-accent:#8a6a2f;--fb-accent-ink:#ffffff}</style>
-<script>window.SS_BUILD='v146';window.DIGIRUNE_FEEDBACK={app:'Sheetmancer',version:'build '+window.SS_BUILD,endpoint:'https://digirune-feedback.will-6d6.workers.dev/report',siteKey:'0x4AAAAAAFW88K0K9FyRmEzA',fallbackEmail:'will@digirunestudios.com',aiNotice:'I understand my note may be read with help from an AI service (Anthropic).'};</script>
+<script>window.SS_BUILD='v147';window.DIGIRUNE_FEEDBACK={app:'Sheetmancer',version:'build '+window.SS_BUILD,endpoint:'https://digirune-feedback.will-6d6.workers.dev/report',siteKey:'0x4AAAAAAFW88K0K9FyRmEzA',fallbackEmail:'will@digirunestudios.com',aiNotice:'I understand my note may be read with help from an AI service (Anthropic).'};</script>
 <script src="digirune-feedback.js?v=89"></script>
 
 <!-- Sheetmancer (formerly SheetSnap) v1.1.0-chassis — DigiRune Studios. Self-contained PWA: precompiled React (no Babel/CDN), data-URI manifest + icons, offline service worker (sw-v1.js), install prompt, safe-area + back-button. Built 2026-06-06. -->
@@ -1223,6 +1223,15 @@ html[data-smx-theme]:not([data-smx-theme="candlelit"]) .smx-sec{box-sizing:borde
 .smx-herosheet{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr auto;align-items:center}
 .smx-herosheet>.smx-card-pic{grid-column:1;grid-row:1/4;width:auto!important;height:calc(100dvh - 58px);margin:12px 0 12px 14px!important}
 .smx-herosheet>:not(.smx-card-pic){grid-column:2}}
+.smx-spotring{position:fixed;z-index:1400;pointer-events:none;box-sizing:border-box;border:3px solid;border-radius:14px;box-shadow:0 0 0 200vmax rgba(0,0,0,.66),0 0 26px 4px rgba(255,220,140,.35);animation:smxSpot 1.3s ease-in-out infinite alternate}
+.smx-tip{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 12px;box-sizing:border-box;max-width:560px;margin:12px auto;padding:11px 12px 11px 15px;border-radius:14px;width:calc(100% - 24px)}
+.smx-tip[data-tip=home]{width:100%;max-width:none;margin:0 0 12px}
+@media (max-height:480px){.smx-spotbub{max-width:250px;padding:9px 11px}}
+.smx-spotdim{position:fixed;inset:0;z-index:1400;background:rgba(0,0,0,.5)}
+.smx-spotbub{position:fixed;z-index:1401;box-sizing:border-box;width:max-content;max-width:min(320px,calc(100vw - 24px));min-width:200px;padding:14px 14px 12px;border-radius:14px;box-shadow:0 14px 34px rgba(0,0,0,.55);text-align:center;font-family:'EB Garamond',Georgia,serif}
+.smx-spotmid{left:50%;top:50%;transform:translate(-50%,-50%)}
+@keyframes smxSpot{from{outline:0 solid transparent;outline-offset:0}to{outline:2px solid rgba(255,225,150,.55);outline-offset:4px}}
+@media (prefers-reduced-motion:reduce){.smx-spotring{animation:none}}
 /* ---------- Arcane Violet gets its room: violet dice on the table ---------- */
 html[data-smx-theme="arcaneViolet"] .atmo-bg+div[style*="padding: 28px 20px 14px"]{padding-top:150px!important;border-bottom:0!important;background:linear-gradient(180deg,rgba(26,16,40,0) 0%,rgba(26,16,40,.2) 45%,rgba(26,16,40,.9) 88%,#1A1028 100%),url(studio/room-violet.webp) center 30%/cover no-repeat!important}
 html[data-smx-theme="arcaneViolet"]:has(.v76-portrait) .atmo-bg,html[data-smx-theme="arcaneViolet"]:has(.smx-sec) .atmo-bg{background:linear-gradient(180deg,rgba(26,16,40,.05) 0%,rgba(26,16,40,.45) 30%,rgba(26,16,40,.90) 52%,#1A1028 70%),url(studio/room-violet-plate.webp) center top/100% auto no-repeat,#1A1028!important}
@@ -3189,6 +3198,140 @@ const MoveButtons = ({
 }, "\u25BC"));
 
 /* ━━━━ EDITABLE COMPONENTS ━━━━ */
+/* ━━━━ v147 (item 49): "HOW DO I...?" One searchable page of short answers, on Home and inside a character, in place of the two long
+   help texts. "Show me" goes to the real screen and puts a ring around the real button. ━━━━
+   g group, q question, w words people may type, a answer, at where ("home"/"char"), sel what to ring (text or label, or a css selector),
+   page: a section page to open first ("any", "num", "roll", "refill"), edit: with Edit on, tip: the words beside the ring, none: when it isn't there now */
+const SS_HOW = [
+  { g: "Start here", k: "add", q: "add a character?", w: "by hand without scanning blank own new scan photo picture upload pdf import sheet start create", a: "Tap Add a character, then take a photo of each page or upload photos or a PDF. Up to 10 pages make one character. A few lines written on plain paper work too, and you can add the rest by hand.", at: "home", sel: /^Add (a|another) character/i, tip: "Tap here, then add your pages." },
+  { g: "Start here", k: "photos", q: "take photos that read well?", w: "rescan again iphone tips camera blurry light handwriting dark shadow quality", a: "Lay the page flat in good light, fill the screen with it and hold still. Clear handwriting is fine. Add every page that goes with the sheet: spells, gear, backstory, notes." },
+  { g: "Start here", k: "wait", q: "know how long reading takes?", w: "stuck minutes time minutes slow waiting create scan long", a: "It can take a few minutes. Keep the screen open while your pages are read." },
+  { g: "Start here", k: "check", q: "check what was read?", w: "leave blank rescan review missing wrong mistake double-check verify unsure yellow correct error fix", a: "When a value wasn't clear, a Double-check card shows on your character. Tap it, then keep it, fix it, fill it in or leave it blank, with your own page beside it. Your pages stay on this device for up to 30 days.", at: "char", sel: /^Double-check \d/, tip: "Tap here to look at the values that weren't clear.", none: "Nothing to check on this character. When a value isn't clear, a Double-check card shows on this page." },
+  { g: "Start here", k: "sample", q: "try it without my own pages?", w: "example sample example demo test free", a: "Open the sample character. It's free, and nothing you do there is saved.", act: "sample", say: "Open the sample" },
+  { g: "Start here", k: "tour", q: "take the tour again?", w: "tutorial guide learn welcome tips walkthrough lesson start", a: "Three taps on the sample character, about a minute. The small tips come back too.", act: "tour", say: "Start the tour" },
+  { g: "Start here", k: "scans", q: "get more Character Scans?", w: "subscription refund out ads free subscribe money more buy price cost pay purchase credits left many", a: "Each new character, or Add pages, uses one Character Scan. Tap Your Character Scans on Home to see how many you have and to get more. There are no ads and no subscription.", at: "home", sel: ".smx-scan-pill", tip: "Your Character Scans are here." },
+
+  { g: "At the table", k: "num", q: "change hit points fast?", w: "hp ac temp max xp gold arrows death saves stats level experience money coins hp damage heal health number take away add set key", a: "Tap a key number under the name and type how much. Then tap Take away, Add or Set to.", at: "char", sel: "[data-kn]", tip: "Tap a number to change it.", none: "No numbers show at the top of this character. Tap Key numbers, near the end of this page, to choose up to four from the numbers it has." },
+  { g: "At the table", k: "kn", q: "choose the numbers at the top?", w: "ac temp max xp gold key numbers pick hide show armor class speed initiative", a: "Up to four sit under the name. Tap Key numbers to choose them, or to hide them.", at: "char", sel: /^Key numbers$/, tip: "Choose your four numbers here." },
+  { g: "At the table", k: "dice", q: "roll dice?", w: "history last rolls sound mute coin flip percentile crit roller d20 cards tarot oracle calculator random my rolls library", a: "Tap Dice to open the Dice Library: rollers, cards, oracles and a calculator. Rolls you save wait there in My Rolls.", at: "char", sel: /^Dice$/, tip: "Every die and card is in here." },
+  { g: "At the table", k: "rowroll", q: "roll straight from my sheet?", w: "weapon saves check initiative attack stat skill die set a roll damage", a: "A small die beside an entry rolls it, and tables have a Roll button. No die there? Tap Edit, open the \u22ee beside the entry and choose Set a roll.", at: "char", page: "roll", sel: ".smx-rowroll,.ss-rollbtn", tip: "Tap here to roll it.", none: "This character has nothing with dice in it yet. Tap Edit on a page, open the \u22ee beside an entry and choose Set a roll." },
+  { g: "At the table", k: "refill", q: "refill after a rest?", w: "rest spell slots ammo uses reset long short recharge full", a: "Open the page and tap Refill after a rest at the end of the section. It fills things that come back with rest, like hit points and spell slots, when they are written with a total: 12/20 goes back to 20/20.", at: "char", page: "refill", sel: "[data-refill]", tip: "Tap here to fill things back up.", none: "Nothing to refill right now. The button shows at the end of a section when something that comes back with rest, like hit points or spell slots, is written with its total, like 12/20, and is below it." },
+  { g: "At the table", k: "status", q: "mark poisoned, stunned or another status?", w: "exhaustion charmed condition effect prone blind", a: "Tap Status and pick what applies. It shows on the character until you clear it.", at: "char", sel: /^Status/, tip: "Pick a status here." },
+  { g: "At the table", k: "find", q: "find something fast?", w: "swipe move between pages inventory weapon search look for spell item word", a: "Type a word in the search box. It looks through every field, note, table and dice tool on this character. You can also swipe left or right to go from one page to the next.", at: "char", sel: "input[placeholder^='Search this']", tip: "Type any word here." },
+  { g: "At the table", k: "journal", q: "keep notes between games?", w: "journal session log diary write", a: "Tap Journal and add a note after each game.", at: "char", sel: /^Journal$/, tip: "Your session notes live here." },
+
+  { g: "Change your character", k: "edit", q: "change a value?", w: "name xp gold inventory ac rename stats autosave save edit number word text field plus minus update level", a: "Tap it. Numbers open a number pad and words open a place to write. The small \u2212 and + change a number by one. Tap Save to keep the words you typed; numbers save by themselves.", at: "char", page: "num", sel: ".v94-step", tip: "Tap \u2212 or +, or tap the number itself.", none: "Open any page and tap a value to change it." },
+  { g: "Change your character", k: "long", q: "change a long spell or description?", w: "text spell feature read card paper write", a: "Tap it and it opens as a card to read. Tap Edit on the card to change the words, then Save." },
+  { g: "Change your character", k: "addf", q: "add a field, a header or a table?", w: "note add new row column list item line entry", a: "Open a page and tap Edit. Then use + Field, + Header or + Table at the end of a section.", at: "char", page: "any", edit: true, sel: ".smx-addrow", tip: "Add a field, a header or a table here. Tap Done when you finish." },
+  { g: "Change your character", k: "move", q: "move, rename or delete something?", w: "sort arrange reorder drag order remove merge title menu dots", a: "Open a page and tap Edit. Tap the \u22ee beside anything for its choices. To change the order, you can also press and hold a row and drag it within its section.", at: "char", page: "any", edit: true, sel: /^Options$/, tip: "Every choice is behind these dots." },
+  { g: "Change your character", k: "rows", q: "add or take out a table row or column?", w: "delete row column inventory spell list weapon gear edit table", a: "Open the page and tap Edit. + Add row and + Add column show under the table. To take one out, open the \u22ee beside the table, tap Edit, then the \u2715 by that row or column." },
+  { g: "Change your character", k: "undo", q: "undo a mistake?", w: "redo back wrong accident restore", a: "After a delete, a refill, the number pad, or a move to another section or group, tap Undo in the message at the bottom. It stays for a few seconds. For anything else, just change it back." },
+  { g: "Change your character", k: "sec", q: "add a section or a group?", w: "new page category tab organize", a: "Near the end of the character page, tap Add section or Add group.", at: "char", sel: /^Add section$/, tip: "Add section and Add group are here." },
+  { g: "Change your character", k: "group", q: "rename, join or delete a group?", w: "merge card category combine sections same name order", a: "On the character page, tap the \u22ee on the group's card. Edit renames it, and Merge into puts it together with another group. Inside a group, two sections with the same name can be joined from their \u22ee with Edit on.", at: "char", sel: "[data-catmenu] button,.hub-cell [aria-label='Options']", tip: "Every choice for this group is behind these dots.", none: "This character has no groups yet. Tap Add group, near the end of its page, to make one." },
+  { g: "Change your character", k: "pic", q: "add or change the picture?", w: "portrait photo image art avatar face crop zoom", a: "No picture yet? Tap its place and choose one of your own. To change it, tap the small camera on its corner, then drag, zoom or swap it. Tap Done to keep it.", at: "char", sel: "[data-addpic],[aria-label='Adjust/Replace Photo']", tip: "Tap here to add or adjust the picture." },
+  { g: "Change your character", k: "album", q: "keep maps, minis and art?", w: "photo album pictures gallery", a: "Open Photo Album on the character and tap + Add Photo. It needs you to be signed in, and it follows you to your other devices.", at: "char", sel: /^Photo Album/, tip: "Your pictures go in here." },
+  { g: "Change your character", k: "more", q: "add more pages later?", w: "scan another page new spells level up", a: "On Home, tap the \u22ee on the character's card, then Add pages. The new pages arrive as new sections and use one Character Scan.", at: "home", sel: /^More for /, tip: "Tap the dots, then Add pages.", none: "Each character's card on Home has a \u22ee with Add pages in it. There is no card here right now." },
+
+  { g: "Look and share", k: "themeh", q: "change how Home looks?", w: "dark mode settings theme color colour background dark light room", a: "Tap Theme at the top of Home and pick a room.", at: "home", sel: ".smx-look-btn", tip: "Pick a room for Home here." },
+  { g: "Look and share", k: "themec", q: "change how a character looks?", w: "dark mode settings colors theme color colour background dark light room", a: "Tap Theme inside the character and pick a room. Each character keeps its own.", at: "char", sel: ".smx-theme-btn", tip: "Pick a room for this character here." },
+  { g: "Look and share", k: "text", q: "make the text bigger?", w: "zoom settings glasses font size large small read eyes", a: "Tap Text size at the top of Home, or Theme inside a character, and pick Normal, Large or Extra large. Each device keeps its own choice.", at: "home", sel: ".smx-text-btn", tip: "Make the text bigger here." },
+  { g: "Look and share", k: "hero", q: "show my character to a friend?", w: "share hero card picture send post image", a: "Tap Export / Share. The hero card is one picture with the portrait, the name and the key numbers.", at: "char", sel: /^Export \/ Share$/, tip: "Your hero card is in here." },
+  { g: "Look and share", k: "pdf", q: "print it or make a PDF?", w: "paper print export file document", a: "Tap Export / Share, then Full PDF. The arrow at the top of the character goes straight there.", at: "char", sel: /^Export or share a PDF/, tip: "This arrow makes the PDF." },
+
+  { g: "Keep it safe", k: "devices", q: "use my characters on another device?", w: "transfer iphone ipad laptop pc email password switch move autosave cloud sync account phone tablet computer sign in login new", a: "Sign in with the same account on both. Your characters follow you.", at: "home", sel: /^(Sign in|Signed in|Account)/, tip: "Sign in or open your account here." },
+  { g: "Keep it safe", k: "backup", q: "back up my characters?", w: "save file export copy download", a: "This saves every character in one file. Import from Backup on Home brings them back on any device, free. Backup file, near the end of a character's page, saves just that one.", act: "backup", say: "Back up now" },
+  { g: "Keep it safe", k: "import", q: "bring back a backup?", w: "restore file import json", a: "Tap Import from Backup on Home and choose the file.", at: "home", sel: /Import from Backup/, tip: "Choose your backup file here." },
+  { g: "Keep it safe", k: "copy", q: "make a copy of a character?", w: "duplicate clone guard npc same", a: "On Home, tap the \u22ee on its card, then Make a copy. It gets the pages, the picture and the journal, not the Photo Album.", at: "home", sel: /^More for /, tip: "Tap the dots, then Make a copy.", none: "Each character's card on Home has a \u22ee with Make a copy in it. There is no card here right now." },
+  { g: "Keep it safe", k: "retire", q: "retire a character?", w: "fallen heroes dead died archive finished", a: "On Home, tap the \u22ee on its card, then Retire. It moves to Fallen Heroes, and Restore brings it back.", at: "home", sel: /^More for /, tip: "Tap the dots, then Retire.", none: "Each character's card on Home has a \u22ee with Retire in it. There is no card here right now." },
+  { g: "Keep it safe", k: "deleted", q: "get a deleted character back?", w: "lost gone missing recover trash restore recently", a: "Deleted characters wait 30 days in Recently deleted, at the end of Home and in Account.", at: "home", sel: /^Recently deleted/, tip: "Deleted characters wait here.", none: "Nothing is waiting here now. For 30 days after you delete a character, Recently deleted shows at the end of Home." },
+  { g: "Keep it safe", k: "older", q: "go back to an earlier version?", w: "safety copies history old undo restore", a: "While you're signed in, your account keeps dated copies for up to 30 days. Open Account, then Safety copies.", at: "home", sel: /^(Sign in|Signed in|Account)/, tip: "Sign in or open your account here, then Safety copies." },
+  { g: "Keep it safe", k: "offline", q: "play without a signal?", w: "update version offline internet wifi airplane connection", a: "Just open the app. Your characters work offline and catch up when you're back online. Updates install by themselves the next time you open the app." },
+  { g: "Keep it safe", k: "leave", q: "sign out or delete my account?", w: "password email change logout remove privacy data erase", a: "Tap Account at the top of Home. Signing out removes your characters from that device; they stay in your account.", at: "home", sel: /^(Sign in|Signed in|Account)/, tip: "You sign in here, and your account is here once you do." }
+  ,{ g: "Keep it safe", k: "report", q: "report a problem or an idea?", w: "bug contact support help broken crash feedback email wrong question suggest language privacy", a: "Tell DigiRune Studios what happened. You can write as much or as little as you like.", act: "report", say: "Write to us" }
+];
+function ssHowFind(q) {
+  const flat = v => { let s = String(v || "").toLowerCase(); try { s = s.normalize("NFKD").replace(/[\u0300-\u036f]/g, ""); } catch (_) {} return s; }, skip = /^(how|do|does|i|to|the|a|an|my|can|is|it|of|in|on|for|and|or|what|where|me|change|get|use|make|some)$/;
+  const all = flat(q).split(/[^a-z0-9]+/).filter(Boolean), ws = all.filter(w => !skip.test(w)); if (!ws.length) return SS_HOW;
+  const run = loose => { const hit = (t, w) => { const stem = w.length > 4 ? w.replace(/(ing|ed|es|s)$/, "") : w; return (" " + t + " ").indexOf(" " + stem + (w.length < 3 && !loose ? " " : "")) >= 0; };
+  return SS_HOW.map((x, i) => { const a = flat(x.q).replace(/[^a-z0-9]+/g, " "), b = flat(x.w).replace(/[^a-z0-9]+/g, " "), c = flat(x.a).replace(/[^a-z0-9]+/g, " "); let n = 0; for (const w of ws) { const s = hit(a, w) ? 6 : hit(b, w) ? (b.indexOf(w) === 0 ? 5.5 : 5) : hit(c, w) ? 1 : 0; if (!s) return null; n += s; } return { x: x, n: n, i: i }; }).filter(Boolean).sort((p, r) => r.n - p.n || p.i - r.i).map(o => o.x); }, first = run(false); return first.length ? first : run(true);   /* "ac" is a word; "di" is the start of one */
+}
+const ssReport = () => { try { if (window.DigiRuneFeedback) window.DigiRuneFeedback.open(); else window.location.href = "mailto:will@digirunestudios.com?subject=" + encodeURIComponent("Sheetmancer: report a problem or idea") + "&body=" + encodeURIComponent("App: Sheetmancer build " + (window.SS_BUILD || "") + "\nNote: emailed notes may be read with help from an AI service (Anthropic).\n\nWhat happened:\n"); } catch (_) {} };
+function SsHowTo({ T, where, onClose, foot }) {
+  const [q, setQ] = useState(""), [open, setOpen] = useState(null), list = useRef(null), E = React.createElement, fa = n => "calc(" + n + "px + var(--fa,0px))";
+  const words = q.trim(), found = words ? ssHowFind(words) : SS_HOW, order = where === "char" ? ["At the table", "Change your character", "Look and share", "Keep it safe", "Start here"] : ["Start here", "At the table", "Change your character", "Look and share", "Keep it safe"];
+  const run = x => { onClose(); setTimeout(() => { if (x.act === "report") ssReport(); else if (x.act === "backup") ssBackupAll({ skipAlbum: false }).catch(() => {}); else if (window.ssShowMe) window.ssShowMe(x); }, 60); };
+  const row = x => { const on = open === x.k; return E("div", { key: x.k, style: { borderBottom: "1px solid " + T.border } },
+    E("button", { onClick: e => { const row = e.currentTarget.parentNode; setOpen(on ? null : x.k); if (!on) setTimeout(() => { try { const L = list.current, a = row.getBoundingClientRect(), b = L.getBoundingClientRect(); if (a.bottom > b.bottom - 8) L.scrollTop += Math.min(a.bottom - b.bottom + 14, a.top - b.top - 4); } catch (_) {} }, 30); }, "aria-expanded": on ? "true" : "false", "data-how": x.k, style: { width: "100%", minHeight: 48, display: "flex", alignItems: "center", gap: 10, padding: "8px 2px", background: "none", border: "none", cursor: "pointer", textAlign: "left", color: on ? T.accent : T.text, fontFamily: "'EB Garamond',Georgia,serif", fontWeight: 600, fontSize: fa(17.5), lineHeight: 1.25 } }, E("span", { style: { flex: 1, minWidth: 0 } }, x.q.charAt(0).toUpperCase() + x.q.slice(1).replace(/\?$/, "")), E("span", { "aria-hidden": "true", style: { flex: "none", color: T.accent, fontSize: 15, transform: on ? "rotate(90deg)" : "none", transition: "transform .15s" } }, "\u25B8")),
+    on && E("div", { style: { padding: "0 2px 14px" } }, E("div", { className: "smx-pretty", style: { fontSize: fa(16.5), lineHeight: 1.45, color: T.textSoft || T.text } }, x.a),
+      (x.sel || x.act) && E("button", { onClick: () => run(x), "data-show": x.k, className: "ss-press v94-onmetal", style: Object.assign(ssKnBtn(T, true), { display: "block", flex: "none", width: "100%", minHeight: 46, marginTop: 11 }) }, x.say || "Show me"))); };
+  return E(SsSheet, { T: T, title: "How do I...?", onClose: onClose, size: 480 },
+    E("div", { style: { flex: "none", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 6px 0 18px" } }, E("div", { style: { fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: "calc(20px + var(--fc,0px))", color: T.accent } }, "How do I...?"),
+      E("button", { onClick: onClose, "aria-label": "Close help", className: "smx-x", style: { width: 44, height: 44, background: "none", border: "none", cursor: "pointer", fontSize: 18, color: T.textMuted } }, "\u2715")),
+    E("div", { style: { flex: "none", padding: "4px 18px 10px" } }, E("input", { type: "search", value: q, onChange: e => { setQ(e.target.value); setOpen(null); if (list.current) list.current.scrollTop = 0; }, placeholder: "Type a word, like dice", "aria-label": "Search help", autoComplete: "off", style: { width: "100%", boxSizing: "border-box", minHeight: 46, padding: "8px 14px", borderRadius: 12, border: "1px solid " + T.borderLight, background: T.bg, color: T.text, fontFamily: "'EB Garamond',Georgia,serif", fontSize: fa(17), outlineColor: T.accent } })),
+    E("div", { ref: list, className: "smx-howlist", style: { flex: "1 1 auto", minHeight: 0, overflowY: "auto", overscrollBehavior: "contain", padding: "0 18px 14px", borderTop: "1px solid " + T.borderLight } },
+      words ? (found.length ? found.map(row) : E("div", { role: "status", className: "smx-balance", style: { padding: "26px 8px", textAlign: "center", fontSize: fa(16.5), lineHeight: 1.45, color: T.textSoft || T.text } }, "Nothing matches that. Try one word, like dice, photo or backup."))
+        : order.map(g => E("div", { key: g }, E("h3", { style: { margin: "16px 0 2px", fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: fa(13.5), letterSpacing: 1, color: T.accent } }, g), SS_HOW.filter(x => x.g === g).map(row))),
+      foot, E("div", { style: { textAlign: "center", fontSize: fa(13), color: T.textMuted, paddingTop: 16 } }, "Sheetmancer \u00b7 build " + (window.SS_BUILD || ""))));
+}
+/* the ring around the real button. Tapping the button works as always; tapping anywhere else, Back or Escape only puts the ring away */
+const ssSpotFind = (sel, root) => { const seen = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== "hidden" && !e.closest("[data-spot],[role=dialog]"); }, R = root || document;
+  if (typeof sel === "string") return [...R.querySelectorAll(sel)].find(seen) || null;
+  return [...R.querySelectorAll("button,[role=button],label")].find(e => seen(e) && (sel.test(String(e.getAttribute("aria-label") || "").trim()) || sel.test(String(e.textContent || "").replace(/\s+/g, " ").trim()))) || null; };
+function SsSpot({ T, spot, onClose }) {
+  const ring = useRef(null), bub = useRef(null), el = useRef(null), t0 = useRef(Date.now()), [at, setAt] = useState("look"), closeRef = useRef(onClose), E = React.createElement; closeRef.current = onClose; const ring1 = h => !h || !h.isConnected ? null : h.matches("button,input,[tabindex]") ? h : h.querySelector("button"), shut = () => { const h = el.current; closeRef.current(); try { const g = ring1(h); if (g && g.tagName !== "INPUT") g.focus({ preventScroll: true }); } catch (_) {} };
+  useSsBack(true, () => closeRef.current());
+  useEffect(() => { let on = true, raf = 0; const begin = Date.now();
+    const place = () => { if (!on) return; const e = el.current, r = e && e.isConnected ? e.getBoundingClientRect() : null; if (e && !r) { closeRef.current(); return; }
+      if (r && ring.current && bub.current) { const p = 7, H = window.innerHeight, W = window.innerWidth, k = ring.current.style, b = bub.current, h = b.offsetHeight, w = b.offsetWidth; const x = Math.max(4, r.left - p), y = Math.max(4, r.top - p), x2 = Math.min(W - 4, r.right + p), y2 = Math.min(H - 4, r.bottom + p); k.left = x + "px"; k.top = y + "px"; k.width = Math.max(0, x2 - x) + "px"; k.height = Math.max(0, y2 - y) + "px";
+        const below = y2 + 14 + h <= H - 6, above = y - 14 - h >= 6; b.style.top = Math.max(6, Math.min(H - h - 6, below ? y2 + 14 : above ? y - 14 - h : (y + y2) / 2 - h / 2)) + "px"; let bx = (x + x2) / 2 - w / 2; if (!below && !above) { if (W - x2 > w + 24) bx = x2 + 12; else if (x > w + 24) bx = x - 12 - w; } /* sideways phones: beside it */ b.style.left = Math.max(12, Math.min(W - w - 12, bx)) + "px"; b.style.opacity = 1; }
+      raf = requestAnimationFrame(place); };
+    const look = () => { if (!on) return; const root = spot.sec ? document.getElementById("sec-" + spot.sec) : null, e = ssSpotFind(spot.sel, spot.sec && !spot.wide ? root || undefined : null);
+      if (e) { el.current = e; try { const low = window.innerHeight < 480, m = e.style.scrollMarginTop; if (low) e.style.scrollMarginTop = "76px"; e.scrollIntoView({ block: low ? "start" : "center", inline: "nearest" }); e.style.scrollMarginTop = m; } catch (_) {} setAt("ring"); setTimeout(place, 30); return; }
+      if (Date.now() - begin > 1600) { setAt("none"); return; } setTimeout(look, 80); };
+    look(); return () => { on = false; cancelAnimationFrame(raf); }; }, []);
+  useEffect(() => { const f = e => { if (bub.current && bub.current.contains(e.target)) return; const hit = el.current; const hr = spot.step && hit && hit.getBoundingClientRect(); if (hit && (hit.contains(e.target) || hr && e.clientX >= hr.left && e.clientX <= hr.right && e.clientY >= hr.top && e.clientY <= hr.bottom)) { if (hit.tagName === "INPUT" || hit.classList.contains("v94-step")) { setTimeout(() => closeRef.current("hit"), 0); return; }
+        /* the ring's own history step goes first, then the real tap: the button may open a sheet or a page with a step of its own */
+        e.preventDefault(); e.stopPropagation(); let gone = false; const go = () => { if (gone) return; gone = true; window.removeEventListener("popstate", go); setTimeout(() => { if (hit.isConnected) hit.click(); }, 20); }; window.addEventListener("popstate", go); setTimeout(go, 300); closeRef.current("hit"); return; } e.preventDefault(); e.stopPropagation(); if (!spot.step && Date.now() - t0.current > 450) closeRef.current(); }, k = e => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); shut(); } else if (e.key === "Tab") { e.preventDefault(); e.stopPropagation(); const g = bub.current && bub.current.querySelector("button"), h = ring1(el.current); try { (document.activeElement === g && h ? h : g).focus({ preventScroll: true }); } catch (_) {} } };
+    /* menus, drags and swipes listen for the finger itself: they hear nothing while a ring is up. Scrolling still works, and the tap still arrives as a click above */
+    const q = e => { const h = el.current; if (bub.current && bub.current.contains(e.target)) return; if (h && h.contains(e.target) && (h.tagName === "INPUT" || h.classList.contains("v94-step"))) return; e.stopPropagation(); }, touch = ["pointerdown", "pointerup", "mousedown", "mouseup", "touchstart", "touchend"];
+    window.addEventListener("click", f, true); window.addEventListener("keydown", k, true); touch.forEach(n => window.addEventListener(n, q, { capture: true, passive: true })); return () => { window.removeEventListener("click", f, true); window.removeEventListener("keydown", k, true); touch.forEach(n => window.removeEventListener(n, q, true)); }; }, []);
+  useEffect(() => { if (at !== "look") try { bub.current.querySelector("button").focus({ preventScroll: true }); } catch (_) {} }, [at]);
+  return ReactDOM.createPortal(E("div", { "data-spot": at },
+    at === "ring" ? E("div", { ref: ring, className: "smx-spotring", style: { borderColor: T.accentBright || T.accent } }) : E("div", { className: "smx-spotdim" }),
+    at !== "look" && E("div", { ref: bub, role: "dialog", "aria-label": "Show me", className: "smx-spotbub" + (at === "none" ? " smx-spotmid" : ""), style: { background: T.surface, border: "1px solid " + T.accent, color: T.text, opacity: at === "none" ? 1 : 0 } },
+      spot.step && E("div", { style: { fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: "calc(13px + var(--fa,0px))", letterSpacing: 1, color: T.accent, marginBottom: 5 } }, spot.step),
+      E("div", { className: "smx-balance", style: { fontSize: "calc(17px + var(--fa,0px))", lineHeight: 1.35 } }, at === "none" ? spot.none || spot.a : spot.tip),
+      E("button", { onClick: shut, className: "ss-press", style: Object.assign(ssKnBtn(T, false), { flex: "none", display: "block", width: "100%", minHeight: 44, marginTop: 10, borderColor: T.accent, color: T.accent }) }, spot.step ? "Skip the tour" : "Got it"))), document.body);
+}
+/* ━━━━ v147 (item 49): small tips. One line, the first time a part of the app is opened, then never again on this device.
+   Players who already had characters when this arrived know the app, so they get none (Help, "Take the tour again" brings them back). ━━━━ */
+const SS_TIPS = { home: "Tap your character to play. The \u22ee on the card has Add pages, Make a copy and Retire.", hub: "Tap a card to open that part of your sheet.", page: "Tap any value to change it. To add, move or delete something, tap Edit.",
+  edit: "Press and hold a row to drag it. The \u22ee beside anything has every other choice.", dice: "Keep the rolls you use most in My Rolls. Then they are always one tap away.", journal: "Add a note after each game. The newest one sits on top." };
+const ssTips = { get: () => { try { const a = JSON.parse(localStorage.getItem("ss-tips") || "[]"); return Array.isArray(a) ? a : []; } catch (_) { return []; } }, add: k => { try { const a = ssTips.get(); [].concat(k).forEach(x => { if (a.indexOf(x) < 0) a.push(x); }); localStorage.setItem("ss-tips", JSON.stringify(a)); } catch (_) {} } };
+try { if (localStorage.getItem("ss-tips") == null) { const n = k => { try { const a = JSON.parse(localStorage.getItem(k) || "[]"); return Array.isArray(a) ? a.length : 0; } catch (_) { return 0; } }; const old = n("ss-chars") + n("ss-fallen") > 0; localStorage.setItem("ss-tips", JSON.stringify(old ? Object.keys(SS_TIPS) : [])); if (old || localStorage.getItem("ss-seenSample")) localStorage.setItem("ss-welcomed", "1"); if (old) localStorage.setItem("ss-toured", "1"); } } catch (_) {}
+function SsTip({ T, id }) {
+  const [on, setOn] = useState(() => !window.__ssTour && !(Date.now() - (window.__ssTipHold || 0) < 2500) && !!SS_TIPS[id] && ssTips.get().indexOf(id) < 0), E = React.createElement;
+  useEffect(() => { if (on) ssTips.add(id); }, []);
+  if (!on) return null;
+  return E("div", { "data-tip": id, role: "note", className: "smx-tip", style: { border: "1px solid " + T.accent, background: T.surface, color: T.text } },
+    E("span", { className: "smx-pretty", style: { flex: "1000 1 170px", minWidth: 0, fontFamily: "'EB Garamond',Georgia,serif", fontSize: "calc(16px + var(--fa,0px))", lineHeight: 1.35 } }, SS_TIPS[id]),
+    E("button", { onClick: () => setOn(false), className: "ss-press", style: Object.assign(ssKnBtn(T, false), { flex: "1 0 auto", minHeight: 44, padding: "8px 16px", borderColor: T.accent, color: T.accent }) }, "Got it"));
+}
+/* the welcome: once, on a device with no characters and nobody signed in */
+function SsWelcome({ T, onShow, onAdd, onClose }) {
+  const E = React.createElement, fa = n => "calc(" + n + "px + var(--fa,0px))", b = (t, f, gold) => E("button", { onClick: f, className: "ss-press" + (gold ? " v94-onmetal" : ""), style: Object.assign(ssKnBtn(T, gold), { flex: "none", display: "block", width: "100%", minHeight: 50 }) }, t);
+  return E(SsSheet, { T: T, title: "Welcome to Sheetmancer", onClose: onClose, size: 400 }, E("div", { style: { padding: "26px 22px 20px", textAlign: "center", overflowY: "auto" } },
+    E("div", { className: "smx-balance", style: { fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: fa(21), lineHeight: 1.25, color: T.accent } }, "Welcome to Sheetmancer"),
+    E("div", { className: "smx-balance", style: { fontSize: fa(17.5), lineHeight: 1.45, color: T.text, margin: "12px 0 20px" } }, "Your paper character sheet, ready to play. Try it out with a sample character first. It takes about a minute."),
+    E("div", { style: { display: "flex", flexDirection: "column", gap: 10 } }, b("Show me how it works", onShow, true), b("Add my own character", onAdd), b("Look around first", onClose))));
+}
+/* the tour: three taps on the sample character, done by the player. Each ring waits for the one before it */
+const SS_TOUR = [
+  { sel: "[data-kn]", step: "1 of 3", tip: "Wren just took a hit. Tap Hit points and take some away." },
+  { sel: /^Combat ?Weapons/, step: "2 of 3", tip: "Every part of the sheet is behind a card. Tap Combat." },
+  { sel: ".ss-rollbtn", step: "3 of 3", tip: "Her weapons already know their dice. Tap Roll and throw one." },
+  { sel: /^Add mine$/, last: true, tip: "That's all there is to it. When you're ready, tap here to add your own character." }
+];
 function hb(T, t) {
   return React.createElement("span", {
     style: {
@@ -4499,7 +4642,7 @@ function CharCards({ T, characters, onOpen, onAdd, onCopy, onRetire, onDelete })
       /*#__PURE__*/React.createElement("input", { type: "search", value: q, onChange: e => setQ(e.target.value), placeholder: "Name or game", "aria-label": "Find a character by name or game", autoComplete: "off", style: Object.assign({ padding: "8px 12px" }, ctl) }),
       /*#__PURE__*/React.createElement("select", { value: sort, onChange: e => setSort(e.target.value), "aria-label": "Sort characters", style: Object.assign({ padding: "8px 10px", cursor: "pointer" }, ctl) },
         [["added", "Order added"], ["opened", "Last opened"], ["name", "Name A to Z"], ["game", "Game"]].map(o => /*#__PURE__*/React.createElement("option", { key: o[0], value: o[0], style: { color: "#111", background: "#fff" } }, o[1])))),
-    /*#__PURE__*/React.createElement("div", { className: "smx-cards", style: { display: "grid", gridTemplateColumns: "repeat(6,minmax(0,1fr))", gap: 10 } },
+    characters.length > 0 && /*#__PURE__*/React.createElement(SsTip, { T: T, id: "home" }), /*#__PURE__*/React.createElement("div", { className: "smx-cards", style: { display: "grid", gridTemplateColumns: "repeat(6,minmax(0,1fr))", gap: 10 } },
       !words.length && last && card(last, "hero", 6),
       list.slice(0, tall).map(x => card(x, "tall", 6 / cols)),
       list.slice(tall).map(x => card(x, "long", 6 / over))),
@@ -4552,9 +4695,11 @@ function HomeScreen({
   const [shelfN, setShelfN] = useState(() => ssShelf.count());   /* v112 (K05) */
   useEffect(() => { const h = () => setShelfN(ssShelf.count()); h(); window.addEventListener("ss-shelf", h); window.addEventListener("ss-auth", h); return () => { window.removeEventListener("ss-shelf", h); window.removeEventListener("ss-auth", h); }; }, []);
   const [showHelp, setShowHelp] = useState(false);
-  useSsBack(!!showHelp, () => setShowHelp(false));
   const [helpPage, setHelpPage] = useState(null);
-  const [helpMore, setHelpMore] = useState(false);
+  const [welcome, setWelcome] = useState(false), welNow = useRef(null); welNow.current = () => !characters.length && !fallenHeroes.length && !ssauth.signedIn && !waitPg && !window.__ssTour;
+  useEffect(() => { try { if (localStorage.getItem("ss-welcomed")) return; } catch (_) { return; } let used = false; const use = () => { used = true; }; window.addEventListener("pointerdown", use, true); const t0 = Date.now(), t = setInterval(() => {   /* only once it is known that nobody is signed in, and never over something the player already started */
+      if (used) { clearInterval(t); return; } if (Date.now() - t0 < 900 || !window.__ssAuthSeen && Date.now() - t0 < 4000) return; clearInterval(t); if (!welNow.current() || document.querySelector("[role=dialog],[data-ss-cover]")) return; try { localStorage.setItem("ss-welcomed", "1"); } catch (_) {} setWelcome(true); }, 150);
+    return () => { clearInterval(t); window.removeEventListener("pointerdown", use, true); }; }, []);   /* v147 */
   const [browserNoteHidden, setBrowserNoteHidden] = useState(() => { try { return sessionStorage.getItem("ss-bnote") === "1"; } catch (_) { return false; } });
   useEffect(() => { if (browserNoteHidden) { try { sessionStorage.setItem("ss-bnote", "1"); } catch (_) {} } }, [browserNoteHidden]);
   const importRef = useRef(null);
@@ -4682,136 +4827,7 @@ function HomeScreen({
     primary: "Sign out", onPrimary: () => { setGoneSheet(false); ssGoneSignOut(); },
     secondary: "Back up all characters", onSecondary: () => { ssBackupAll({ skipAlbum: false }).catch(() => {}); },
     tertiary: "Close", onTertiary: () => setGoneSheet(false), onBack: () => setGoneSheet(false)
-  }), showSlots && /*#__PURE__*/React.createElement(BuyScansSheet, { T: T, onClose: () => setShowSlots(false), reason: showSlots === "out" ? "You're out of Character Scans. Your characters are safe." : null }), showHelp && /*#__PURE__*/React.createElement("div", {
-    onClick: () => setShowHelp(false),
-    style: {
-      position: "fixed",
-      top: 0,
-      left: 0,
-      right: 0,
-      bottom: 0,
-      background: "rgba(0,0,0,0.7)",
-      zIndex: 1000,
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      padding: 20
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    onClick: e => e.stopPropagation(),
-    style: {
-      background: T.surface,
-      border: T.frame || `2px solid ${T.borderLight}`,
-      outline: T.frameInset,
-      outlineOffset: "-6px",
-      borderRadius: 16,
-      padding: "26px 24px",
-      maxWidth: 400,
-      width: "100%",
-      maxHeight: "82vh",
-      overflowY: "auto", overscrollBehavior: "contain",
-      boxShadow: `${T.surfaceShadow}, 0 0 30px ${T.accentFaint}`
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "flex",
-      justifyContent: "space-between",
-      alignItems: "center",
-      marginBottom: 8
-    }
-  }, /*#__PURE__*/React.createElement("span", {
-    style: {
-      fontSize: "calc(19px + var(--fa,0px))",
-      fontWeight: 700,
-      color: T.accent,
-      fontFamily: "'Cinzel',Georgia,serif"
-    }
-  }, /*#__PURE__*/React.createElement("span", { className: "smx-nowrap", style: { display: "block", fontSize: "calc(12.5px + var(--fa,0px))", letterSpacing: 2.5, color: T.textMuted, marginBottom: 2 } }, "How to Use"), /*#__PURE__*/React.createElement("span", { className: "smx-nowrap", translate: "no", style: { display: "block" } }, "Sheetmancer")), /*#__PURE__*/React.createElement("button", {
-    onClick: () => setShowHelp(false),
-    "aria-label": "Close help",
-    className: "smx-x",
-    style: {
-      background: "none",
-      border: "none",
-      cursor: "pointer",
-      fontSize: "calc(18px + var(--fa,0px))",
-      color: T.textMuted
-    }
-  }, "\u2715")), /*#__PURE__*/React.createElement(Ornament, {
-    T: T,
-    width: "100%",
-    spacing: "2px auto 14px"
-  }), /*#__PURE__*/React.createElement("div", {
-    className: "smx-pretty",
-    style: {
-      display: "flex",
-      flexDirection: "column",
-      gap: 14,
-      fontSize: "calc(15px + var(--fa,0px))",
-      color: T.textSoft,
-      lineHeight: 1.6
-    }
-  }, /*#__PURE__*/React.createElement(React.Fragment, null,
-    /*#__PURE__*/React.createElement("div", { style: { fontFamily: "'Cinzel',Georgia,serif", fontSize: "calc(13px + var(--fa,0px))", letterSpacing: 2, color: T.textMuted } }, "GETTING STARTED"),
-    /*#__PURE__*/React.createElement("div", null, hb(T, "1. Add a character"), ": Tap Add a character. Sign in with Google or Apple when asked. It's free, and your account holds your Character Scans and keeps your characters on all your devices."),
-    /*#__PURE__*/React.createElement("div", null, hb(T, "2. Add your pages"), ": Take a photo of each page, or upload photos or a PDF. Clear handwriting is fine. Add your character sheet and every page that goes with it: spells, gear, backstory, notes. Up to 10 pages for one Character Scan."),
-    /*#__PURE__*/React.createElement("div", null, hb(T, "3. Create your character"), ": Tap Create My Character and keep the screen open while we read your pages. It can take a few minutes."),
-    /*#__PURE__*/React.createElement("div", null, hb(T, "4. Double-check"), ": If we weren't sure of a value, a Double-check card appears on your character. Tap it to confirm or fill in each one."),
-    /*#__PURE__*/React.createElement("div", null, hb(T, "5. Play"), ": Open your character from Your Characters. Tap any value to change it. Everything saves by itself. Try a sample character first if you like; it's free."),
-    /*#__PURE__*/React.createElement("button", { onClick: () => setHelpMore(!helpMore), className: "ss-press", "aria-expanded": helpMore ? "true" : "false", style: { minHeight: 44, display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%", padding: "10px 14px", borderRadius: 12, border: "1px solid " + T.borderLight, background: T.accentFaint, color: T.accent, fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: "calc(14px + var(--fa,0px))", letterSpacing: 0.5, cursor: "pointer" } }, "More help", /*#__PURE__*/React.createElement("span", { "aria-hidden": "true" }, helpMore ? "\u25BE" : "\u25B8")),
-    helpMore && /*#__PURE__*/React.createElement(React.Fragment, null,
-      /*#__PURE__*/React.createElement("div", null, hb(T, "Add pages later"), ": Tap ⋮ on a character's card, then Add pages, to read more pages into it. It uses one Character Scan."),
-      /*#__PURE__*/React.createElement("div", null, hb(T, "Character Scans"), ": Each new character, or Add pages, uses one Character Scan. When you run out, tap Get more."),
-      /*#__PURE__*/React.createElement("div", null, hb(T, "Inside every character"), ": a Journal, a Photo Album and the Dice Library. Tap Theme in a character to change its look. Home has its own Theme button."),
-      /*#__PURE__*/React.createElement("div", null, hb(T, "Share"), ": Export / Share inside a character makes a hero card, one picture to send to a friend, or a polished PDF."),
-      /*#__PURE__*/React.createElement("div", null, hb(T, "Theme"), ": Tap Theme at the top of Home to choose how Home looks. Each character keeps its own, set with Theme inside it."),
-      /*#__PURE__*/React.createElement("div", null, hb(T, "Text size"), ": Tap Aa at the top of Home, or Theme inside a character. Pick Normal, Large or Extra large. Each device keeps its own choice."),
-      /*#__PURE__*/React.createElement("div", null, hb(T, "Back up"), ": Back up all characters (below) saves every character in one file. Import from Backup on Home brings them back on any device, free."),
-      /*#__PURE__*/React.createElement("div", null, hb(T, "Copy a character"), ": Tap ⋮ on its card, then Make a copy. Handy for four guards from one. It gets the pages, the picture and the journal, not the Photo Album."),
-      /*#__PURE__*/React.createElement("div", null, hb(T, "Fallen Heroes"), ": Tap ⋮ on a character's card, then Retire. Restore brings it back."),
-      /*#__PURE__*/React.createElement("div", null, hb(T, "Recently deleted"), ": A deleted character stays here for 30 days, at the bottom of Home and in Account. Restore brings it back with its Photo Album."),
-      /*#__PURE__*/React.createElement("div", null, hb(T, "Safety copies"), ": While you're signed in, your account keeps dated copies of your characters for up to 30 days. If something goes wrong, open Account, then Safety copies, to bring an earlier one back."),
-      /*#__PURE__*/React.createElement("div", null, hb(T, "Offline"), ": Your characters work without a signal and sync when you're back online. Updates install by themselves the next time you open the app."),
-      /*#__PURE__*/React.createElement("div", null, hb(T, "Your account"), ": Tap Account at the top to back up, sign out or delete your account. Signing out removes your characters from that device; they stay in your account."),
-      /*#__PURE__*/React.createElement("div", null, hb(T, "No ads, no subscription"), ": Your data stays yours.")),
-    /*#__PURE__*/React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 9, marginTop: 4 } },
-      /*#__PURE__*/React.createElement("button", { onClick: () => { ssBackupAll({ skipAlbum: false }).catch(() => {}); }, className: "ss-press", style: { minHeight: 44, width: "100%", padding: "10px 14px", borderRadius: 12, border: "1px solid " + T.borderLight, background: "none", color: T.text, fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: "calc(14px + var(--fa,0px))", cursor: "pointer" } }, "Back up all characters"),
-      /*#__PURE__*/React.createElement("div", { style: { display: "flex", gap: 9 } },
-        /*#__PURE__*/React.createElement("button", { onClick: () => setHelpPage("privacy"), className: "ss-press", style: { flex: 1, minHeight: 44, padding: "10px 8px", borderRadius: 12, border: "1px solid " + T.borderLight, background: "none", color: T.textSoft, fontSize: "calc(14px + var(--fa,0px))", cursor: "pointer" } }, "Privacy policy"),
-        /*#__PURE__*/React.createElement("button", { onClick: () => setHelpPage("delete"), className: "ss-press", style: { flex: 1, minHeight: 44, padding: "10px 8px", borderRadius: 12, border: "1px solid " + T.borderLight, background: "none", color: T.textSoft, fontSize: "calc(14px + var(--fa,0px))", cursor: "pointer" } }, "Account deletion")),
-        /*#__PURE__*/React.createElement("button", { onClick: () => { try { if (window.DigiRuneFeedback) window.DigiRuneFeedback.open(); else window.location.href = "mailto:will@digirunestudios.com?subject=" + encodeURIComponent("Sheetmancer: report a problem or idea") + "&body=" + encodeURIComponent("App: Sheetmancer build " + (window.SS_BUILD || "") + "\nNote: emailed notes may be read with help from an AI service (Anthropic).\n\nWhat happened:\n"); } catch (_) {} }, className: "ss-press", style: { minHeight: 44, width: "100%", padding: "8px 14px", border: "none", background: "none", color: T.textSoft, fontSize: "calc(14px + var(--fa,0px))", textDecoration: "underline", cursor: "pointer" } }, "Report a problem or suggest an idea")),/*#__PURE__*/React.createElement("div", {
-    style: {
-      textAlign: "center",
-      fontSize: "calc(12px + var(--fa,0px))",
-      color: T.textMuted,
-      
-      marginTop: 4,
-      letterSpacing: 1
-    }
-  }, "Sheetmancer \u00b7 build " + (window.SS_BUILD || "")))), /*#__PURE__*/React.createElement("button", {
-    onClick: () => setShowHelp(false),
-    className: "ss-press",
-    style: {
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      padding: "12px",
-      background: T.metalGrad,
-      border: "none",
-      borderRadius: 10,
-      cursor: "pointer",
-      width: "100%",
-      marginTop: 18,
-      boxShadow: `0 3px 12px ${T.accentFaint}, inset 0 1px 0 rgba(255,255,255,0.30)`
-    }
-  }, /*#__PURE__*/React.createElement("span", {
-    style: {
-      fontSize: "calc(15px + var(--fa,0px))",
-      fontWeight: 700,
-      color: T.bg,
-      fontFamily: "'Cinzel',Georgia,serif"
-    }
-  }, "Got It")))), helpPage && /*#__PURE__*/React.createElement(SsPageSheet, { T: T, page: helpPage, onClose: () => setHelpPage(null) }), /*#__PURE__*/React.createElement("div", {
+  }), showSlots && /*#__PURE__*/React.createElement(BuyScansSheet, { T: T, onClose: () => setShowSlots(false), reason: showSlots === "out" ? "You're out of Character Scans. Your characters are safe." : null }), welcome && !ssauth.signedIn && /*#__PURE__*/React.createElement(SsWelcome, { T: T, onClose: () => setWelcome(false), onShow: () => { setWelcome(false); setTimeout(() => onOpenSample("tour"), 60); }, onAdd: () => { setWelcome(false); setTimeout(() => startAddRef.current && startAddRef.current(), 60); } }), showHelp && /*#__PURE__*/React.createElement(SsHowTo, { T: T, where: "home", onClose: () => setShowHelp(false), foot: /*#__PURE__*/React.createElement("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 9, marginTop: 20 } }, /*#__PURE__*/React.createElement("button", { onClick: () => setHelpPage("privacy"), className: "ss-press", style: { minHeight: 46, width: "100%", boxSizing: "border-box", padding: "8px", borderRadius: 12, border: "1px solid " + T.borderLight, background: "none", color: T.text, fontFamily: "'EB Garamond',Georgia,serif", fontWeight: 600, fontSize: "calc(16px + var(--fa,0px))", lineHeight: 1.2, cursor: "pointer" } }, "Privacy policy"), /*#__PURE__*/React.createElement("button", { onClick: () => setHelpPage("delete"), className: "ss-press", style: { minHeight: 46, width: "100%", boxSizing: "border-box", padding: "8px", borderRadius: 12, border: "1px solid " + T.borderLight, background: "none", color: T.text, fontFamily: "'EB Garamond',Georgia,serif", fontWeight: 600, fontSize: "calc(16px + var(--fa,0px))", lineHeight: 1.2, cursor: "pointer" } }, "Account deletion")) }), helpPage && /*#__PURE__*/React.createElement(SsPageSheet, { T: T, page: helpPage, onClose: () => setHelpPage(null) }), /*#__PURE__*/React.createElement("div", {
     style: {
       textAlign: "center",
       padding: "28px 20px 14px",
@@ -4919,7 +4935,7 @@ function HomeScreen({
     style: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, width: "100%" }
   }, /*#__PURE__*/React.createElement(SignInButton, { T: T, tile: true }), /*#__PURE__*/React.createElement("button", { ref: roomsBtn, onClick: () => { ssTapShield(); setRoomsOpen(true); }, className: "ss-press smx-look-btn", "aria-label": "Theme for Home: " + ((THEMES[window.__ssHomeLook.key] || {}).name || ""), style: ssTopTile(T) }, /*#__PURE__*/React.createElement("span", { "aria-hidden": "true", style: ssTopIcon(T) }, /*#__PURE__*/React.createElement("svg", { viewBox: "0 0 24 24", width: 22, height: 22, fill: "none", stroke: "currentColor", strokeWidth: 1.9, strokeLinecap: "round", strokeLinejoin: "round" }, /*#__PURE__*/React.createElement("path", { d: "M12 3a9 9 0 1 0 0 18c1.300 0 2-.9 2-1.900 0-1.500-1-1.700-1-2.900 0-1 .8-1.700 1.900-1.700H17a4 4 0 0 0 4-4C21 6.300 17 3 12 3z" }), [[7.5, 11], [10.5, 7.300], [15, 7.600]].map((q, i) => /*#__PURE__*/React.createElement("circle", { key: i, cx: q[0], cy: q[1], r: 1.200, fill: "currentColor", stroke: "none" })))), "Theme"), /*#__PURE__*/React.createElement("button", { onClick: () => setTextSheet(true), className: "ss-press smx-text-btn", "aria-label": "Text size: " + (SS_TEXT.find(o => o[0] === textNow) || SS_TEXT[0])[1], style: ssTopTile(T) },
     /*#__PURE__*/React.createElement("span", { "aria-hidden": "true", style: Object.assign(ssTopIcon(T), { fontWeight: 700 }) }, "Aa"), "Text size"), /*#__PURE__*/React.createElement("button", {
-    onClick: () => setShowHelp(true), className: "ss-press smx-help-btn", "aria-label": "Help: how to use this app", style: ssTopTile(T) },
+    onClick: () => setShowHelp(true), className: "ss-press smx-help-btn", "aria-label": "Help: How do I...?", style: ssTopTile(T) },
     /*#__PURE__*/React.createElement("span", { "aria-hidden": "true", style: ssTopIcon(T) }, /*#__PURE__*/React.createElement("span", { style: { width: 21, height: 21, borderRadius: "50%", background: T.metalGrad, color: T.bg, fontSize: "14px", lineHeight: "21px", fontWeight: 900, textAlign: "center" } }, "?")), "Help"), roomsOpen && ReactDOM.createPortal(/*#__PURE__*/React.createElement("div", { "data-ss-busy": "rooms", onClick: () => roomsShut(true), className: "smx-roomsveil" }, /*#__PURE__*/React.createElement("div", { role: "dialog", "aria-modal": "true", "aria-label": "Theme for Home", onClick: e => e.stopPropagation(), className: "smx-themes smx-themes-home", style: { background: T.surface, border: "1px solid " + T.borderLight } }, /*#__PURE__*/React.createElement("div", { className: "smx-rooms-head", style: { fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: "calc(17px + var(--fc,0px))", color: T.accent } }, "Theme for Home"), /*#__PURE__*/React.createElement(SsRooms, { T: T, now: window.__ssHomeLook.key, onPick: k => { window.__ssHomeLook.set(k); roomsShut(true); } }), /*#__PURE__*/React.createElement("div", { className: "smx-rooms-foot smx-pretty", style: { color: T.textSoft || T.text } }, "Each character keeps its own theme."))), document.body), textSheet && /*#__PURE__*/React.createElement(TextSizeSheet, { T: T, onClose: () => setTextSheet(false) })), (ssauth.known && !ssauth.signedIn && !ssauth.pending && !characters.length && !fallenHeroes.length) && /*#__PURE__*/React.createElement("button", {   /* v94 (S10, P4-4) */
     onClick: () => setSignInSheet(true), className: "ss-press smx-pretty",
     style: { alignSelf: "center", minHeight: 44, padding: "6px 10px", margin: "-6px 0", background: "none", border: "none", cursor: "pointer", color: T.textSoft || T.text, fontFamily: "'EB Garamond',Georgia,serif", fontSize: "calc(15px + var(--fa,0px))", lineHeight: 1.4, textAlign: "center" }
@@ -6286,7 +6302,7 @@ function AvatarEditor({
       display: "none"
     }
   }), /*#__PURE__*/React.createElement("div", {
-    ref: frameRef,
+    ref: frameRef, "data-addpic": img ? undefined : 1,
     onMouseDown: img && adjust ? handleStart : undefined,
     onTouchStart: img && adjust ? handleStart : undefined,
     onClick: !img ? () => {
@@ -9488,7 +9504,7 @@ function SampleIntro({ T, page, onDone }) {
 function SampleView({ T, onHome, onAddOwn, themeKey, setThemeKey, catBackRef }) {
   const [pics, setPics] = useState(null), [intro, setIntro] = useState(false), [arrive, setArrive] = useState(null), [run, setRun] = useState(0), on = useRef(true);
   const start = p => { setIntro(!!p.page && !ssStill() && !!p.wren); setPics(p); };
-  useEffect(() => { on.current = true; let done = false; const go = p => { if (done || !on.current) return; done = true; let seen = false; try { seen = localStorage.getItem("ss-seenSample") === "1"; } catch (_) {} if (seen) setPics(p); else start(p); };
+  useEffect(() => { on.current = true; let done = false; const go = p => { if (done || !on.current) return; done = true; let seen = false; try { seen = localStorage.getItem("ss-seenSample") === "1"; } catch (_) {} if (window.__ssShowing && Date.now() - window.__ssShowing < 9000) seen = true; if (seen) setPics(p); else start(p); };
     const t = setTimeout(() => go({}), 6000); ssSampleLoad().then(go, () => go({})); return () => { on.current = false; clearTimeout(t); }; }, []);
   const ready = f => { try { localStorage.setItem("ss-seenSample", "1"); } catch (_) {} setArrive(Object.assign({ cid: SS_SAMPLE.cid }, f)); setIntro(false); };
   const again = () => { ssArrivedCid = null; setArrive(null); setRun(r => r + 1); start(pics); };
@@ -9935,7 +9951,6 @@ function CharacterScreen({
   const noteRef = useRef(null);
   const [editing, setEditing] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
-  useSsBack(showHelp, () => setShowHelp(false));
   /* v77: phones show a labelled Theme button; the eight swatches open in a panel under the header. */
   const [themeOpen, setThemeOpen] = useState(false), [textSheet, setTextSheet] = useState(false);
   useSsBack(themeOpen, () => setThemeOpen(false));
@@ -9975,6 +9990,7 @@ function CharacterScreen({
   /* v94 (R4-06): the box shows every key at once; the search itself runs ~120 ms after typing pauses */
   const [qWork, setQWork] = useState("");
   useEffect(() => { if (!query.trim()) { setQWork(""); return; } const t = setTimeout(() => setQWork(query), 120); return () => clearTimeout(t); }, [query]);
+  useEffect(() => { window.__ssCharGo = x => charGo.current(x); return () => { window.__ssCharGo = null; }; }, []); const charGo = useRef(null);   /* v147 */
   const [refill, setRefill] = useState(null), [statusOpen, setStatusOpen] = useState(false);   /* v139 (K26) */
   useEffect(() => { if (toast && toast.undoable && Date.now() - (toast.t || 0) > 400) clearToast(); }, [undoStack]);   /* something newer can be undone now: this message's Undo would take that back instead */
   const refillN = React.useMemo(() => { const o = Object.create(null); ssRefills(data).forEach(x => { if (!x.ask) { const id = (data.sections[x.si] || {}).id; o[id] = (o[id] || 0) + 1; } }); return o; }, [data.sections]);
@@ -10639,6 +10655,14 @@ function CharacterScreen({
   /* v144: the open group is gone (Undo right after making it): back to the character page */
   const lostGrp = !!activeCat && /^g_/.test(activeCat) && !(data.groups || []).some(g => g && g.key === activeCat) && group.catOf.indexOf(activeCat) < 0;
   useEffect(() => { if (lostGrp) setActiveCat(null); }, [lostGrp]);
+  charGo.current = x => {   /* v147: Show me. Opens the page a "How do I...?" answer talks about; gives back the section to look in */
+    setShowHelp(false); setQuery(""); setThemeOpen(false); setTextSheet(false); setReadKey(null); if (x.edit) setPageEdit(true);
+    if (!x.page) { setActiveCat(null); return { sec: null }; }
+    const S = data.sections || [], has = f => S.findIndex((s, i) => s && (s.fields || []).some((y, j) => y && f(y, i, j, s)));
+    let i = x.page === "refill" ? S.findIndex(s => s && refillN[s.id]) : x.page === "roll" ? has((y, a, b) => !!_rollFor(a, b)) : x.page === "num" ? has(y => !ssIsHeader(y) && !ssIsTable(y) && v94Num(y)) : has(y => !ssIsHeader(y));
+    if (i < 0) { setActiveCat(null); return { sec: null, miss: true }; }
+    setActiveCat(group.catOf[i]); return { sec: String(S[i].id) };
+  };
   const deleteCustomGroup = cat => {
     const label = (data.catLabels && data.catLabels[cat.key]) || cat.label || "Group";
     const members = (cat.members || []).length;
@@ -10803,94 +10827,7 @@ function CharacterScreen({
     lowCount: lowConfCount,
     onMeet: () => endReveal(),
     onCheck: () => { endReveal(); verifyTotalRef.current = lowConfCount; setShowVerify(true); }
-  })), showHelp && /*#__PURE__*/React.createElement("div", {
-    onClick: () => setShowHelp(false),
-    style: {
-      position: "fixed",
-      top: 0,
-      left: 0,
-      right: 0,
-      bottom: 0,
-      background: "rgba(0,0,0,0.7)",
-      zIndex: 1000,
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      padding: 20
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    onClick: e => e.stopPropagation(),
-    style: {
-      background: T.surface,
-      border: T.frame || `2px solid ${T.borderLight}`,
-      outline: T.frameInset,
-      outlineOffset: "-6px",
-      borderRadius: 16,
-      padding: "26px 24px",
-      maxWidth: 380,
-      width: "100%",
-      maxHeight: "80vh",
-      overflowY: "auto", overscrollBehavior: "contain",
-      boxShadow: `${T.surfaceShadow}, 0 0 30px ${T.accentFaint}`
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "flex",
-      justifyContent: "space-between",
-      alignItems: "center",
-      marginBottom: 16
-    }
-  }, /*#__PURE__*/React.createElement("span", {
-    style: {
-      fontSize: "calc(18px + var(--fa,0px))",
-      fontWeight: 700,
-      color: T.accent,
-      fontFamily: "'Cinzel',Georgia,serif"
-    }
-  }, "How to Use This Character"), /*#__PURE__*/React.createElement("button", {
-    onClick: () => setShowHelp(false),
-    "aria-label": "Close help",
-    className: "smx-x",
-    style: {
-      background: "none",
-      border: "none",
-      cursor: "pointer",
-      fontSize: "calc(18px + var(--fa,0px))",
-      color: T.textMuted
-    }
-  }, "\u2715")), /*#__PURE__*/React.createElement("div", { className: "smx-pretty",
-    style: {
-      display: "flex",
-      flexDirection: "column",
-      gap: 14,
-      fontSize: "calc(15px + var(--fa,0px))",
-      color: T.textSoft,
-      lineHeight: 1.6
-    }
-  }, /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", null, hb(T, "Double-check card"), ": Tap it if it appears, then \u2713 Looks right or \u270e Edit each flagged value. Your own pages show right there for up to 30 days, kept only on this device. If we couldn't read a value, Fill it in or Leave blank."), /*#__PURE__*/React.createElement("div", null, hb(T, "Search this character\u2026"), ": Find any field, value, note, table row or dice tool. Tap a result to jump there; Back returns to your results."), /*#__PURE__*/React.createElement("div", null, hb(T, "Group cards"), ": Tap Combat, Skills or any card to open it. Back returns; swipe to change groups."), /*#__PURE__*/React.createElement("div", null, hb(T, "Key numbers"), ": Up to four sit under the name. Tap one, type how much, then Take away, Add or Set to. Tap \u22ee beside them to choose which ones show, or to hide them."), /*#__PURE__*/React.createElement("div", null, hb(T, "Tap to edit"), ": Tap a number to open the number pad, or the small \u2212 and + to change it by one. Tap other fields to open their writing view; long text opens as a page to read, with its own Edit button. \u2713 Save keeps it; \u21b6 Undo steps back."), /*#__PURE__*/React.createElement("div", null, hb(T, "Edit and Done"), ": Pages open for reading. Tap Edit, at the top or bottom of a page, to show the \u22ee menus and the Add boxes; tap Done to put them away. A small die beside an entry rolls it."), /*#__PURE__*/React.createElement("div", null, hb(T, "The \u22ee menu"), ": With Edit on, on any field, header, section or group: \u270e Edit, \u2191 Move up, \u2193 Move down. Edit renames titles."), /*#__PURE__*/React.createElement("div", null, hb(T, "Drag to reorder"), ": With Edit on, press and hold a field or header, then drag it up or down within its section. Move up and Move down in the \u22ee menu still work."), /*#__PURE__*/React.createElement("div", null, hb(T, "Move or merge"), ": Fields use Move to section\u2026, sections Move to group\u2026, groups Merge into\u2026. Two sections with the same name can be joined. Delete always offers \u21b6 Undo."), /*#__PURE__*/React.createElement("div", null, hb(T, "Add fields, headers and tables"), ": With Edit on, at a section's bottom, tap + Field, + Header (a titled divider) or + Table (rows and columns)."), /*#__PURE__*/React.createElement("div", null, hb(T, "Add sections and groups"), ": On the character page, Add section adds a section and Add group makes your own group."), /*#__PURE__*/React.createElement("div", null, hb(T, "Tables"), ": With Edit on, open a table's \u22ee \u2192 \u270e Edit, then + Add row or + Add column."), /*#__PURE__*/React.createElement("div", null, hb(T, "Portrait"), ": Tap Add a portrait, or Adjust/Replace Photo to drag, zoom or swap. \u2713 Done locks it."), /*#__PURE__*/React.createElement("div", null, hb(T, "Journal"), ": Keep session notes here. Add one after each game."), /*#__PURE__*/React.createElement("div", null, hb(T, "Photo Album"), ": + Add Photo keeps maps, minis and art. Needs a signed-in account; syncs across devices."), /*#__PURE__*/React.createElement("div", null, hb(T, "Dice Library & Calculator"), ": Rollers, cards, oracles, calculator. Tap one; \u2039 All Dice returns."), /*#__PURE__*/React.createElement("div", null, hb(T, "Add pages"), ": New pages arrive as fresh sections. Uses one Character Scan, up to 10 pages."), /*#__PURE__*/React.createElement("div", null, hb(T, "Export / Share"), ": \u2913 builds a polished PDF. Export / Share also makes a hero card, one picture to send to a friend. Backup file saves a re-importable copy."), /*#__PURE__*/React.createElement("div", null, hb(T, "Retire"), ": On Home, tap ⋮ on a card, then Retire, to move a character to Fallen Heroes. Nothing is deleted; Restore brings it back."))), /*#__PURE__*/React.createElement("button", {
-    onClick: () => setShowHelp(false),
-    className: "ss-press",
-    style: {
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      padding: "12px",
-      background: T.metalGrad,
-      border: "none",
-      borderRadius: 10,
-      cursor: "pointer",
-      width: "100%",
-      marginTop: 18,
-      boxShadow: `0 3px 12px ${T.accentFaint}, inset 0 1px 0 rgba(255,255,255,0.30)`
-    }
-  }, /*#__PURE__*/React.createElement("span", {
-    style: {
-      fontSize: "calc(15px + var(--fa,0px))",
-      fontWeight: 700,
-      color: T.bg,
-      fontFamily: "'Cinzel',Georgia,serif"
-    }
-  }, "Got It")))), /*#__PURE__*/React.createElement("div", {
+  })), showHelp && /*#__PURE__*/React.createElement(SsHowTo, { T: T, where: "char", onClose: () => setShowHelp(false) }), /*#__PURE__*/React.createElement("div", {
     style: {
       flex: 1,
       display: "flex",
@@ -11032,7 +10969,7 @@ function CharacterScreen({
       marginRight: 2
     }
   }, "⤓"), /*#__PURE__*/React.createElement("button", {
-    onClick: () => setShowHelp(true),
+    onClick: () => setShowHelp(true), "aria-label": "How do I...? Help",
     style: {
       /* v76: flat accent glyph on transparent, 44x44 hit area (was a 28px metal disc). */
       width: 44,
@@ -11252,7 +11189,7 @@ function CharacterScreen({
           background: "linear-gradient(90deg," + (T.accentDim || T.accent) + "," + (T.accentBright || T.accent) + ")" }
       })) : null);
     }));
-  })(), null)), /*#__PURE__*/React.createElement(HubNav, {
+  })(), null)), activeCat === null && !verifyOnly && /*#__PURE__*/React.createElement(SsTip, { key: "tip-hub", T: T, id: "hub" }), /*#__PURE__*/React.createElement(HubNav, {
     T: T,
     data: data,
     group: group,
@@ -11269,7 +11206,7 @@ function CharacterScreen({
     onRenameCategory: openRenameCategory,
     onMoveCategory: moveCategory,
     onMergeCategory: openMergeCategory, pageEdit: pageEdit, onPageEdit: togglePageEdit, onKeyNums: () => setPickNums(true), onPhotos: !isSample && photoN ? () => setPhotosOpen(true) : undefined, onAddOwn: isSample ? onAddOwn : undefined
-  }), activeCat === null && /*#__PURE__*/React.createElement("div", {
+  }), activeCat !== null && !verifyOnly && (a => a && /*#__PURE__*/React.createElement(SsTip, { key: "tip-" + a, T: T, id: a }))(activeCat === "journal" ? "journal" : activeCat === "__dice" ? "dice" : group.catOf.indexOf(activeCat) < 0 ? "" : pageEdit ? "edit" : "page"), activeCat === null && /*#__PURE__*/React.createElement("div", {
     className: "hub-foot", style: { width: "100%", margin: "4px auto 0", padding: "0 16px calc(env(safe-area-inset-bottom, 0px) + 56px)", boxSizing: "border-box", display: "flex", flexDirection: "column", gap: 10 }
   }, /*#__PURE__*/React.createElement("div", {
     className: "smx-balance",
@@ -12201,7 +12138,38 @@ function Sheetmancer() {
     if (cid) { try { const d = await ssIdb.get("capture", "draft"); if (d) await ssIdb.put("capture", "draft", Object.assign({}, d, { addCid: null })); } catch (_) {} }
     handleStartCapture();
   };
-  const handleOpenSample = () => { setView("sample"); };
+  const handleOpenSample = how => { let was = true; try { was = !!localStorage.getItem("ss-toured"); } catch (_) {} if (how === "tour" || !was && !characters.length) startTour(); else setView("sample"); };   /* v147: the first time, with the three-tap tour */
+  /* v147: "Show me" from the How do I...? page */
+  const [spot, setSpot] = useState(null), showRef = useRef(null);
+  showRef.current = x => {
+    setSpot(null); window.__ssTipHold = Date.now(); 
+    const put = more => setTimeout(() => setSpot(Object.assign({ id: Date.now() }, x, more)), 60);
+    /* open pages and screens are left with their own Back step, so Back stays in step afterwards */
+    const until = Date.now() + 9000, back = () => { try { window.history.back(); } catch (_) {} };
+    const clear = (home, then, n) => { const st = window.history.state || {}, on = viewRef.current === "character" || viewRef.current === "sample", cat = !!(on && catBackRef.current && catBackRef.current.open), srch = !!(on && catBackRef.current && catBackRef.current.search);
+      if (st.ssSheet && Date.now() < until) { setTimeout(() => clear(home, then, n), 50); return; }
+      if (!cat && !srch && !(home && on) || n > 7) { if (home && n > 7) setView("home"); then(); return; }
+      if (st.ssInApp) back(); else if (cat) catBackRef.current.close(); else setView("home"); setTimeout(() => clear(home, then, n + 1), 90); };
+    if (x.act === "sample") { clear(true, () => setView("sample"), 0); return; }
+    if (x.act === "tour") { clear(true, () => startTour(), 0); return; }
+    if (x.at === "home") { clear(true, () => setTimeout(() => put({}), 200), 0); return; }
+    let first = !window.__ssCharGo; if (first) { const seen = ssOpened(), list = charsRef.current, i = list.reduce((m, c, k) => (seen[c.cid] || 0) > (m < 0 ? 0 : seen[list[m].cid] || 0) ? k : m, list.length ? 0 : -1); if (i >= 0) handleOpenChar(i); else { window.__ssShowing = Date.now(); setView("sample"); } }
+    const run = () => { if (window.__ssCharGo && !document.querySelector("[data-arrive],[data-scanpage]")) { if (first) { first = false; setTimeout(run, 260); return; } clear(false, () => { if (!window.__ssCharGo) return; const r = window.__ssCharGo(x); put(r.miss ? { sel: "[data-nothing]" } : { sec: r.sec }); }, 0); return; } if (Date.now() < until) setTimeout(run, 100); }; run();
+  };
+  const [tour, setTour] = useState(null); window.__ssTour = tour != null;
+  const endTour = () => { setTour(null); try { localStorage.setItem("ss-toured", "1"); } catch (_) {} ssTips.add(["hub", "page"]); };
+  const startTour = () => { try { localStorage.setItem("ss-tips", "[]"); localStorage.setItem("ss-welcomed", "1"); } catch (_) {} ssTour0.current = false; window.__ssTour = true; setSpot(null); setTour(0); setView("home"); setTimeout(() => setView("sample"), 60); };
+  const ssTour0 = useRef(false);   /* true once the sample is on screen, so leaving it ends the tour */
+  useEffect(() => {
+    if (tour == null) return; if (view === "sample") ssTour0.current = true; else { if (ssTour0.current) { setSpot(null); endTour(); } return; }
+    const st = SS_TOUR[tour]; let quiet = 0, lost = 0; const t = setInterval(() => {
+      if (document.querySelector("[role=dialog],[data-ss-cover],[data-arrive],[data-scanpage],[data-spot]")) { quiet = 0; return; }
+      const e = ssSpotFind(st.sel), hub = !!document.querySelector(".v76-navcard"); if (tour === 2 && !e && hub) { if (++lost > 5) setTour(1); return; }   /* back on the main page without rolling: show the card again */
+      if (!e || st.last && !hub && !document.querySelector(".ss-rollbtn,.smx-rowroll")) { quiet = 0; return; }
+      if (++quiet < 3) return; clearInterval(t); setSpot(Object.assign({ id: Date.now(), tour: tour }, st)); }, 200);
+    return () => clearInterval(t);
+  }, [tour, view]);
+  useEffect(() => { window.ssShowMe = x => showRef.current(x); }, []);
   const handleBack = () => {
     setScanAddIdx(null);
     setSsAddTag(null);
@@ -12474,7 +12442,7 @@ function Sheetmancer() {
   }), shelfOpen && /*#__PURE__*/React.createElement(ShelfSheet, { T: T, onRestore: handleShelfRestore, onClose: () => setShelfOpen(false)
   }), aiAsk && /*#__PURE__*/React.createElement(AiDisclosureSheet, {
     T: T, onOk: () => { const a = aiAsk; ssSetAiOk(); setAiAsk(null); goCapture(a.idx); }, onNotNow: () => setAiAsk(null)
-  }), view === "sample" && /*#__PURE__*/React.createElement(SampleView, { T: T, onHome: () => setView("home"), onAddOwn: () => { window.__ssStartAdd = true; setView("home"); }, themeKey: themeKey, setThemeKey: setThemeKey, catBackRef: catBackRef }), appConfirm && /*#__PURE__*/React.createElement(ConfirmDialog, {
+  }), spot && /*#__PURE__*/React.createElement(SsSpot, { key: spot.id, T: T, spot: spot, onClose: why => { if (spot.tour == null) { setSpot(null); return; } setSpot(null); if (why === "hit" && !spot.last) setTour(spot.tour + 1); else endTour(); } }), view === "sample" && /*#__PURE__*/React.createElement(SampleView, { T: T, onHome: () => setView("home"), onAddOwn: () => { window.__ssStartAdd = true; setView("home"); }, themeKey: themeKey, setThemeKey: setThemeKey, catBackRef: catBackRef }), appConfirm && /*#__PURE__*/React.createElement(ConfirmDialog, {
     T: T, title: appConfirm.title, message: appConfirm.message, confirmLabel: appConfirm.confirmLabel, onConfirm: appConfirm.run, onClose: () => setAppConfirm(null)
   }), undoNote && view === "home" && !appConfirm && /*#__PURE__*/React.createElement(Toast, {
     T: T, msg: undoNote.msg, undoLabel: undoNote.label || "Undo retire", busy: !!undoNote.undo, onUndo: undoNote.undo ? () => { const u = undoNote; setUndoNote(null); if (viewRef.current === "home") u.undo(); } : null
@@ -14129,7 +14097,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
       settle(u,cs,raw);});
     }).catch(function(e){if(loadingUid===u.uid)loadingUid="";if(!(user&&user.uid===u.uid))return;syncing=false;errState=navigator.onLine;broadcast();scheduleRetry(u);});
   }
-  authM.onAuthStateChanged(auth,function(u){var firstAuth=(authCalls++===0);
+  authM.onAuthStateChanged(auth,function(u){setTimeout(function(){window.__ssAuthSeen=1},300);var firstAuth=(authCalls++===0);
    if(!u||(!u.isAnonymous&&appleTokUid&&u.uid!==appleTokUid))dropTok();   /* G2: never carry a token across accounts. Deliberately NOT on isAnonymous: a scan can trigger signInAnonymously before Firebase restores the session, and that must not wipe a rehydrated token. An anon uid never matches appleTokUid anyway. */
    user=(u&&u.isAnonymous)?null:u;liveSeen="";sent=[];
    pending=false;
