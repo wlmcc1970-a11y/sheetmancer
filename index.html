@@ -3,7 +3,7 @@
 <head>
 <style>html{background:#0A0A0C}</style>
 <style>:root{--fb-accent:#8a6a2f;--fb-accent-ink:#ffffff}</style>
-<script>window.SS_BUILD='v144';window.DIGIRUNE_FEEDBACK={app:'Sheetmancer',version:'build '+window.SS_BUILD,endpoint:'https://digirune-feedback.will-6d6.workers.dev/report',siteKey:'0x4AAAAAAFW88K0K9FyRmEzA',fallbackEmail:'will@digirunestudios.com',aiNotice:'I understand my note may be read with help from an AI service (Anthropic).'};</script>
+<script>window.SS_BUILD='v145';window.DIGIRUNE_FEEDBACK={app:'Sheetmancer',version:'build '+window.SS_BUILD,endpoint:'https://digirune-feedback.will-6d6.workers.dev/report',siteKey:'0x4AAAAAAFW88K0K9FyRmEzA',fallbackEmail:'will@digirunestudios.com',aiNotice:'I understand my note may be read with help from an AI service (Anthropic).'};</script>
 <script src="digirune-feedback.js?v=89"></script>
 
 <!-- Sheetmancer (formerly SheetSnap) v1.1.0-chassis — DigiRune Studios. Self-contained PWA: precompiled React (no Babel/CDN), data-URI manifest + icons, offline service worker (sw-v1.js), install prompt, safe-area + back-button. Built 2026-06-06. -->
@@ -800,19 +800,12 @@ html[data-smx-scheme="light"]{--smx-shade:rgba(60,40,20,.18)}
 
 /* ---------- 44 px tap targets ---------- */
 /* Hub header: the eight theme swatches become 44 x 44 buttons (the swatch itself keeps its size). */
-.smx-theme{min-width:44px!important;min-height:44px!important;padding:0!important;border-radius:50%!important}
-.smx-theme>span{transition:transform .2s var(--smx-ease),box-shadow .2s ease!important}
-.smx-theme:active>span{transform:scale(.86)}
-.smx-themes{display:flex;align-items:center;gap:0}
 /* Phones: Back, Export and Help on the first row, the swatches on a row of their own. */
 @media (max-width:699px){
   .smx-hdr{flex-wrap:wrap!important;row-gap:0!important;padding:5px 10px 3px!important}
   .smx-hdr-tools{display:contents!important}
   .smx-hdr>:first-child{margin-right:auto}
   .smx-hdr-div{display:none!important}
-  .smx-themes{flex:1 0 100%;order:2;justify-content:safe center;overflow-x:auto;scrollbar-width:none;
-    border-top:1px solid var(--smx-faint);margin-top:2px}
-  .smx-themes::-webkit-scrollbar{display:none}
 }
 /* Home: Sign in, How to Use, the slots pill and the Fallen Heroes toggle reach 44 px. */
 .smx-home-top>button,.smx-home-top button[aria-label^="Sign in"],.smx-home-top button[aria-label^="Signed in"]{min-height:44px}
@@ -943,23 +936,27 @@ html[data-smx-theme="candlelit"] .smx-sec .v94-tickv[data-on]{background:var(--s
 /* v94 (P1-08 review): dark words on the Candlelit gold button get a pale glow so they read over the darker gold */
 html[data-smx-theme="candlelit"] .v94-onmetal{text-shadow:0 0 1px rgba(255,240,196,.95),0 0 3px rgba(255,236,186,.92),0 0 7px rgba(255,230,170,.75)}
 .v94-step:focus-visible .v94-stepv,.v94-tick:focus-visible .v94-tickv{outline:2px solid currentColor;outline-offset:2px}
-/* Theme picker: a labelled row on wide screens, a labelled "Theme" button with a 4 x 2 panel on phones. */
-.smx-theme-btn{display:none}
-.smx-theme-cap{display:none}
-.smx-theme-lbl{font:600 calc(13px + var(--fa,0px))/1 'EB Garamond',Georgia,serif;font-variant:small-caps;letter-spacing:.14em;margin:0 6px 0 4px;white-space:nowrap}
-.smx-theme-scrim{display:none}
-@media (max-width:1199px){
-  .smx-hdr{position:relative}
-  .smx-theme-btn{display:inline-flex}
-  .smx-themes{display:none!important}
-  .smx-themes.smx-open{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));position:absolute;top:calc(100% + 6px);left:10px;right:10px;
-    z-index:41;row-gap:6px;column-gap:4px;padding:12px 8px 14px;border-radius:14px;margin:0;overflow:visible;flex:none;box-shadow:0 14px 34px var(--smx-shade)}
-  .smx-themes.smx-open .smx-theme-lbl{grid-column:1/-1;text-align:center;margin:0 0 4px}
-  .smx-themes.smx-open .smx-theme{display:grid!important;grid-template-rows:22px auto;align-content:start;justify-items:center;align-items:center;row-gap:6px;width:100%;min-height:66px!important;border-radius:12px!important;padding:8px 2px 6px!important}
-  .smx-themes.smx-open .smx-theme-cap{display:block;font:500 calc(12px + var(--fc,0px))/1.2 'EB Garamond',Georgia,serif;text-align:center;text-wrap:balance;max-width:8.5em}
-  .smx-themes.smx-open .smx-text-open{grid-column:1/-1;min-height:48px;margin-top:2px;border:1px solid currentColor}
-  .smx-theme-scrim.smx-open{display:block;position:fixed;inset:0;z-index:40;background:transparent}
-}
+/* v145 (K43): the theme picker. One "Theme" button opens ten little pictures of the rooms: two across on phones, five on wider screens.
+   The pictures share the height there is, so all ten show at once. */
+.smx-hdr{position:relative}
+.smx-theme-btn{display:inline-flex}
+.smx-text-wide{display:none!important}
+.smx-theme-scrim{position:fixed;inset:0;z-index:40;background:transparent}
+.smx-themes{position:absolute;top:calc(100% + 6px);left:10px;right:10px;z-index:41;box-sizing:border-box;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px;border-radius:14px;box-shadow:0 14px 34px var(--smx-shade);max-height:calc(100vh - 84px);max-height:calc(100dvh - 84px);overflow-y:auto;overscroll-behavior:contain;animation:pageFadeIn .18s ease}
+.smx-theme{position:relative;display:block;width:100%;min-width:0;height:88px;height:clamp(54px,calc((100dvh - 203px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)) / 5),104px);padding:0;overflow:hidden;border-radius:10px;background-clip:padding-box!important;cursor:pointer;-webkit-appearance:none}
+.smx-theme-pic{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);aspect-ratio:384/232;min-height:100%;background-size:100% 1000%;background-repeat:no-repeat}
+.smx-theme-cap{position:absolute;left:0;right:0;bottom:0;padding:22px 9px 7px;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.62) 46%,rgba(0,0,0,.84));color:#fff;text-align:left;text-shadow:0 1px 3px #000;font:600 calc(15px + var(--fc,0px))/1.12 'EB Garamond',Georgia,serif}
+.smx-theme-on{position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 14px/1 system-ui,sans-serif}
+.smx-themes .smx-text-open{grid-column:1/-1;min-height:46px;min-width:0;padding:4px 6px;white-space:normal;line-height:1.1;border:1px solid var(--smx-border)}
+@media (min-width:700px),(max-height:480px) and (min-width:560px){.smx-themes{grid-template-columns:repeat(10,minmax(0,1fr))}.smx-theme{grid-column:span 2}}
+@media (min-width:700px){.smx-themes{gap:10px;padding:14px;left:auto;width:min(940px,calc(100% - 20px))}.smx-theme{height:104px}}
+@media (max-height:480px) and (min-width:560px){.smx-themes{gap:7px;padding:8px}.smx-theme{height:clamp(50px,calc((100dvh - 176px) / 2),104px)}.smx-themes .smx-text-open{min-height:44px}.smx-theme-cap{font-size:calc(14px + var(--fc,0px));padding:16px 7px 5px}}
+.smx-roomsveil{position:fixed;inset:0;z-index:1200;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 8px) 10px calc(env(safe-area-inset-bottom,0px) + 8px)}
+.smx-themes-home{position:relative;top:auto;left:auto;right:auto;width:100%;max-width:470px;max-height:100%}
+.smx-rooms-head,.smx-rooms-foot{grid-column:1/-1;text-align:center}.smx-rooms-foot{font:500 calc(14.5px + var(--fc,0px))/1.25 'EB Garamond',Georgia,serif;padding:2px 0 3px}
+@media (min-width:700px),(max-height:480px) and (min-width:560px){.smx-themes-home{max-width:940px}}
+@media (max-width:430px){html[data-text] .smx-home-top[data-four]{display:grid!important;grid-template-columns:1fr 1fr}}
+@media (min-width:1200px){.smx-text-wide{display:inline-flex!important}.smx-themes .smx-text-pan{display:none}.smx-hdr-div{display:none!important}}
 /* Home: the top row never splits "How to Use This App"; the character card keeps its actions inside the card. */
 .smx-home-top{gap:8px!important;align-items:stretch!important}
 .smx-text-open{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 10px;background:none;border:none;border-radius:12px;cursor:pointer;white-space:nowrap;font:600 calc(15px + var(--fa,0px))/1.1 'EB Garamond',Georgia,serif}
@@ -1265,7 +1262,7 @@ html[data-smx-theme="paper"]:has(.smx-sec) div:has(>div>.smx-page){background:rg
 <body>
 <div id="root" translate="no" class="notranslate"><div id="ss-first" style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0E0A08;color:#D6A852"><div style="display:inline-flex;flex-direction:column;align-items:center"><div style="line-height:1.05;white-space:nowrap;font-size:32px;font-weight:700;font-family:'Cormorant Garamond','EB Garamond',Georgia,serif;letter-spacing:.5px"><span id="ss-first-t" style="color:#F3E8D2">Sheet</span><span>mancer</span></div><svg viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true" style="width:100%;height:14px;display:block;margin-top:1px"><line x1="2" y1="10" x2="41" y2="10" stroke="currentColor" stroke-width="1.3" opacity=".85" vector-effect="non-scaling-stroke"/><line x1="59" y1="10" x2="98" y2="10" stroke="currentColor" stroke-width="1.3" opacity=".85" vector-effect="non-scaling-stroke"/></svg><svg viewBox="0 0 26 26" aria-hidden="true" style="width:16px;height:16px;display:block;margin:-15px auto 0"><circle cx="13" cy="13" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="13" cy="13" r="2.4" fill="currentColor"/></svg></div></div></div>
 <script>/* v117 (K44): the name shows at once, in the player's own theme, while the rest of the page is still on its way (the app replaces it). [background, text, accent] as in THEMES */
-(function(){try{var c={yule:["#0A1410","#F7EFDF","#D9A845"],parchment:["#f7ecd8","#1a1108","#8b4513"],darkGold:["#0A0A0C","#F2E8D4","#D4A843"],neonCircuit:["#0C1420","#D8EAF0","#00D4E8"],silverIce:["#E8F1F6","#1A2A38","#3B5368"],crimson:["#1C0A0E","#F0E0D8","#C9973A"],verdant:["#0B120D","#EAF3EC","#5FBF86"],arcaneViolet:["#1A1028","#EAE4F4","#B488E8"],paper:["#FFFFFF","#1A1A1A","#2C2C2C"]},k=JSON.parse(localStorage.getItem("ss-theme")||"null"),v=typeof k==="string"&&Object.prototype.hasOwnProperty.call(c,k)?c[k]:["#0E0A08","#F3E8D2","#D6A852"],f=document.getElementById("ss-first");
+(function(){try{var c={yule:["#0A1410","#F7EFDF","#D9A845"],parchment:["#f7ecd8","#1a1108","#8b4513"],darkGold:["#0A0A0C","#F2E8D4","#D4A843"],neonCircuit:["#0C1420","#D8EAF0","#00D4E8"],silverIce:["#E8F1F6","#1A2A38","#3B5368"],crimson:["#1C0A0E","#F0E0D8","#C9973A"],verdant:["#0B120D","#EAF3EC","#5FBF86"],arcaneViolet:["#1A1028","#EAE4F4","#B488E8"],paper:["#FFFFFF","#1A1A1A","#2C2C2C"]},k=JSON.parse((/"view":"character"/.test(localStorage.getItem("ss-nav")||"")&&localStorage.getItem("ss-theme-now"))||localStorage.getItem("ss-theme")||"null"),v=typeof k==="string"&&Object.prototype.hasOwnProperty.call(c,k)?c[k]:["#0E0A08","#F3E8D2","#D6A852"],f=document.getElementById("ss-first");
 document.documentElement.style.background=v[0];document.body.style.background=v[0];f.style.background=v[0];f.style.color=v[2];document.getElementById("ss-first-t").style.color=v[1];var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",v[0]);}catch(_){}})();</script>
 <div id="ssToast" role="status" aria-live="polite"></div>
 <div id="ssUpdate" role="alert"><span>Update available</span><span class="pill">Tap to refresh</span></div>
@@ -3956,6 +3953,17 @@ const SS_WHATS_NEW = [
   "Search takes you straight to the exact journal entry or table row, even with a small typo.",
   "A character you delete waits 30 days in Recently deleted, so you can bring it back."
 ];
+const SS_ROOMS = ["candlelit", "yule", "darkGold", "parchment", "neonCircuit", "silverIce", "crimson", "arcaneViolet", "verdant", "paper"];
+function SsRooms({ T, now, onPick }) {   /* v145 (K43) */
+  return /*#__PURE__*/React.createElement(React.Fragment, null, 
+    SS_ROOMS.map((key, i) => {
+      const theme = THEMES[key], active = key === now;
+      return /*#__PURE__*/React.createElement("button", { key: key, onClick: () => { onPick(key); }, className: "smx-theme ss-press", "aria-pressed": active, "aria-label": "Theme: " + theme.name, style: { background: theme.surface, border: active ? "2px solid " + (T.accentBright || T.accent) : "1px solid " + T.borderLight, boxShadow: active ? "0 0 0 2px " + T.accentFaint : "none" } },
+        /*#__PURE__*/React.createElement("span", { "aria-hidden": "true", className: "smx-theme-pic", style: { backgroundImage: "url(studio/themes-03ee827f.webp)", backgroundPosition: "0 " + (i * 100 / 9) + "%" } }),
+        /*#__PURE__*/React.createElement("span", { className: "smx-theme-cap" }, theme.name),
+        active ? /*#__PURE__*/React.createElement("span", { "aria-hidden": "true", className: "smx-theme-on", style: { background: T.accent, color: T.bg } }, "\u2713") : null);
+    }));
+}
 function SignInButton({ T, tile }) {
   const auth = useSsAuth();
   const [sheet, setSheet] = useState(false);
@@ -4510,6 +4518,10 @@ function HomeScreen({
   onContinuePages
 }) {
   const [textSheet, setTextSheet] = useState(false), textNow = useSsText();   /* v128 (K32) */
+  const [roomsOpen, setRoomsOpen] = useState(false), roomsBtn = useRef(null);   /* v145 (K43): the look of Home */
+  const roomsShut = tap => { setRoomsOpen(false); if (tap) ssTapShield(); setTimeout(() => { try { roomsBtn.current && roomsBtn.current.focus({ preventScroll: true }); } catch (_) {} }, 30); };
+  useSsBack(roomsOpen, () => setRoomsOpen(false));
+  useEffect(() => { if (!roomsOpen) return; const h = e => { if (e.key === "Escape") { roomsShut(); return; } if (e.key !== "Tab") return; e.preventDefault(); const q = [...document.querySelectorAll(".smx-themes-home .smx-theme")], i = q.indexOf(document.activeElement); if (q.length) q[(i + (e.shiftKey ? (i < 0 ? q.length : -1) : 1) + q.length) % q.length].focus(); }; try { const m = document.querySelector('.smx-themes-home [aria-pressed="true"]'); m && m.focus({ preventScroll: true }); } catch (_) {} window.addEventListener("keydown", h); return () => window.removeEventListener("keydown", h); }, [roomsOpen]);
   /* v109 (K08): pages added earlier and not yet turned into a character. */
   const [waitPg, setWaitPg] = useState(null);
   useEffect(() => { let on = true;
@@ -4744,8 +4756,9 @@ function HomeScreen({
     helpMore && /*#__PURE__*/React.createElement(React.Fragment, null,
       /*#__PURE__*/React.createElement("div", null, hb(T, "Add pages later"), ": Tap ⋮ on a character's card, then Add pages, to read more pages into it. It uses one Character Scan."),
       /*#__PURE__*/React.createElement("div", null, hb(T, "Character Scans"), ": Each new character, or Add pages, uses one Character Scan. When you run out, tap Get more."),
-      /*#__PURE__*/React.createElement("div", null, hb(T, "Inside every character"), ": a Journal, a Photo Album and the Dice Library. Tap Theme in a character to restyle the app."),
+      /*#__PURE__*/React.createElement("div", null, hb(T, "Inside every character"), ": a Journal, a Photo Album and the Dice Library. Tap Theme in a character to change its look. Home has its own Theme button."),
       /*#__PURE__*/React.createElement("div", null, hb(T, "Share"), ": Export / Share inside a character makes a polished PDF."),
+      /*#__PURE__*/React.createElement("div", null, hb(T, "Theme"), ": Tap Theme at the top of Home to choose how Home looks. Each character keeps its own, set with Theme inside it."),
       /*#__PURE__*/React.createElement("div", null, hb(T, "Text size"), ": Tap Aa at the top of Home, or Theme inside a character. Pick Normal, Large or Extra large. Each device keeps its own choice."),
       /*#__PURE__*/React.createElement("div", null, hb(T, "Back up"), ": Back up all characters (below) saves every character in one file. Import from Backup on Home brings them back on any device, free."),
       /*#__PURE__*/React.createElement("div", null, hb(T, "Copy a character"), ": Tap ⋮ on its card, then Make a copy. Handy for four guards from one. It gets the pages, the picture and the journal, not the Photo Album."),
@@ -4896,12 +4909,12 @@ function HomeScreen({
       position: "relative"
     }
   }, /*#__PURE__*/React.createElement("div", {
-    className: "smx-home-top",
+    className: "smx-home-top", "data-four": 1,
     style: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, width: "100%" }
-  }, /*#__PURE__*/React.createElement(SignInButton, { T: T, tile: true }), /*#__PURE__*/React.createElement("button", { onClick: () => setTextSheet(true), className: "ss-press smx-text-btn", "aria-label": "Text size: " + (SS_TEXT.find(o => o[0] === textNow) || SS_TEXT[0])[1], style: ssTopTile(T) },
+  }, /*#__PURE__*/React.createElement(SignInButton, { T: T, tile: true }), /*#__PURE__*/React.createElement("button", { ref: roomsBtn, onClick: () => { ssTapShield(); setRoomsOpen(true); }, className: "ss-press smx-look-btn", "aria-label": "Theme for Home: " + ((THEMES[window.__ssHomeLook.key] || {}).name || ""), style: ssTopTile(T) }, /*#__PURE__*/React.createElement("span", { "aria-hidden": "true", style: ssTopIcon(T) }, /*#__PURE__*/React.createElement("svg", { viewBox: "0 0 24 24", width: 22, height: 22, fill: "none", stroke: "currentColor", strokeWidth: 1.9, strokeLinecap: "round", strokeLinejoin: "round" }, /*#__PURE__*/React.createElement("path", { d: "M12 3a9 9 0 1 0 0 18c1.300 0 2-.9 2-1.900 0-1.500-1-1.700-1-2.900 0-1 .8-1.700 1.900-1.700H17a4 4 0 0 0 4-4C21 6.300 17 3 12 3z" }), [[7.5, 11], [10.5, 7.300], [15, 7.600]].map((q, i) => /*#__PURE__*/React.createElement("circle", { key: i, cx: q[0], cy: q[1], r: 1.200, fill: "currentColor", stroke: "none" })))), "Theme"), /*#__PURE__*/React.createElement("button", { onClick: () => setTextSheet(true), className: "ss-press smx-text-btn", "aria-label": "Text size: " + (SS_TEXT.find(o => o[0] === textNow) || SS_TEXT[0])[1], style: ssTopTile(T) },
     /*#__PURE__*/React.createElement("span", { "aria-hidden": "true", style: Object.assign(ssTopIcon(T), { fontWeight: 700 }) }, "Aa"), "Text size"), /*#__PURE__*/React.createElement("button", {
-    onClick: () => setShowHelp(true), className: "ss-press smx-help-btn", "aria-label": "How to Use This App", style: ssTopTile(T) },
-    /*#__PURE__*/React.createElement("span", { "aria-hidden": "true", style: ssTopIcon(T) }, /*#__PURE__*/React.createElement("span", { style: { width: 21, height: 21, borderRadius: "50%", background: T.metalGrad, color: T.bg, fontSize: "14px", lineHeight: "21px", fontWeight: 900, textAlign: "center" } }, "?")), "How to use"), textSheet && /*#__PURE__*/React.createElement(TextSizeSheet, { T: T, onClose: () => setTextSheet(false) })), (ssauth.known && !ssauth.signedIn && !ssauth.pending && !characters.length && !fallenHeroes.length) && /*#__PURE__*/React.createElement("button", {   /* v94 (S10, P4-4) */
+    onClick: () => setShowHelp(true), className: "ss-press smx-help-btn", "aria-label": "Help: how to use this app", style: ssTopTile(T) },
+    /*#__PURE__*/React.createElement("span", { "aria-hidden": "true", style: ssTopIcon(T) }, /*#__PURE__*/React.createElement("span", { style: { width: 21, height: 21, borderRadius: "50%", background: T.metalGrad, color: T.bg, fontSize: "14px", lineHeight: "21px", fontWeight: 900, textAlign: "center" } }, "?")), "Help"), roomsOpen && ReactDOM.createPortal(/*#__PURE__*/React.createElement("div", { "data-ss-busy": "rooms", onClick: () => roomsShut(true), className: "smx-roomsveil" }, /*#__PURE__*/React.createElement("div", { role: "dialog", "aria-modal": "true", "aria-label": "Theme for Home", onClick: e => e.stopPropagation(), className: "smx-themes smx-themes-home", style: { background: T.surface, border: "1px solid " + T.borderLight } }, /*#__PURE__*/React.createElement("div", { className: "smx-rooms-head", style: { fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: "calc(17px + var(--fc,0px))", color: T.accent } }, "Theme for Home"), /*#__PURE__*/React.createElement(SsRooms, { T: T, now: window.__ssHomeLook.key, onPick: k => { window.__ssHomeLook.set(k); roomsShut(true); } }), /*#__PURE__*/React.createElement("div", { className: "smx-rooms-foot smx-pretty", style: { color: T.textSoft || T.text } }, "Each character keeps its own theme."))), document.body), textSheet && /*#__PURE__*/React.createElement(TextSizeSheet, { T: T, onClose: () => setTextSheet(false) })), (ssauth.known && !ssauth.signedIn && !ssauth.pending && !characters.length && !fallenHeroes.length) && /*#__PURE__*/React.createElement("button", {   /* v94 (S10, P4-4) */
     onClick: () => setSignInSheet(true), className: "ss-press smx-pretty",
     style: { alignSelf: "center", minHeight: 44, padding: "6px 10px", margin: "-6px 0", background: "none", border: "none", cursor: "pointer", color: T.textSoft || T.text, fontFamily: "'EB Garamond',Georgia,serif", fontSize: "calc(15px + var(--fa,0px))", lineHeight: 1.4, textAlign: "center" }
   }, "Used Sheetmancer before? ", /*#__PURE__*/React.createElement("span", { style: { color: T.accent, fontWeight: 700, textDecoration: "underline", textUnderlineOffset: 3 } }, "Sign in to bring back your characters.")), (!ssauth.signedIn && ssauth.known && !ssauth.pending && (characters.length > 0 || fallenHeroes.length > 0) && ownedBefore) && /*#__PURE__*/React.createElement("button", {
@@ -9836,7 +9849,7 @@ function CharacterScreen({
   useSsBack(themeOpen, () => setThemeOpen(false));
   useEffect(() => {
     if (!themeOpen) return;
-    const h = e => { if (e.key === "Escape") setThemeOpen(false); };
+    const h = e => { if (e.key === "Escape") themeShut(true); };
     window.addEventListener("keydown", h);
     return () => window.removeEventListener("keydown", h);
   }, [themeOpen]);
@@ -10154,9 +10167,10 @@ function CharacterScreen({
       openSections: next
     }));
   };
-  useEffect(() => {
-    if (ssThemeOk(character.themeKey)) setThemeKey(character.themeKey);   /* v94 (R2-05) */
+  React.useLayoutEffect(() => {   /* before the first picture: its own look, or that of Home */
+    setThemeKey(ssThemeOk(character.themeKey) ? character.themeKey : window.__ssHomeLook.key);   /* v94 (R2-05) */
   }, []);
+  const themeShut = keys => { setThemeOpen(false); if (keys !== true) ssTapShield(); setTimeout(() => { try { const b = document.querySelector(".smx-theme-btn"); if (b) b.focus({ preventScroll: true }); } catch (_) {} }, 30); };
   const didMount = useRef(false), extData = useRef(null);
   useEffect(() => {
     if (!didMount.current) {
@@ -10902,7 +10916,7 @@ function CharacterScreen({
     style: { width: 12, height: 12, borderRadius: "50%", background: (THEMES[themeKey] || {}).icon || T.accent, border: `1.5px solid ${T.headerText || T.accent}`, flexShrink: 0 }
   }), /*#__PURE__*/React.createElement("span", {
     style: { fontSize: "calc(12px + var(--fc,0px))", fontWeight: 700, color: T.headerText || T.accent, fontFamily: "'Cinzel',Georgia,serif", letterSpacing: "0.06em" }
-  }, "Theme")), /*#__PURE__*/React.createElement("button", {
+  }, "Theme")), /*#__PURE__*/React.createElement("button", { onClick: () => { setThemeOpen(false); setTextSheet(true); }, className: "ss-press smx-text-open smx-text-wide", "aria-label": "Text size", style: { color: T.headerText || T.accent, border: `1px solid ${T.borderLight}`, borderRadius: 999, padding: "0 14px", marginRight: 4 } }, /*#__PURE__*/React.createElement("span", { "aria-hidden": "true", style: { fontWeight: 700, fontSize: "17px" } }, "Aa"), /*#__PURE__*/React.createElement("span", { className: "smx-text-word", style: { fontSize: "calc(12px + var(--fc,0px))", fontWeight: 700, fontFamily: "'Cinzel',Georgia,serif", letterSpacing: "0.06em" } }, "Text size")), /*#__PURE__*/React.createElement("button", {
     onClick: requestExport,
     "aria-label": "Export or share a PDF of this character",
     title: "Export / Share PDF",
@@ -10953,53 +10967,8 @@ function CharacterScreen({
       background: T.borderLight,
       flexShrink: 0
     }
-  }), /*#__PURE__*/React.createElement("div", {
-    className: "smx-theme-scrim" + (themeOpen ? " smx-open" : ""), "aria-hidden": "true", onClick: () => setThemeOpen(false)
-  }), /*#__PURE__*/React.createElement("div", {
-    className: "smx-themes" + (themeOpen ? " smx-open" : ""), role: "group", "aria-label": "Display theme",
-    style: themeOpen ? { background: T.surface, border: `1px solid ${T.borderLight}` } : undefined
-  }, /*#__PURE__*/React.createElement("span", {
-    className: "smx-theme-lbl", "aria-hidden": "true", style: { color: themeOpen ? T.textMuted : (T.headerText || T.textMuted) }
-  }, "Theme"), textSheet && /*#__PURE__*/React.createElement(TextSizeSheet, { T: T, onClose: () => { setTextSheet(false); setTimeout(() => { try { const b = [...document.querySelectorAll(".smx-text-open,.smx-theme-btn")].find(x => x.offsetParent); if (b && (!document.activeElement || document.activeElement === document.body)) b.focus({ preventScroll: true }); } catch (_) {} }, 60); } }), ["candlelit", "yule", "darkGold", "parchment", "neonCircuit", "silverIce", "crimson", "arcaneViolet", "verdant", "paper"].map(key => {
-    const theme = THEMES[key];
-    const isLight = theme.icon === "#FFFFFF";
-    const isDark = theme.icon === "#0A0A0C";
-    const active = key === themeKey;
-    return /*#__PURE__*/React.createElement("button", {
-      key: key,
-      onClick: () => { handleTheme(key); setThemeOpen(false); },
-      className: "smx-theme",
-      "aria-pressed": active,
-      "aria-label": "Theme: " + theme.name,
-      title: theme.name,
-      style: {
-        background: "none",
-        border: "none",
-        cursor: "pointer",
-        padding: 3,
-        margin: 0,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        flexShrink: 0,
-        WebkitAppearance: "none"
-      }
-    }, /*#__PURE__*/React.createElement("span", {
-      style: {
-        width: active ? 18 : 13,
-        height: active ? 18 : 13,
-        borderRadius: "50%",
-        border: active ? `2px solid ${isLight ? "#999" : isDark ? "rgba(212,168,67,0.95)" : theme.icon}` : `1.5px solid ${isLight ? "rgba(0,0,0,0.25)" : isDark ? "rgba(212,168,67,0.9)" : "rgba(255,255,255,0.2)"}`,
-        background: theme.icon,
-        display: "block",
-        transition: "all 0.2s",
-        boxShadow: active ? `0 0 8px ${isLight ? "rgba(0,0,0,0.15)" : isDark ? "rgba(212,168,67,0.6)" : theme.icon + "50"}` : "none"
-      }
-    }), /*#__PURE__*/React.createElement("span", {
-      className: "smx-theme-cap",
-      style: { color: active ? (T.accentBright || T.accent) : T.textSoft || T.text, fontWeight: active ? 700 : 500 }
-    }, theme.name));
-  }), /*#__PURE__*/React.createElement("button", { onClick: () => { setThemeOpen(false); setTextSheet(true); }, className: "ss-press smx-text-open", "aria-label": "Text size", style: { color: themeOpen ? T.accentBright || T.accent : T.headerText || T.accent } }, /*#__PURE__*/React.createElement("span", { "aria-hidden": "true", style: { fontWeight: 700, fontSize: "19px" } }, "Aa"), /*#__PURE__*/React.createElement("span", { className: "smx-text-word" }, "Text size"))))), /*#__PURE__*/React.createElement(Toast, {
+  }), textSheet && /*#__PURE__*/React.createElement(TextSizeSheet, { T: T, onClose: () => { setTextSheet(false); setTimeout(() => { try { const b = [...document.querySelectorAll(".smx-text-open,.smx-theme-btn")].find(x => x.offsetParent); if (b && (!document.activeElement || document.activeElement === document.body)) b.focus({ preventScroll: true }); } catch (_) {} }, 60); } }), themeOpen && /*#__PURE__*/React.createElement("div", { className: "smx-theme-scrim", "aria-hidden": "true", onClick: themeShut }), themeOpen && /*#__PURE__*/React.createElement("div", { className: "smx-themes", role: "group", "aria-label": "Choose a theme", style: { background: T.surface, border: `1px solid ${T.borderLight}` } },
+    /*#__PURE__*/React.createElement(SsRooms, { T: T, now: themeKey, onPick: key => { handleTheme(key); themeShut(); } }), /*#__PURE__*/React.createElement("button", { onClick: () => { setThemeOpen(false); setTextSheet(true); }, className: "ss-press smx-text-open smx-text-pan", style: { color: T.accentBright || T.accent } }, /*#__PURE__*/React.createElement("span", { "aria-hidden": "true", style: { fontWeight: 700, fontSize: "19px" } }, "Aa"), /*#__PURE__*/React.createElement("span", { className: "smx-text-word" }, "Text size"))))), /*#__PURE__*/React.createElement(Toast, {
     T: T, msg: toast && toast.m, undoLabel: toast && toast.ul, onUndo: toast && toast.undoable ? undoToast : null
   }), moveItem && /*#__PURE__*/React.createElement(MoveModal, {
     T: T, data: data, from: moveItem, onPick: doMove, onClose: () => setMoveItem(null)
@@ -11936,7 +11905,8 @@ function Sheetmancer() {
   useEffect(() => { try { window.__ssView = view; window.dispatchEvent(new Event("ss-view")); } catch (_) {} }, [view]);   /* v94 (S16, P3-7) */
   const catBackRef = useRef({ open: false, close: null });
   const viewRef = useRef("loading");
-  const [themeKey, setThemeKey] = useState(() => { const t = store.get("ss-theme"); return ssThemeOk(t) ? t : "candlelit"; });   /* v117 (K44): the saved theme from the first picture on */
+  const [homeTheme, setHomeTheme] = useState(() => { const t = store.get("ss-theme"); return ssThemeOk(t) ? t : "candlelit"; });
+  const [themeKey, setThemeKey] = useState(() => { const nv = store.get("ss-nav"), t = nv && nv.view === "character" ? store.get("ss-theme-now") : null; return ssThemeOk(t) ? t : homeTheme; });   /* v117 (K44): the saved theme from the first picture on */
   useEffect(() => { try { const _th = THEMES[themeKey] || {}; document.documentElement.style.colorScheme = kbScheme(_th); smxThemeVars(_th); document.documentElement.setAttribute("data-smx-theme", themeKey); if (_th.bg) { document.body.style.background = _th.bg; document.documentElement.style.background = _th.bg; var _m = document.querySelector('meta[name="theme-color"]'); if (_m) _m.setAttribute("content", _th.bg); } } catch (_) {} }, [themeKey]);
   const [characters, setCharacters] = useState([]);
   const [fallenHeroes, setFallenHeroes] = useState([]);
@@ -11975,7 +11945,7 @@ function Sheetmancer() {
     if (f.length || store.get("ss-fallen")) setFallenHeroes(f);
     ssTwinMark(c, f);   /* v108 (K01) */
     const t = store.get("ss-theme");
-    if (ssThemeOk(t)) setThemeKey(t);   /* v94 (R2-05): saved or synced theme */
+    if (ssThemeOk(t)) setHomeTheme(t);   /* v94 (R2-05): saved or synced theme */
     store.set("ss-auth", true);
     try { const kn = store.get("ss-sync-kept"); if (Array.isArray(kn) && kn.length) { const nm = kn.length === 1 ? kn[0] : kn.slice(0, -1).join(", ") + " and " + kn[kn.length - 1]; const showKept = tries => { try { if (document.querySelector('[aria-modal="true"]') && tries < 30) { setTimeout(() => showKept(tries + 1), 2000); return; } } catch (_) {} ssShowToast("We found two versions" + (kn.length === 1 ? " of " : " each of ") + nm + (kn.length >= 6 ? " (and maybe more)" : "") + (kn.length === 1 ? " and kept both." : " and kept both copies of each.") + " The one marked (second copy) is the version this device had. Delete whichever one you don't need.", 14000); setTimeout(() => { try { const t = document.getElementById("ssToast"); if (t && /two versions/.test(t.textContent || "")) localStorage.removeItem("ss-sync-kept"); } catch (_) {} }, 13500);   /* review r7 S2 */ }; setTimeout(() => showKept(0), 1500);   /* review r5 S2, S3 */ } } catch (_) {}
     const showBothNote = () => { try { const bn = store.get("ss-sync-both"); if (Array.isArray(bn) && bn.length) {   /* v93 (S4): a field changed on two devices at once */
@@ -12074,8 +12044,13 @@ function Sheetmancer() {
     return () => clearTimeout(t);
   }, []);
   useEffect(() => {
-    if (view !== "loading") store.set("ss-theme", themeKey);
-  }, [themeKey]);
+    if (view !== "loading") store.set("ss-theme", homeTheme);
+  }, [homeTheme]);
+  useEffect(() => { if (view !== "loading") store.set("ss-theme-now", themeKey); }, [themeKey, view]);
+  /* v145 (K43): a character opens in its own look; everywhere else has the look of Home */
+  React.useLayoutEffect(() => { if (view !== "loading" && view !== "character" && view !== "sample") setThemeKey(homeTheme); }, [view, homeTheme]);
+  window.__ssHomeLook = { key: homeTheme, set: setHomeTheme };
+  useEffect(() => { const f = e => { if (e.type === "storage" && e.key !== "ss-theme") return; const t = store.get("ss-theme"); if (ssThemeOk(t)) setHomeTheme(t); }; window.addEventListener("storage", f); window.addEventListener("ss-twin", f); return () => { window.removeEventListener("storage", f); window.removeEventListener("ss-twin", f); }; }, []);   /* another open copy, or a sync, changed it */
   useEffect(() => {
     if (view !== "loading") store.set("ss-nav", {
       view,
@@ -12340,7 +12315,7 @@ function Sheetmancer() {
         const nc = adds.filter(y => !y.x.fallen).map(y => reAlb(y.s)), nf = adds.filter(y => y.x.fallen).map(y => reAlb(y.s));
         if (nc.length) setCharacters(p => [...p, ...nc]);
         if (nf.length) setFallenHeroes(p => [...p, ...nf]);
-        if (ssThemeOk(charData.theme) && !characters.length)   /* v94 (R2-05) */ setThemeKey(charData.theme);
+        if (ssThemeOk(charData.theme) && !characters.length)   /* v94 (R2-05) */ setHomeTheme(charData.theme);
         let held = 0;
         const okImg = a => a && a.img && /^data:image\/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+\/=\s]+$/i.test(String(a.img));
         if (alb.length && window.ssAuth && window.ssAuth.signedIn && window.ssAlbumAdd) {
