@@ -3,7 +3,7 @@
 <head>
 <style>html{background:#0A0A0C}</style>
 <style>:root{--fb-accent:#8a6a2f;--fb-accent-ink:#ffffff}</style>
-<script>window.SS_BUILD='v148';window.DIGIRUNE_FEEDBACK={app:'Sheetmancer',version:'build '+window.SS_BUILD,endpoint:'https://digirune-feedback.will-6d6.workers.dev/report',siteKey:'0x4AAAAAAFW88K0K9FyRmEzA',fallbackEmail:'will@digirunestudios.com',aiNotice:'I understand my note may be read with help from an AI service (Anthropic).'};</script>
+<script>window.SS_BUILD='v149';window.DIGIRUNE_FEEDBACK={app:'Sheetmancer',version:'build '+window.SS_BUILD,endpoint:'https://digirune-feedback.will-6d6.workers.dev/report',siteKey:'0x4AAAAAAFW88K0K9FyRmEzA',fallbackEmail:'will@digirunestudios.com',aiNotice:'I understand my note may be read with help from an AI service (Anthropic).'};</script>
 <script src="digirune-feedback.js?v=89"></script>
 
 <!-- Sheetmancer (formerly SheetSnap) v1.1.0-chassis — DigiRune Studios. Self-contained PWA: precompiled React (no Babel/CDN), data-URI manifest + icons, offline service worker (sw-v1.js), install prompt, safe-area + back-button. Built 2026-06-06. -->
@@ -1972,6 +1972,14 @@ function ssTwinMerge(mc, mf) {
   const same = (a, b) => !!(a && b && a.l === b.l && (a.x === b.x || ssKeyOf(a.x) === ssKeyOf(b.x)));
   const out = { c: [], f: [] };
   const put = (x, l) => { let y = x; if (l === "c" && y.archivedAt != null) { y = Object.assign({}, y); delete y.archivedAt; } else if (l === "f" && y.archivedAt == null) y = Object.assign({}, y, { archivedAt: new Date().toISOString() }); out[l].push(y); };
+  /* v149: journal entries both copies hold take the order already stored, so two copies never keep swapping them */
+  const lineUp = (r, t) => { try {
+    const R = r.sessionNotes, S = t && t.sessionNotes; if (!Array.isArray(R) || !Array.isArray(S)) return r;
+    const pos = Object.create(null); S.forEach((n, i) => { if (n && n.id != null && pos[n.id] == null) pos[n.id] = i; });
+    const at = []; R.forEach((n, i) => { if (n && n.id != null && pos[n.id] != null) at.push(i); });
+    const a = at.map(i => R[i]).sort((x, y) => pos[x.id] - pos[y.id]); if (a.every((n, i) => n === R[at[i]])) return r;
+    const o = R.slice(); at.forEach((i, k) => { o[i] = a[k]; }); return Object.assign({}, r, { sessionNotes: o });
+  } catch (_) { return r; } };
   const done = Object.create(null);
   const mineOf = l => x => {
     if (!x) return; if (!x.cid) { out[l].push(x); return; }
@@ -1982,10 +1990,10 @@ function ssTwinMerge(mc, mf) {
     if (b && same(b, m)) { put(t.x, t.l); return; }                                       /* only changed there */
     const to = (!b || m.l !== b.l) ? m.l : t.l;
     let r = null; try { r = b && window.__ssMerge3 ? window.__ssMerge3(b.x, m.x, t.x, false) : null; } catch (_) { r = null; }
-    if (r && r.c) { put(r.c, to); return; }
+    if (r && r.c) { put(lineUp(r.c, t.x), to); return; }
     const have = Object.create(null); (m.x.sessionNotes || []).forEach(n => { if (n) have[n.id] = 1; });
     const extra = (Array.isArray(t.x.sessionNotes) ? t.x.sessionNotes : []).filter(n => n && !have[n.id]);
-    put(extra.length ? Object.assign({}, m.x, { sessionNotes: (m.x.sessionNotes || []).concat(extra) }) : m.x, to);
+    put(lineUp(extra.length ? Object.assign({}, m.x, { sessionNotes: (m.x.sessionNotes || []).concat(extra) }) : m.x, t.x), to);
   };
   mc.forEach(mineOf("c")); mf.forEach(mineOf("f"));
   [["c", tc], ["f", tf]].forEach(p => p[1].forEach(x => {
