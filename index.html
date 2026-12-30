@@ -3,7 +3,7 @@
 <head>
 <style>html{background:#0A0A0C}</style>
 <style>:root{--fb-accent:#8a6a2f;--fb-accent-ink:#ffffff}</style>
-<script>window.SS_BUILD='v147';window.DIGIRUNE_FEEDBACK={app:'Sheetmancer',version:'build '+window.SS_BUILD,endpoint:'https://digirune-feedback.will-6d6.workers.dev/report',siteKey:'0x4AAAAAAFW88K0K9FyRmEzA',fallbackEmail:'will@digirunestudios.com',aiNotice:'I understand my note may be read with help from an AI service (Anthropic).'};</script>
+<script>window.SS_BUILD='v148';window.DIGIRUNE_FEEDBACK={app:'Sheetmancer',version:'build '+window.SS_BUILD,endpoint:'https://digirune-feedback.will-6d6.workers.dev/report',siteKey:'0x4AAAAAAFW88K0K9FyRmEzA',fallbackEmail:'will@digirunestudios.com',aiNotice:'I understand my note may be read with help from an AI service (Anthropic).'};</script>
 <script src="digirune-feedback.js?v=89"></script>
 
 <!-- Sheetmancer (formerly SheetSnap) v1.1.0-chassis — DigiRune Studios. Self-contained PWA: precompiled React (no Babel/CDN), data-URI manifest + icons, offline service worker (sw-v1.js), install prompt, safe-area + back-button. Built 2026-06-06. -->
@@ -12194,7 +12194,7 @@ function Sheetmancer() {
     try { store.set("ss-scanCount", (store.get("ss-scanCount") || 0) + 1); } catch (_) {}
     /* A scan just consumed one server-side — refresh the authoritative balance. */
     try { if (window.ssGetBalance) window.ssGetBalance(); } catch (_) {}
-    if (window.__ssFreeScan) window.__ssFreeScan = false; else try { setTimeout(function () { try { window.ssMaybeAskReview && window.ssMaybeAskReview(); } catch (_) {} }, 1600); } catch (_) {}
+    if (window.__ssFreeScan) window.__ssFreeScan = false;
     if (scanAddIdx != null) {
       /* Add-to-existing: append the scanned sections onto the targeted character as NEW
          sections (never merged, existing content untouched), reopen it, and toast the result.
@@ -14225,19 +14225,15 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
 })();</script>
 <script>/*ss-kb: keeps action buttons above the on-screen keyboard*/(function(){var vv=window.visualViewport;if(!vv)return;function u(){var kb=Math.max(0,(window.innerHeight-vv.height-vv.offsetTop));document.documentElement.style.setProperty('--ss-kb',kb+'px');}vv.addEventListener('resize',u);vv.addEventListener('scroll',u);u();})();</script>
 <script>
-/* ── Happy-moment review prompt (v75) — ADDITIVE, launch-staged ───────────────
-   Fires at most once, after the 2nd successful scan, at a happy moment.
-   iOS  : Apple's native overlay via the WKWebView bridge (silent no-op if the
-          requestReview handler isn't in this build yet).
-   Android / mobile web : a gentle, dismissible card that opens the Play listing.
-   Desktop / offline / already-asked / <2 scans : nothing shows.
-   Touches NO scan / credit / purchase / sync / auth code. State lives in
-   localStorage (per-device, reload-safe) — deliberately OFF the money/sync blob.
-   Blast radius: cosmetic. Every path is wrapped so it can never affect the app. */
+/* v148: the rating request. Asked once, of everyone alike, after real use on another day: at least 45 seconds on a character of
+   your own on two different days, and then only when you come back to Home. No question first, no reward, nothing filtered.
+   iPhone  : Apple's own box through the shell (Apple decides whether it shows). Without that bridge nothing shows.
+   Android : a small card that opens the Google Play page. Computers, offline, sample hero: nothing.
+   "Not now" is final. A card that was never answered comes back at most once, 14 days later.
+   Touches no scan, purchase, sync or sign-in code; its notes stay on this device. Every path is wrapped. */
 (function () {
   "use strict";
   var PLAY_URL = "https://play.google.com/store/apps/details?id=com.digirunestudios.sheetmancer";
-  var SNOOZE_MS = 60 * 24 * 60 * 60 * 1000; /* 60 days after "Not now" */
   var SHOWN_MS  = 14 * 24 * 60 * 60 * 1000; /* if merely shown-and-ignored, cool off 14 days (no nag every scan) */
   function lget(k) { try { var v = localStorage.getItem(k); return v == null ? null : JSON.parse(v); } catch (_) { return null; } }
   function lset(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} }
@@ -14273,9 +14269,21 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
     return false;
   }
   function onKey(e) { if (e && e.key === "Escape") snooze(); }
-  /* v94 (S16, P3-7) */
+  var USE_MS = 45000, lastView = window.__ssView || null, since = lastView === "character" && document.visibilityState !== "hidden" ? Date.now() : 0, used = 0;
+  function onChar() { return lastView === "character" && since; }
+  function pause() { if (onChar()) { used += Date.now() - since; since = 0; } }
+  function today() { var d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }
+  function ownCharacter() { try { var r = localStorage.getItem("ss-chars"); return !!r && JSON.parse(r).some(function (c) { return c && !c.isSample; }); } catch (_) { return false; } }
+  /* n = how many different days this device has seen real use; d = the last of them */
+  function markDay() { var u = lget("ss-usedays") || {}, t = today(); if (u.d !== t) { u = { n: Math.min(99, (+u.n || 0) + 1), d: t }; lset("ss-usedays", u); } return u.n; }
   var pendView = false;
-  function okView() { var v = window.__ssView; if (document.querySelector('[aria-modal="true"],.smx-modal,[data-ss-busy],[data-ss-cover],.ss-firstlook')) return false; return v === "home" || v === "character"; }   /* v94 (R2-M8): not over a dialog */
+  if (lget("ss-review-snooze") && !lget("ss-review-shown")) lset("ss-review-done", 1);   /* an older version already asked */
+  function okView() { var v = window.__ssView; if (document.querySelector('[aria-modal="true"],.smx-modal,[data-ss-busy],[data-ss-cover],.ss-firstlook,[data-spot],[role="dialog"]')) return false; return v === "home"; }   /* v94 (R2-M8): not over a dialog */
+  try { window.addEventListener("ss-view", function () { var v = window.__ssView, was = lastView; pause(); lastView = v;
+    if (v === "character") { if (was !== "character") used = 0; since = document.visibilityState === "hidden" ? 0 : Date.now(); }
+    else if (was === "character" && used >= USE_MS && !alreadyResolved() && ownCharacter() && markDay() >= 2 && v === "home") setTimeout(function () { window.ssMaybeAskReview(); }, 1500); }); } catch (_) {}
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") { pause(); if (lastView === "character" && used >= USE_MS && !alreadyResolved() && ownCharacter()) markDay(); } else if (lastView === "character" && !since) since = Date.now(); });
+  /* v94 (S16, P3-7) */
   try { window.addEventListener("ss-view", function () { removeCard(); if (pendView && okView()) { pendView = false; setTimeout(function () { window.ssMaybeAskReview(); }, 800)   /* v94 (R3-3): it checks the screen itself and waits again if needed */; } }); } catch (_) {}
   /* v111 (K49): a box can close without a change of screen: look again every 2 s, for 2 minutes at most */
   var watchT = null;
@@ -14286,7 +14294,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
     if (el && el.parentNode) el.parentNode.removeChild(el);
     try { document.removeEventListener("keydown", onKey, true); } catch (_) {}
   }
-  function snooze() { lset("ss-review-snooze", Date.now() + SNOOZE_MS); removeCard(); }
+  function snooze() { done(); }
   function done() { lset("ss-review-done", 1); removeCard(); }
   function openPlay() {
     done();
@@ -14300,33 +14308,35 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
     wrap.setAttribute("role", "region");
     wrap.setAttribute("aria-label", "Rate Sheetmancer");
     wrap.setAttribute("aria-live", "polite");
-    wrap.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:2147483000;width:min(420px,calc(100vw - 24px));box-sizing:border-box;background:#1c1830;color:#f4f1fa;border:1px solid #6b57a6;border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,0.45);padding:16px 16px 14px;font-family:inherit;";
+    wrap.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:2147483000;width:min(420px,calc(100vw - 24px));box-sizing:border-box;background:#1C130D;color:#F7EDD9;border:1px solid #B98B3C;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.6);padding:18px 16px 16px;text-align:center;font-family:'EB Garamond',Georgia,serif;";
     var h = document.createElement("div");
-    h.textContent = "Enjoying Sheetmancer?";
-    h.style.cssText = "font-size:16px;font-weight:700;margin:0 0 4px;";
+    h.textContent = "Would you rate Sheetmancer?";
+    h.style.cssText = "font-size:calc(21px + var(--fa,0px));font-weight:600;line-height:1.2;margin:0 0 6px;";
     var p = document.createElement("div");
-    p.textContent = "A quick rating helps other players find it. It only takes a moment.";
-    p.style.cssText = "font-size:13px;line-height:1.4;color:#cfc7e6;margin:0 0 12px;";
+    p.textContent = "Honest ratings help other players decide. It takes a moment.";
+    p.style.cssText = "font-size:calc(17px + var(--fa,0px));line-height:1.4;color:#E2D5BC;margin:0 0 14px;";
     var row = document.createElement("div");
-    row.style.cssText = "display:flex;gap:8px;justify-content:flex-end;";
+    row.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:10px;";
+    var btn = "appearance:none;font:inherit;font-size:calc(17px + var(--fa,0px));font-weight:600;line-height:1.2;padding:10px 8px;border-radius:12px;cursor:pointer;min-height:48px;";
     var not = document.createElement("button");
     not.type = "button"; not.textContent = "Not now";
-    not.style.cssText = "appearance:none;border:1px solid #4a3b78;background:transparent;color:#cfc7e6;font:inherit;font-size:14px;padding:9px 14px;border-radius:10px;cursor:pointer;min-height:44px;";
+    not.style.cssText = btn + "border:1px solid #8A6A2F;background:transparent;color:#F7EDD9;";
     not.addEventListener("click", snooze);
     var rate = document.createElement("button");
-    rate.type = "button"; rate.textContent = "Rate Sheetmancer";
-    rate.style.cssText = "appearance:none;border:none;background:#b8862b;color:#1c1830;font:inherit;font-weight:700;font-size:14px;padding:9px 16px;border-radius:10px;cursor:pointer;min-height:44px;";
+    rate.type = "button"; rate.textContent = "Rate it";
+    rate.style.cssText = btn + "border:1px solid #E0B45C;background:#D6A852;color:#1C130D;";
     rate.addEventListener("click", openPlay);
     row.appendChild(not); row.appendChild(rate);
-    wrap.appendChild(h); wrap.appendChild(p); wrap.appendChild(row);
+    wrap.style.visibility = "hidden";
     (document.body || document.documentElement).appendChild(wrap);
+    setTimeout(function () { wrap.appendChild(h); wrap.appendChild(p); wrap.appendChild(row); wrap.style.visibility = ""; }, 100);   /* filled after it exists, so screen readers say it */
+    var g = setInterval(function () { if (!wrap.isConnected) clearInterval(g); else if (!okView()) { clearInterval(g); removeCard(); } }, 250);   /* never on top of a box opened later */
     try { document.addEventListener("keydown", onKey, true); } catch (_) {}
   }
   window.ssMaybeAskReview = function () {
     try {
       if (alreadyResolved()) return;
-      var n = lget("ss-scanCount") || 0;
-      if (n < 2) return;                 /* wait for the 2nd successful scan */
+      var u = lget("ss-usedays"); if (!u || !(u.n >= 2)) return;   /* real use on two different days */
       if (!navigator.onLine) return;     /* skip offline */
       if (document.visibilityState === "hidden") { pendView = true; return; }
       if (!okView() && (iosReviewHandler() || (!isIOSShell() && isMobileish()))) { pendView = true; watchView(); return; }   /* v111 (K49): on iPhone too, never over a box or a scan screen */
@@ -14339,7 +14349,8 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
       if (isIOSShell()) return;          /* iOS without the handler yet: show nothing (never a web card on iOS) */
       if (!isMobileish()) return;        /* suppress on desktop */
       if (!okView()) { pendView = true; return; }   /* v94 (S16, P3-7): never over capture / scan screens; shown when Home or a character is next on screen */
-      lset("ss-review-snooze", Date.now() + SHOWN_MS);  /* shown once → don't nag every scan if ignored */
+      if (lget("ss-review-shown")) lset("ss-review-done", 1); else { lset("ss-review-shown", 1); lset("ss-review-snooze", Date.now() + SHOWN_MS); }   /* never answered: once more in 14 days, then never */
+      if (!alreadyResolved()) return;   /* storage full: an answer could not be kept */
       showCard();
     } catch (_) { /* a rating prompt must never affect the app */ }
   };
