@@ -11,8 +11,11 @@
 <meta name="robots" content="noindex, nofollow">
 <script>
 (function(){
+  /* Count the tap before the store opens (GoatCounter: no cookies, no personal details). Off on test addresses. */
+  function cnt(where){try{if(navigator.webdriver||location.hostname!=='sheetmancer.digirunestudios.com'||!navigator.sendBeacon)return;
+    navigator.sendBeacon('https://digirune.goatcounter.com/count?e=true&p='+encodeURIComponent(where)+'&t='+encodeURIComponent('Sheetmancer store link')+'&r='+encodeURIComponent(document.referrer||'')+'&rnd='+Math.random().toString(36).slice(2,7));}catch(e){}}
   var m=/[?&]utm_source=([^&#]+)/.exec(location.search);
-  var src=m?decodeURIComponent(m[1]).toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,30):'';
+  var src='';try{src=m?decodeURIComponent(m[1]).toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,27):'';}catch(e){}
   var tag='sm-'+(src||'ad');
   var ua=navigator.userAgent||'';
   var ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
@@ -23,6 +26,7 @@
   window.__go=url;
   // TikTok on iPhone blocks App Store links in its own browser (tested 2026-11-14): show a way out instead of a blank page.
   window.__tt=ios&&url.indexOf('apps.apple.com')>-1&&/musical_ly|BytedanceWebview|TikTok|trill/i.test(ua);
+  cnt('go/'+(ios?'apple':android?'google':'computer')+'/'+(src||'ad'));
   if(!window.__tt) location.replace(url);
 })();
 </script>

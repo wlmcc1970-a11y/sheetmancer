@@ -33,7 +33,7 @@
   "image": "https://sheetmancer.digirunestudios.com/about/og-guide-1200x630.jpg",
   "mainEntityOfPage": "https://sheetmancer.digirunestudios.com/how-to-digitize-your-character-sheet.html",
   "datePublished": "2026-10-12",
-  "dateModified": "2026-10-29",
+  "dateModified": "2026-12-29",
   "author": {
     "@type": "Organization",
     "name": "DigiRune Studios",
@@ -240,7 +240,7 @@
   .art td{padding:12px;border-bottom:1px solid var(--line);vertical-align:top}
   .art tr:last-child td{border-bottom:0}
   .shot{margin:22px auto 26px;max-width:380px}
-  .shot img{border-radius:14px;border:1px solid var(--line);box-shadow:0 16px 44px rgba(0,0,0,.55)}
+  .shot img{height:auto;border-radius:14px;border:1px solid var(--line);box-shadow:0 16px 44px rgba(0,0,0,.55)}
   .shot figcaption{font-family:var(--voice);font-style:italic;color:var(--muted);text-align:center;font-size:15px;margin-top:10px}
   .cta-box{margin:44px 0 20px;padding:30px 22px;border:1px solid var(--line2);border-radius:16px;text-align:center;background:radial-gradient(70% 80% at 50% 0%,rgba(255,190,110,.10),transparent 70%),rgba(20,14,9,.75)}
   .cta-box .cta-line{font-family:var(--voice);font-style:italic;color:var(--goldlite);font-size:clamp(18px,2.4vw,22px);margin:0 0 20px}
@@ -283,12 +283,12 @@
     <thead><tr><th>Method</th><th>Good for</th><th>The catch</th></tr></thead>
     <tbody>
       <tr><td data-label="Method"><b>Retype it into an app built for <span class="nw">one game</span></b></td><td data-label="Good for">Popular systems with a free, dedicated app and rules support</td><td data-label="The catch">Slow, and only works if the app supports your game. Homebrew fields and house rules often have nowhere to go.</td></tr>
-      <tr><td data-label="Method"><b>Photograph or scan it to a PDF</b></td><td data-label="Good for">A quick safety copy in case the paper is lost</td><td data-label="The catch">It is still a picture. You cannot search it, edit it or level up in it.</td></tr>
+      <tr><td data-label="Method"><b>Photograph or scan it to a PDF</b></td><td data-label="Good for">A quick safety copy in case the paper is lost</td><td data-label="The catch">It is still a picture. Some tools can search it, but you cannot tap a number and change it.</td></tr>
       <tr><td data-label="Method"><b>Read the whole character into an editable hub</b></td><td data-label="Good for">Any system, handwritten sheets, characters spread over several pages</td><td data-label="The catch">You need to check the result, the same way you would proofread <span class="nw">a photocopy.</span></td></tr>
     </tbody>
   </table>
   </div>
-  <p>If your game has a good dedicated app and you enjoy building from scratch, retyping is fine. If you play something less common, use homebrew, or have years of handwritten notes, the third way saves the most time. That is the job <a href="./about.html">Sheetmancer</a> was built for, and the steps below use it. The photo tips work for any method.</p>
+  <p>If your game has a good dedicated app and you enjoy building from scratch, retyping is fine. If you play something less common, use homebrew, or have years of handwritten notes, the third way saves the most time. That is the job <a href="./about.html">Sheetmancer</a>, our own app, was built for, and the steps below use it. The photo tips work for any method.</p>
 
   <h2>Step 1: Gather the whole character</h2>
   <p>Most characters are more than one sheet. Before you take a single photo, collect every page that belongs to this hero:</p>
@@ -299,7 +299,7 @@
     <li>Charts, tables and trackers your game uses</li>
     <li>Backstory, contacts and session notes</li>
   </ul>
-  <p>Sheetmancer reads up to 10 pages in one Character Scan, so a full spellcaster with three pages of spells still fits in one go. If you find a stray page later, you can add pages to a character you already have.</p>
+  <p>Sheetmancer reads up to 10 pages in one Character Scan, so a full spellcaster with three pages of spells still fits in one go. If you find a stray page later, you can add pages to a character you already have. That uses one Character Scan.</p>
 
   <h2>Step 2: Take photos the reader can actually read</h2>
   <p>Good photos matter more than anything else. These habits make the biggest difference:</p>
@@ -307,24 +307,24 @@
     <li><b>Flat page, straight on.</b> Lay each page on a table and hold the phone directly above it, not at an angle.</li>
     <li><b>Even light, no shadows.</b> Daylight from a window is ideal. Keep your own shadow and the phone's shadow off the page.</li>
     <li><b>One page per photo.</b> Fill the frame with the page, edge to edge.</li>
-    <li><b>Sharp, not blurry.</b> Tap to focus and hold still. Zoom in on the photo to check the small numbers before you move on.</li>
+    <li><b>Sharp, not blurry.</b> Tap to focus and hold still. Zoom in on the photo to check the small numbers before you move on. Sheetmancer also checks each photo before it uses a scan.</li>
     <li><b>Help faint pencil.</b> Light pencil and half-erased old values are the hardest part of any handwritten sheet. Go over faint numbers you care about, and erase ghost values you no longer use.</li>
   </ul>
   <p>Printed, typed, filled-in PDF or handwritten pages all work, and a mix of them is fine.</p>
 
   <h2>Step 3: Scan the character</h2>
-  <p>In Sheetmancer, start a new character and add your photos (or pick them from your photo library or files). Scanning needs an internet connection and a free sign-in with Apple or Google, because the reading happens on a server: a machine-vision model reads the text on your pages and places it into editable fields. It only reads what is on your paper. It does not invent stats, rules or backstory.</p>
-  <p>A dense, multi-page character takes a couple of minutes, not a couple of seconds. Ten crowded pages is real work.</p>
+  <p>In Sheetmancer, start a new character and add your photos (or pick them from your photo library or files). Scanning needs an internet connection and a free sign-in with Apple or Google, because your pages go to an outside AI service (Anthropic). It copies what is on them into fields you can edit. It can misread, so values it was unsure of are marked for you to check, with your own page beside them. The app does not make art or write your character, and your pages are not used to train AI.</p>
+  <p>A dense, multi-page character takes a few minutes, sometimes longer. Ten crowded pages is real work.</p>
   <figure class="shot">
-    <img src="./about/shots/01_core.jpg" alt="A paper character record beside the same character's Character Hub in Sheetmancer" width="900" height="1200" loading="lazy">
-    <figcaption>A paper character, and the same character after the scan.</figcaption>
+    <img src="./about/v147/pair.jpg" alt="A handwritten character page beside the same character in Sheetmancer" width="900" height="900" loading="lazy">
+    <figcaption>A paper character and its page in Sheetmancer. The portrait was added by hand.</figcaption>
   </figure>
 
   <h2>Step 4: Check it, then make it yours</h2>
-  <p>Treat the result like a photocopy: glance over it and fix anything the reader got wrong. Messy handwriting produces mistakes, so expect to correct a field or two. Every field can be edited by hand, and you can rename or reorder sections, add gear, log XP and level up.</p>
+  <p>Treat the result like a photocopy: glance over it and fix anything the reader got wrong. Messy handwriting produces mistakes, so values it was unsure of are marked, with your own page beside them. You can edit almost anything by hand, rename or reorder sections, add gear, log XP and level up.</p>
   <p>Your game's own words stay as they are. Sheetmancer reads the character in front of it instead of forcing a template, so Hull Integrity stays Hull Integrity and Sanity stays Sanity. That is why it works for fantasy, sci-fi, horror, superhero, western and homebrew games alike.</p>
   <figure class="shot">
-    <img src="./about/shots/02_grows.jpg" alt="Tap anything to change it as your character grows; your game's own terms stay as written" width="900" height="1200" loading="lazy">
+    <img src="./about/v147/combat.webp" alt="A weapons table in Sheetmancer with a Roll button; the game's own words stay as written" width="600" height="1298" loading="lazy">
     <figcaption>Your game's own terms, kept, and nearly every field editable.</figcaption>
   </figure>
 
@@ -332,7 +332,7 @@
   <ul>
     <li><b>Export a print-ready PDF</b> for your table or your GM.</li>
     <li><b>Back up to a file you keep</b>, so your characters never depend on one phone.</li>
-    <li><b>Sign in to sync</b> across your devices if you play on a phone and a tablet.</li>
+    <li><b>Sign in to sync</b> across your devices. App Store and Google Play are separate purchases.</li>
     <li><b>Keep the paper.</b> It is your original. The digital copy is there so you never lose it.</li>
   </ul>
 
@@ -342,9 +342,9 @@
   <h3>Can it read my handwriting?</h3>
   <p>Usually, yes. Clear handwriting reads well; very faint pencil or crowded margins are where mistakes come from. Step 2 helps most here.</p>
   <h3>Do I need internet?</h3>
-  <p>Only to scan. Viewing and editing your saved characters, the journal and the Dice Library all work offline.</p>
+  <p>To scan, sign in, sync, buy scans and add or view Photo Album pictures. Your saved characters, the Session Journal and the Dice Library work offline.</p>
   <h3>What does it cost?</h3>
-  <p>Sheetmancer is <span data-sale="$2.99 (a limited-time price; regular price $9.99)">$9.99</span>, one time, with no ads and no subscription. That includes three Character Scans of up to 10 pages each. Extra scans are a one-time buy too, singly or in <span class="nw">a five-pack.</span></p>
+  <p>Sheetmancer is $9.99, one time. No ads. No subscription. That includes three Character Scans of up to 10 pages each. Extra scans are optional: one for $1.99 or five <span class="nw">for $7.99.</span> iPhone and Android are separate purchases.</p>
   <h3>Can it scan the whole party at once?</h3>
   <p>No. One scan is one character, so each player scans their own.</p>
 
@@ -395,9 +395,5 @@
 <script>window.goatcounter={path:function(p){return location.host+p}}</script>
 <!-- GoatCounter analytics (privacy-friendly, no cookies) -->
 <script data-goatcounter="https://digirune.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-<script>
-/* Limited-time price window: OFF until launch day (Will 2026-10-26: the sale starts the same day the ads launch). Set the start date then. 2026-10-29: no date in any wording (Will 2026-10-27); the start AND the end are set together on launch day (tools/set-sale-dates.py). */
-(function(){try{var n=Date.now();if(n>=Date.UTC(2026,9,29,8)&&n<Date.UTC(2026,10,30,8)){var e=document.querySelectorAll('[data-sale]');for(var i=0;i<e.length;i++)e[i].innerHTML=e[i].getAttribute('data-sale');}}catch(x){}})();
-</script>
 </body>
 </html>

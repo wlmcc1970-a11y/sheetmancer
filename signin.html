@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open Sheetmancer on this computer</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b0806">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<!-- For people who already own Sheetmancer. Nothing here sells, grants or changes anything: it signs the owner in with the same
+     sign-in the app uses, asks the server (read only) whether this account came through the store app, and opens the app. -->
+<style>
+@font-face{font-family:'Cormorant Garamond';font-weight:700;font-display:swap;src:url(./fonts/cormorant-garamond-latin-700-normal.woff2) format('woff2')}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:28px 20px;color:#E2D5BC;font:18px/1.55 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:linear-gradient(rgba(14,10,8,.86),rgba(14,10,8,.94)),url(./about/hero-table.jpg) center/cover no-repeat,#0E0A08}
+main{width:100%;max-width:460px;background:rgba(23,16,11,.94);border:1px solid rgba(214,168,82,.5);border-radius:20px;padding:34px 28px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+img{width:72px;height:72px;border-radius:16px;margin:0 auto 14px;display:block}h1{font:700 36px/1.08 'Cormorant Garamond',Georgia,serif;color:#F7EDD9;margin:0 0 12px;text-wrap:balance}p{margin:0 0 20px;text-wrap:pretty}
+button,.open{display:flex;width:100%;align-items:center;justify-content:center;gap:12px;min-height:56px;margin:0 0 12px;border-radius:13px;border:1px solid rgba(214,168,82,.5);background:#000;color:#fff;font-family:inherit;font-size:18px;font-weight:600;line-height:1.2;cursor:pointer;text-decoration:none}
+button:hover{border-color:#F3D58A}button[disabled]{opacity:.55;cursor:default}:focus-visible{outline:3px solid #F3D58A;outline-offset:3px;border-radius:13px}
+#msg{min-height:28px;margin:18px 0 0;color:#F3D58A}#msg:empty{margin:0;min-height:0}a{color:#F3D58A}.small{font-size:15.5px;color:#BBAB8E;margin:18px 0 0}
+</style>
+</head>
+<body>
+<main>
+  <img src="./icon-192.png" alt="">
+  <h1>Already own Sheetmancer?</h1>
+  <p>Sign in with the same account you use on your phone, and your characters open here too.</p>
+  <button type="button" id="g" disabled><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.5-.8-3-.8-4.6s.3-3.1.8-4.6l-7.9-6.2C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.2 1.4-4.9 2.3-8.2 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.2C6.5 42.6 14.6 48 24 48z"/></svg>Sign in with Google</button>
+  <button type="button" id="a" disabled><svg width="19" height="22" viewBox="0 0 384 512" fill="#fff" aria-hidden="true"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg>Sign in with Apple</button>
+  <p id="msg" role="status" aria-live="polite">Getting ready&hellip;</p>
+  <p class="small">Don't have it yet? <a href="./about.html">See what it does</a></p>
+  <noscript><p>This page needs JavaScript turned on.</p></noscript>
+</main>
+<script type="module">
+const FB="https://www.gstatic.com/firebasejs/10.12.2/",API="https://sheetsnap-api.will-6d6.workers.dev";
+const cfg={apiKey:"AIzaSyAikdOX-Fgp-KSTsKt4OJ-P-UDqFXtFTl8",authDomain:"sheetmancer.digirunestudios.com",projectId:"sheetmancer-app",storageBucket:"sheetmancer-app.firebasestorage.app",messagingSenderId:"993832930737",appId:"1:993832930737:web:cf3987936ec98c1ec44190"};
+const $=i=>document.getElementById(i),say=t=>{$("msg").textContent=t},on=v=>{$("g").disabled=$("a").disabled=!v};
+let M,auth,busy=false;
+/* read only: an account that came through the store app has had its included scans (or bought some), so its budget is above zero */
+async function owns(u){const c=new AbortController(),t=setTimeout(()=>c.abort(),20000);
+  try{const r=await fetch(API+"/balance",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+await u.getIdToken()},body:"{}",signal:c.signal});
+    if(r.status!==200)throw new Error("status "+r.status);const d=await r.json();if(typeof d.budget!=="number")throw new Error("shape");return d.budget>0||d.used>0}finally{clearTimeout(t)}}
+/* fresh = signed in just now, on this page. Someone who was signed in already is never signed out here. */
+async function tidy(u,isNew){try{if(isNew)await u.delete();else await M.signOut(auth)}catch(e){try{await M.signOut(auth)}catch(_){}}}
+async function go(u,fresh,isNew){busy=true;on(false);say("Checking your account\u2026");
+  let yes;try{yes=await owns(u)}catch(e){if(fresh&&isNew)await tidy(u,true);busy=false;on(true);say("We couldn't check just now. Please try again in a minute.");return}
+  if(yes){say("Welcome back. Opening\u2026");try{localStorage.setItem("ss-store-app","1")}catch(e){}location.replace("./?app=1");return}
+  if(fresh)await tidy(u,isNew);
+  busy=false;on(true);
+  say("We don't see Sheetmancer on that account. Open the app on your phone, sign in there first, then come back and use the same account. Still stuck? Write to Will@DigiRuneStudios.com.")}
+async function start(p){if(busy)return;busy=true;on(false);say("Finish signing in in the small window.");
+  try{const r=await M.signInWithPopup(auth,p);let n=false;try{n=!!M.getAdditionalUserInfo(r).isNewUser}catch(e){}await go(r.user,true,n)}
+  catch(e){busy=false;on(true);const c=String(e&&e.code||"");say(/popup-closed|cancelled/.test(c)?"":/popup-blocked/.test(c)?"Your browser blocked the sign-in window. Allow pop-ups for this page, then try again.":/different-credential/.test(c)?"That email already signs in the other way. Try the other button.":"That didn't work. Please try again.")}}
+/* this browser already runs the app: straight in, nothing to check */
+let here=false;try{here=["ss-store-app","ss-auth","ss-chars"].some(k=>localStorage.getItem(k)!=null)}catch(e){}
+if(here)location.replace("./?app=1");else try{const[A,B]=await Promise.all([import(FB+"firebase-app.js"),import(FB+"firebase-auth.js")]);M=B;auth=B.getAuth(A.initializeApp(cfg));
+  await auth.authStateReady();const u=auth.currentUser;
+  $("g").onclick=()=>{const p=new B.GoogleAuthProvider();p.setCustomParameters({prompt:"select_account"});start(p)};$("a").onclick=()=>{const p=new B.OAuthProvider("apple.com");p.addScope("email");p.addScope("name");start(p)};
+  if(u&&!u.isAnonymous)await go(u);else{on(true);say("")}
+}catch(e){say("Sign-in couldn't load. Check your connection and refresh this page.")}
+</script>
+</body>
+</html>
