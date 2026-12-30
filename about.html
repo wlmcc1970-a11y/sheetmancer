@@ -155,6 +155,7 @@
 @font-face{font-family:'Caveat';font-style:normal;font-weight:600;font-display:swap;src:url(./fonts/caveat-latin-600-normal.woff2) format('woff2')}
 @font-face{font-family:'Caveat';font-style:normal;font-weight:600;font-display:swap;src:url(./fonts/caveat-latin-600-normal.woff2) format('woff2')}
 @font-face{font-family:'Caveat';font-style:normal;font-weight:600;font-display:swap;src:url(./fonts/caveat-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Caveat';font-style:normal;font-weight:600;font-display:swap;src:url(./fonts/caveat-latin-600-normal.woff2) format('woff2')}
 </style>
 <style>
 :root{--bg:#0E0A08;--bg2:#17100b;--line:rgba(214,168,82,.24);--line2:rgba(214,168,82,.5);--gold:#D6A852;--goldlite:#F3D58A;--cream:#F7EDD9;--body:#E2D5BC;--muted:#BBAB8E;--ink:#1E1309;--rubric:#7A2318;--disp:'Cormorant Garamond',Georgia,serif;--label:'Cinzel',Georgia,serif;--sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
@@ -196,6 +197,17 @@ h1{font-size:clamp(44px,6.2vw,76px);margin-bottom:16px;text-shadow:0 3px 20px rg
 
 .sheet button.bx:hover{background:#f3cf7c}.sheet button.bx[aria-pressed=true]{background:#efc25f;box-shadow:0 0 0 3px #7A2318}.sheet button.bx:focus-visible{outline:3px solid #7A2318;outline-offset:4px}
 .show{max-width:300px;margin:0 auto;width:100%}.cap{min-height:58px;font-size:20px;line-height:1.4;text-align:center;color:var(--cream);margin-bottom:18px;scroll-margin-top:16px}.cap b{color:var(--goldlite)}
+.tryit{font-variant-numeric:lining-nums;--a:#D6A852;--b:#F3D58A;--g:#0E0A08;--t:#F3E8D2;max-width:430px;margin:0 auto}.tryit[data-room="1"]{--a:#00D4E8;--b:#50E8F8;--g:#0C1420;--t:#D8EAF0}.tryit[data-room="2"]{--a:#C9973A;--b:#E0B050;--g:#1C0A0E;--t:#F0E0D8}.tryit[data-room="3"]{--a:#5FBF86;--b:#8EE0AE;--g:#0B120D;--t:#EAF3EC}
+.tcard{position:relative;overflow:hidden;isolation:isolate;border:2px solid var(--a);border-radius:22px;background:var(--g);color:var(--t);padding:18px;box-shadow:0 26px 60px rgba(0,0,0,.6);transition:background .4s,border-color .4s}
+.tcard:before{content:"";position:absolute;inset:0 0 auto;height:250px;z-index:-1;background:url(./about/v147/rooms.webp) 0 0/100% 400%;opacity:.5;-webkit-mask:linear-gradient(#000 40%,transparent);mask:linear-gradient(#000 40%,transparent)}.tryit[data-room="1"] .tcard:before{background-position:0 33.33%}.tryit[data-room="2"] .tcard:before{background-position:0 66.67%}.tryit[data-room="3"] .tcard:before{background-position:0 100%}
+.tryit[data-room="1"] .tcard:before{opacity:.4}.tryit[data-room="2"] .tcard:before{opacity:.3}
+.trow1{display:flex;align-items:center;gap:16px;text-align:left}.trow1 img{width:104px;height:auto;border-radius:12px;border:3px solid var(--a)}.tnm{display:block;font:700 30px/1.05 var(--disp);color:#fff;text-shadow:0 2px 10px #000}.tsub{color:var(--b);font-weight:600;text-shadow:0 1px 6px #000}
+.tnums{display:grid;grid-template-columns:1.5fr 1fr 1fr;margin:16px 0 10px;border:1px solid var(--a);border-radius:14px;background:rgba(0,0,0,.55);text-align:center}.tnums>div{padding:10px 4px}.tnums>div+div{border-left:1px solid var(--a)}.tnums b{display:block;font:700 23px/1.25 var(--sans);color:#fff}.tnums span{font-size:15px}.tnums b span{font-size:inherit}
+.tbar{display:block;height:6px;border-radius:4px;background:rgba(255,255,255,.18);margin:4px 14px 5px;overflow:hidden}.tbar i{display:block;height:100%;width:100%;background:var(--b);transition:width .35s}.low .tbar i{background:#ff6b5a}.hit .thp{animation:thit .4s}@keyframes thit{30%{background:#8e1f1f;transform:translateX(-5px)}60%{transform:translateX(5px)}}
+.tbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tbtns.one{grid-template-columns:1fr;margin-bottom:12px}.tryit button{font:600 16.5px/1.2 var(--sans);color:var(--t);background:rgba(0,0,0,.5);border:1px solid var(--a);border-radius:12px;min-height:50px;padding:8px 6px;cursor:pointer}.tryit #thit,.tryit #troll{background:var(--b);color:#140d06;border-color:var(--b)}.tryit button:hover{filter:brightness(1.12)}.tryit button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.tdie{display:flex;align-items:center;gap:16px;margin:14px 0;text-align:left}.tdie svg{width:88px;height:88px;flex:none}.tdie .f{fill:var(--g);stroke:var(--b);stroke-width:4;stroke-linejoin:round}.tdie .e{fill:none;stroke:var(--a);stroke-width:1.6;opacity:.75}.tdie text{font:700 21px var(--sans);fill:#fff;text-anchor:middle}.tdie .go{animation:tspin .75s linear}@keyframes tspin{to{transform:rotate(720deg)}}.tdie p{margin:0;font-size:17px;min-height:58px}.tdie p b{display:block;font:700 22px/1.3 var(--sans);color:#fff}
+.trooms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tryit .trooms button{font-size:15.5px;padding:5px 8px 5px 5px;display:flex;align-items:center;gap:9px;text-align:left}.trooms i{display:block;width:52px;height:38px;flex:none;border-radius:8px;background:url(./about/v147/rooms.webp) 0 0/100% 400%}.tryit .trooms button[aria-pressed=true]{box-shadow:0 0 0 2px var(--b)}
+.tdone{position:relative;min-height:32px;margin:20px 0 8px;text-align:center;font:700 26px/1.2 var(--disp);color:var(--goldlite)}.trycta .cta{justify-content:center}.trycta{text-align:center}
 .moves{display:grid;grid-template-columns:repeat(4,1fr);gap:26px}.moves figure{margin:0}.moves figcaption{margin-top:18px;text-align:center;font-size:17px;line-height:1.45}.moves figcaption b{display:block;font:700 27px/1.15 var(--disp);color:var(--cream);margin-bottom:6px}
 .also{max-width:720px;margin:44px auto 0;text-align:center;color:var(--body)}
 .three{align-items:start;display:grid;grid-template-columns:repeat(3,1fr);gap:34px;max-width:860px;margin:0 auto}
@@ -216,12 +228,14 @@ footer{border-top:1px solid var(--line);padding:36px 0 44px;text-align:center;co
  .herogrid{grid-template-columns:1fr;gap:26px;padding-top:22px;padding-bottom:44px;min-height:0;text-align:center}.brandrow{justify-content:center;margin-bottom:14px}.brandrow img{width:42px;height:42px}.brand{font-size:30px}
  .cta{justify-content:center}.any{margin-bottom:18px}.noads{margin-top:12px}
  .turn{min-height:0}.turn .ph{width:44%;max-width:240px;margin-left:-14px;border-radius:26px;padding:6px}.turn .ph img{border-radius:21px}
+ .tdone{min-height:64px;margin:16px 0 6px}
  .stack{width:63%;max-width:400px;margin:0 -5% 0 -3%}
  .tracegrid{grid-template-columns:1fr;gap:30px}.sheet{max-width:440px;width:100%;margin:0 auto}
  .moves{display:grid;grid-template-columns:1fr 1fr;gap:34px 16px}.moves .ph,.three .ph{border-radius:26px;padding:6px}.moves .ph img,.three .ph img{border-radius:21px}.moves figcaption b{font-size:24px}
  .three{gap:12px}
  .maker,.filmgrid{grid-template-columns:1fr;gap:28px;text-align:center}.maker img{width:220px;height:auto;margin:0 auto}.screen{max-width:280px;margin:0 auto}
 }
+@media(max-width:360px){.trooms i{width:30px}.tryit .trooms button{font-size:14px}.tcard{padding:14px}.trow1 img{width:88px}.tryit button{font-size:15px}}
 @media(max-width:560px){.three{grid-template-columns:1fr 1fr}.three .ph:nth-child(3){display:none}.sheet{font-size:22px;padding:14px;gap:7px}.sheet .nm{font-size:clamp(27px,8.6vw,34px)}.sheet i{font-size:12px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 .own{display:none;margin:18px 0 0;font-size:16.5px}.desk .own{display:block}
@@ -282,7 +296,35 @@ footer{border-top:1px solid var(--line);padding:36px 0 44px;text-align:center;co
   </div>
 </section>
 
-<section class="band alt">
+<section class="band alt" id="try">
+  <div class="wrap">
+    <div class="head"><h2>Go on, take 7 damage.</h2><p class="lede">Hit it, roll it, change the room.</p></div>
+    <div class="tryit" id="tryit" data-room="0" role="group" aria-label="A small sample of Wren you can play with">
+      <div class="tcard">
+        <div class="trow1"><img src="./about/v147/wren.webp" alt="Wren Quickfoot, a red-hooded rogue" width="300" height="400" loading="lazy"><div><b class="tnm">Wren Quickfoot</b><span class="tsub">Rogue, level 5</span></div></div>
+        <div class="tnums"><div class="thp"><b><span id="thp">31</span>/31</b><i class="tbar"><i id="tbar"></i></i><span>Hit points</span></div><div><b>15</b><span>Defense</span></div><div><b>+4</b><span>Initiative</span></div></div>
+        <div class="tbtns"><button type="button" id="thit">Take 7 damage</button><button type="button" id="trest">Rest and refill</button></div>
+        <div class="tdie"><svg id="tdie" viewBox="0 0 100 100" aria-hidden="true"><path class="f" d="M50 4 91 27v46L50 96 9 73V27z"/><path class="e" d="M50 4 24 64h52zM9 27l15 37M91 27 76 64M9 73l15-9M91 73l-15-9M50 96 24 64M50 96l26-32M50 4 9 27M50 4l41 23"/><text id="tnum" x="50" y="57">20</text></svg><p id="tsay" aria-live="polite"><b>Dagger</b>Your roll shows up here.</p></div>
+        <div class="tbtns one"><button type="button" id="troll">Roll the dagger, +7</button></div>
+        <div class="trooms" role="group" aria-label="Change the room"><button type="button" aria-pressed="true"><i style="background-position:0 0.0%"></i>Candlelit</button><button type="button" aria-pressed="false"><i style="background-position:0 33.33%"></i>Neon</button><button type="button" aria-pressed="false"><i style="background-position:0 66.67%"></i>Blood &amp; Iron</button><button type="button" aria-pressed="false"><i style="background-position:0 100.0%"></i>Verdant</button></div>
+      </div>
+      <p class="tdone" id="tdone" aria-live="polite">&nbsp;</p>
+    </div>
+    <div class="trycta"><div class="cta">
+      <a class="sbtn a" data-goatcounter-click="store-apple-try" data-goatcounter-title="Sheetmancer site: App Store (try)" href="https://apps.apple.com/app/sheetmancer-character-sheets/id6793684089?pt=128989957&amp;ct=sheetmancer-site&amp;mt=8"><svg width="24" height="24" viewBox="0 0 384 512" fill="#fff" aria-hidden="true"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg><span class="txt"><small>Download on the</small><b>App Store</b></span></a>
+      <a class="sbtn g" data-goatcounter-click="store-google-try" data-goatcounter-title="Sheetmancer site: Google Play (try)" href="https://play.google.com/store/apps/details?id=com.digirunestudios.sheetmancer&amp;referrer=utm_source%3Dsheetmancer-site%26utm_medium%3Dweb"><svg width="23" height="25" viewBox="0 0 512 512" aria-hidden="true">
+          <path fill="#00D2FF" d="M20.5 12.5c-3.2 3.4-5 8.6-5 15.4v456.2c0 6.8 1.8 12 5 15.4l1.5 1.5 255.5-255.5v-6L22 11z"/>
+          <path fill="#00E676" d="M22 11c4.7-5 12.4-5.4 21.1-.5l309 175.6-72.6 72.6z"/>
+          <path fill="#FF3A44" d="M279.5 262.7 22 501c8.7 4.9 16.4 4.5 21.1-.5l309-175.6z"/>
+          <path fill="#FFCE00" d="M352.1 186.1 424.7 227c19.9 11.3 19.9 29.9 0 41.2l-72.6 40.9-75.6-75.6z"/>
+        </svg><span class="txt"><small>Get it on</small><b>Google Play</b></span></a>
+    </div>
+    <p class="other"><a class="og" data-goatcounter-click="other-google-try" href="https://play.google.com/store/apps/details?id=com.digirunestudios.sheetmancer&amp;referrer=utm_source%3Dsheetmancer-site%26utm_medium%3Dweb">Also on Google Play</a><a class="oa" data-goatcounter-click="other-apple-try" href="https://apps.apple.com/app/sheetmancer-character-sheets/id6793684089?pt=128989957&amp;ct=sheetmancer-site&amp;mt=8">Also on the App Store</a></p></div>
+    <p class="fine">A small sample made for this page. In the app you type any number, roll in two taps with 3D dice, and pick from ten themes.</p>
+  </div>
+</section>
+
+<section class="band">
   <div class="wrap">
     <div class="head"><h2>Ready when it's your turn.</h2><p class="lede">You wrote it. Now play it.</p></div>
     <div class="moves">
@@ -295,7 +337,7 @@ footer{border-top:1px solid var(--line);padding:36px 0 44px;text-align:center;co
   </div>
 </section>
 
-<section class="band">
+<section class="band alt">
   <div class="wrap">
     <div class="head"><h2>Your game's words stay your game's words.</h2><p class="lede">Hull Integrity stays Hull Integrity. Wounds stay Wounds. Homebrew stays yours.</p></div>
     <div class="three">
@@ -446,6 +488,21 @@ footer{border-top:1px solid var(--line);padding:36px 0 44px;text-align:center;co
     var r=im.getBoundingClientRect(),h=innerHeight;if(r.top>h*.55)cap.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});
     try{window.goatcounter&&goatcounter.count&&goatcounter.count({path:'about-trace-'+k,title:'About: tapped the page',event:true})}catch(e){}})});
   addEventListener('load',function(){['combat','powers','inv','more'].forEach(function(k){(new Image()).src='./about/v147/'+k+'.webp'})});
+})();
+/* The little sample: fixed content, nothing saved, no app code */
+(function(){
+  var $=function(i){return document.getElementById(i)},box=$('tryit'),hp=31,did={},busy=false,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  function mark(k){if(!did[k]){did[k]=1;try{window.goatcounter&&goatcounter.count&&goatcounter.count({path:'about-try-'+k,title:'About: small sample',event:true})}catch(e){}}
+    if(did.hit&&did.roll&&did.room)$('tdone').textContent='Now picture your own character here.'}
+  function show(){$('thp').textContent=hp;$('tbar').style.width=(hp/31*100)+'%';box.classList.toggle('low',hp<=10)}
+  function say(b,t){$('tsay').innerHTML='<b>'+b+'</b>'+t}
+  $('thit').addEventListener('click',function(){if(busy)return;if(hp===0){say('Already down','Let her rest first.');return}hp=Math.max(0,hp-7);show();if(!calm){box.classList.remove('hit');void box.offsetWidth;box.classList.add('hit')}
+    say(hp?hp+' left':'Wren is down!',hp?'No eraser needed.':'Someone help her up.');mark('hit')});
+  $('trest').addEventListener('click',function(){if(busy)return;hp=31;show();say('All rested','Back to 31 hit points.');mark('rest')});
+  $('troll').addEventListener('click',function(){if(busy)return;busy=true;var n=1+Math.floor(Math.random()*20),i=0,d=$('tdie');say('Dagger','Rolling...');if(!calm)d.classList.add('go');
+    var t=setInterval(function(){$('tnum').textContent=1+Math.floor(Math.random()*20);if(calm||++i>9){clearInterval(t);$('tnum').textContent=n;d.classList.remove('go');busy=false;
+      say(n+' + 7 = '+(n+7),n===20?'A natural 20!':n===1?'A natural 1. Ouch.':'Her +7 is already in.');mark('roll')}},75)});
+  [].forEach.call(box.querySelectorAll('.trooms button'),function(b,i,all){b.addEventListener('click',function(){box.setAttribute('data-room',i);[].forEach.call(all,function(y){y.setAttribute('aria-pressed',y===b?'true':'false')});mark('room')})});
 })();
 /* Campaign pass-through: about.html?utm_source=reddit -> App Store ct=sm-reddit, Play utm_source=sm-reddit */
 (function(){try{
