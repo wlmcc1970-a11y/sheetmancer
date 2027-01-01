@@ -3,7 +3,7 @@
 <head>
 <style>html{background:#0A0A0C}</style>
 <style>:root{--fb-accent:#8a6a2f;--fb-accent-ink:#ffffff}</style>
-<script>window.SS_BUILD='v153';window.DIGIRUNE_FEEDBACK={app:'Sheetmancer',version:'build '+window.SS_BUILD,endpoint:'https://digirune-feedback.will-6d6.workers.dev/report',siteKey:'0x4AAAAAAFW88K0K9FyRmEzA',fallbackEmail:'will@digirunestudios.com',aiNotice:'I understand my note may be read with help from an AI service (Anthropic).'};</script>
+<script>window.SS_BUILD='v154';window.DIGIRUNE_FEEDBACK={app:'Sheetmancer',version:'build '+window.SS_BUILD,endpoint:'https://digirune-feedback.will-6d6.workers.dev/report',siteKey:'0x4AAAAAAFW88K0K9FyRmEzA',fallbackEmail:'will@digirunestudios.com',aiNotice:'I understand my note may be read with help from an AI service (Anthropic).'};</script>
 <script src="digirune-feedback.js?v=89"></script>
 
 <!-- Sheetmancer (formerly SheetSnap) v1.1.0-chassis — DigiRune Studios. Self-contained PWA: precompiled React (no Babel/CDN), data-URI manifest + icons, offline service worker (sw-v1.js), install prompt, safe-area + back-button. Built 2026-06-06. -->
@@ -9586,7 +9586,7 @@ var SSDL_CATALOG = [{"id":"calc","name":"Calculator","family":"Tools","aliases":
 /* v119 (K44): the library is its own file, so opening the app no longer downloads it. The name carries the contents: a release
    that leaves the dice alone downloads nothing again. It is fetched quietly soon after the app opens and kept on the device,
    so the dice still work offline. If a newer one cannot be reached, the one already on the device is used. */
-var SSDL_LIB_URL = "./dice/library-e0f3d14e4a.txt", SSDL_LIB_LEN = 1114993, SSDL_STORE = "sheetmancer-dice";
+var SSDL_LIB_URL = "./dice/library-bfeda99455.txt", SSDL_LIB_LEN = 1115042, SSDL_STORE = "sheetmancer-dice";
 var ssdlLibText = null, ssdlLibJob = null;
 function ssdlWhole(t){ return typeof t === "string" && t.length > 200000 && /<\/html>\s*$/.test(t); }
 async function ssdlKept(any){
@@ -14253,7 +14253,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
   setInterval(function(){if(user&&loadedUid===user.uid)watch();else if(watchUnsub)unwatch();},2000);
  }).catch(function(){window.ssAuth={known:true,failed:true,signedIn:false,email:"",status:"Sign in",detail:"sync offline"};try{window.dispatchEvent(new CustomEvent("ss-auth"));}catch(e){}});
 })();</script>
-<script>/*ss-glide (v153): buttons answer the finger at once. After a scroll the page keeps creeping for a moment, and phones throw away a tap made then.
+<script>/*ss-glide (v154): buttons answer the finger at once. After a scroll the page keeps creeping for a moment, and phones throw away a tap made then.
    If the page was only creeping, the thing under the finger still opens. GO holds only things that OPEN something: never a roll, a delete, a purchase, a sign-in, a counter or a tick box. */
 (function(){
   var D=document,SEL='button,[role=button],.v76-row,.v76-tile,.v76-st',GO='[data-go],.v76-navcard,.smx-cards>div>button,.smx-quick>button,.smx-look-btn,.smx-help-btn,.smx-text-btn,.smx-theme-btn,.smx-text-open,.smx-cathead>div>button,[data-how],[data-kn],[data-kn-add],.v94-cpt-btn,.v76-row,.v76-tile,.v76-st,.v76-prose,.smx-sec td',SLOW='.v76-row,.v76-tile,.v76-st,.v76-prose,.smx-sec td',OWN='button,a,input,select,textarea,label,[role=button],[role=checkbox],[contenteditable]';
@@ -14284,7 +14284,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
   function press(t){saved=true;savedAt=Date.now();t.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window,detail:1,clientX:x,clientY:y}))}
   /* iPhone: a press that stops a gliding page is never told to the page at all. The iPhone app (1.0.5 and up) reports every short tap here:
      where, how long it was held (ms) and how fast the page was going. Same list, same limits; if the phone did tell the page, nothing is done. */
-  ['touchstart','touchend','click'].forEach(function(n){addEventListener(n,function(e){if(!e.isTrusted)return;var f=function(){top1.__ssTold=Date.now()};f();setTimeout(f,0)},{passive:true,capture:true})});   /* stamped again when the page has finished answering it; one stamp for the page and the dice frame */
+  ['touchstart','click'].forEach(function(n){addEventListener(n,function(e){if(!e.isTrusted)return;var f=function(){top1.__ssTold=Date.now()};f();setTimeout(f,0)},{passive:true,capture:true})});   /* not touchend: that may be the end of the swipe just before. Stamped again when the page has finished answering it; one stamp for the page and the dice frame */
   window.__ssGlide=function(px,py,held,v){
     var at=performance.now(),day=Date.now(),told=function(){return top1.__ssTold>day-held-250},vv=window.visualViewport;if(!(held<=600)||!(v<=.75)||told())return;
     if(vv&&window===window.top){px+=vv.offsetLeft;py+=vv.offsetTop}
