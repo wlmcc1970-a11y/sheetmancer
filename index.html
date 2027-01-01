@@ -3,7 +3,7 @@
 <head>
 <style>html{background:#0A0A0C}</style>
 <style>:root{--fb-accent:#8a6a2f;--fb-accent-ink:#ffffff}</style>
-<script>window.SS_BUILD='v152';window.DIGIRUNE_FEEDBACK={app:'Sheetmancer',version:'build '+window.SS_BUILD,endpoint:'https://digirune-feedback.will-6d6.workers.dev/report',siteKey:'0x4AAAAAAFW88K0K9FyRmEzA',fallbackEmail:'will@digirunestudios.com',aiNotice:'I understand my note may be read with help from an AI service (Anthropic).'};</script>
+<script>window.SS_BUILD='v153';window.DIGIRUNE_FEEDBACK={app:'Sheetmancer',version:'build '+window.SS_BUILD,endpoint:'https://digirune-feedback.will-6d6.workers.dev/report',siteKey:'0x4AAAAAAFW88K0K9FyRmEzA',fallbackEmail:'will@digirunestudios.com',aiNotice:'I understand my note may be read with help from an AI service (Anthropic).'};</script>
 <script src="digirune-feedback.js?v=89"></script>
 
 <!-- Sheetmancer (formerly SheetSnap) v1.1.0-chassis — DigiRune Studios. Self-contained PWA: precompiled React (no Babel/CDN), data-URI manifest + icons, offline service worker (sw-v1.js), install prompt, safe-area + back-button. Built 2026-06-06. -->
@@ -9586,7 +9586,7 @@ var SSDL_CATALOG = [{"id":"calc","name":"Calculator","family":"Tools","aliases":
 /* v119 (K44): the library is its own file, so opening the app no longer downloads it. The name carries the contents: a release
    that leaves the dice alone downloads nothing again. It is fetched quietly soon after the app opens and kept on the device,
    so the dice still work offline. If a newer one cannot be reached, the one already on the device is used. */
-var SSDL_LIB_URL = "./dice/library-d0fe8ff814.txt", SSDL_LIB_LEN = 1112916, SSDL_STORE = "sheetmancer-dice";
+var SSDL_LIB_URL = "./dice/library-e0f3d14e4a.txt", SSDL_LIB_LEN = 1114993, SSDL_STORE = "sheetmancer-dice";
 var ssdlLibText = null, ssdlLibJob = null;
 function ssdlWhole(t){ return typeof t === "string" && t.length > 200000 && /<\/html>\s*$/.test(t); }
 async function ssdlKept(any){
@@ -14253,14 +14253,14 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
   setInterval(function(){if(user&&loadedUid===user.uid)watch();else if(watchUnsub)unwatch();},2000);
  }).catch(function(){window.ssAuth={known:true,failed:true,signedIn:false,email:"",status:"Sign in",detail:"sync offline"};try{window.dispatchEvent(new CustomEvent("ss-auth"));}catch(e){}});
 })();</script>
-<script>/*ss-glide (v152): buttons answer the finger at once. After a scroll the page keeps creeping for a moment, and phones throw away a tap made then.
+<script>/*ss-glide (v153): buttons answer the finger at once. After a scroll the page keeps creeping for a moment, and phones throw away a tap made then.
    If the page was only creeping, the thing under the finger still opens. GO holds only things that OPEN something: never a roll, a delete, a purchase, a sign-in, a counter or a tick box. */
 (function(){
   var D=document,SEL='button,[role=button],.v76-row,.v76-tile,.v76-st',GO='[data-go],.v76-navcard,.smx-cards>div>button,.smx-quick>button,.smx-look-btn,.smx-help-btn,.smx-text-btn,.smx-theme-btn,.smx-text-open,.smx-cathead>div>button,[data-how],[data-kn],[data-kn-add],.v94-cpt-btn,.v76-row,.v76-tile,.v76-st,.v76-prose,.smx-sec td',SLOW='.v76-row,.v76-tile,.v76-st,.v76-prose,.smx-sec td',OWN='button,a,input,select,textarea,label,[role=button],[role=checkbox],[contenteditable]';
-  var hit=null,lit=null,tgt=null,x=0,y=0,t0=0,sy=0,bad=true,clicked=false,wait=0,show=0,saved=false,savedAt=0,who=null,trail=[];
+  var hit=null,lit=null,tgt=null,x=0,y=0,t0=0,sy=0,bad=true,clicked=false,wait=0,show=0,saved=false,savedAt=0,who=null,trail=[],top1=window;try{if(window.top.document)top1=window.top}catch(_){}
   function top(n){return n===D?(D.scrollingElement||D.documentElement).scrollTop:n.scrollTop}
-  function on(){clearTimeout(show);show=0;if(lit)lit.classList.add('ss-down')}
-  function off(ms){clearTimeout(show);show=0;var d=lit;lit=null;if(d)setTimeout(function(){d.classList.remove('ss-down')},ms)}
+  function on(){cancelAnimationFrame(show);show=0;if(lit)lit.classList.add('ss-down')}
+  function off(ms){cancelAnimationFrame(show);show=0;var d=lit;lit=null;if(d)setTimeout(function(){d.classList.remove('ss-down')},ms)}
   function speed(el){var n=performance.now(),a=trail.filter(function(h){return n-h[0]<130});   /* px per ms of the page that carries this button */
     if(!who||a.length<2||!(who===D||who.contains(el)))return 0;return Math.abs(a[a.length-1][1]-a[0][1])/Math.max(16,n-a[0][0])}
   addEventListener('scroll',function(e){var n=e.target;if(n!==D&&!(n&&n.nodeType===1))return;if(n!==who){who=n;trail=[]}trail.push([performance.now(),top(n)]);if(trail.length>14)trail.shift();
@@ -14272,7 +14272,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
     var p=e.touches[0];tgt=e.target;x=p.clientX;y=p.clientY;t0=Date.now();clicked=false;
     var l=trail[trail.length-1],g=l&&performance.now()-l[0]<400&&(who===D||who.contains(e.target))?e.target.closest(GO):null;if(g&&!g.disabled){hit=g;sy=top(who)}   /* a page long at rest sends its own click: nothing to rescue */
     if(v>lim){hit=lit=null;return}   /* still really moving: that touch only stops the page */
-    bad=false;if(lit)show=setTimeout(on,40)},{passive:true,capture:true});
+    bad=false;if(lit){var s0=performance.now(),go=function(){if(performance.now()-s0>=36)on();else show=requestAnimationFrame(go)};show=requestAnimationFrame(go)}},{passive:true,capture:true});
   D.addEventListener('touchmove',function(e){var p=e.touches[0];if(!bad&&p&&(Math.abs(p.clientX-x)>14||Math.abs(p.clientY-y)>14)){bad=true;off(0)}},{passive:true,capture:true});
   D.addEventListener('touchcancel',function(){bad=true;hit=null;off(0)},{passive:true,capture:true});
   D.addEventListener('touchend',function(e){
@@ -14280,8 +14280,24 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
     on();off(130);if(!b||Date.now()-t0>600||(who&&Math.abs(top(who)-sy)>16))return;
     var own=t.closest(OWN);if(own&&own!==b&&b.contains(own))return;
     wait=setTimeout(function(){wait=0;if(clicked||e.defaultPrevented||!b.isConnected)return;   /* only if the phone never sent the tap itself */
-      var now=D.elementFromPoint(x,y);if(!now||!b.contains(now))return;
-      saved=true;savedAt=Date.now();t=b.contains(t)?t:now;t.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window,detail:1,clientX:x,clientY:y}))},160)},{passive:true,capture:true});
+      var now=D.elementFromPoint(x,y);if(!now||!b.contains(now))return;press(b.contains(t)?t:now)},160)},{passive:true,capture:true});
+  function press(t){saved=true;savedAt=Date.now();t.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window,detail:1,clientX:x,clientY:y}))}
+  /* iPhone: a press that stops a gliding page is never told to the page at all. The iPhone app (1.0.5 and up) reports every short tap here:
+     where, how long it was held (ms) and how fast the page was going. Same list, same limits; if the phone did tell the page, nothing is done. */
+  ['touchstart','touchend','click'].forEach(function(n){addEventListener(n,function(e){if(!e.isTrusted)return;var f=function(){top1.__ssTold=Date.now()};f();setTimeout(f,0)},{passive:true,capture:true})});   /* stamped again when the page has finished answering it; one stamp for the page and the dice frame */
+  window.__ssGlide=function(px,py,held,v){
+    var at=performance.now(),day=Date.now(),told=function(){return top1.__ssTold>day-held-250},vv=window.visualViewport;if(!(held<=600)||!(v<=.75)||told())return;
+    if(vv&&window===window.top){px+=vv.offsetLeft;py+=vv.offsetTop}
+    var f=D.elementFromPoint(px,py);
+    if(f&&f.tagName==='IFRAME'){try{var r=f.getBoundingClientRect(),w=f.contentWindow;if(w.__ssGlide)w.__ssGlide(px-r.left-f.clientLeft,py-r.top-f.clientTop,held,v)}catch(_){}return}   /* the dice library */
+    setTimeout(function(){
+      if(told())return;
+      var t=D.elementFromPoint(px,py),b=t&&t.closest&&t.closest(GO);if(!b||b.disabled||b.getAttribute('aria-disabled')==='true')return;
+      var own=t.closest(OWN);if(own&&own!==b&&b.contains(own))return;
+      var a=trail.filter(function(h){return h[0]>at-held-200&&h[0]<=at}),k=a.length,u=k>1&&who&&(who===D||who.contains(t))?Math.abs(a[k-1][1]-a[0][1])/Math.max(16,a[k-1][0]-a[0][0]):0;   /* boxes that scroll by themselves: the page knows their speed */
+      if(Math.max(u,v)>(t.closest(SLOW)&&!t.closest('button')?.35:.75))return;
+      x=px;y=py;var d=t.closest(SEL);if(d){d.classList.add('ss-down');setTimeout(function(){d.classList.remove('ss-down')},130)}
+      press(t)},60)};
   ['pointerup','pointercancel'].forEach(function(n){addEventListener(n,function(){var d=lit;if(d)setTimeout(function(){if(lit===d)off(0)},250)},{passive:true,capture:true})});   /* a touchend taken by the drag code never leaves a button lit */
   addEventListener('click',function(e){
     if(!e.isTrusted)return;clicked=true;clearTimeout(wait);wait=0;
