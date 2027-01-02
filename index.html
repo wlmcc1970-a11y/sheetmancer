@@ -3,7 +3,7 @@
 <head>
 <style>html{background:#0A0A0C}</style>
 <style>:root{--fb-accent:#8a6a2f;--fb-accent-ink:#ffffff}</style>
-<script>window.SS_BUILD='v161';window.DIGIRUNE_FEEDBACK={app:'Sheetmancer',version:'build '+window.SS_BUILD,endpoint:'https://digirune-feedback.will-6d6.workers.dev/report',siteKey:'0x4AAAAAAFW88K0K9FyRmEzA',fallbackEmail:'will@digirunestudios.com',aiNotice:'I understand my note may be read with help from an AI service (Anthropic).'};</script>
+<script>window.SS_BUILD='v162';window.DIGIRUNE_FEEDBACK={app:'Sheetmancer',version:'build '+window.SS_BUILD,endpoint:'https://digirune-feedback.will-6d6.workers.dev/report',siteKey:'0x4AAAAAAFW88K0K9FyRmEzA',fallbackEmail:'will@digirunestudios.com',aiNotice:'I understand my note may be read with help from an AI service (Anthropic).'};</script>
 <script src="digirune-feedback.js?v=89"></script>
 
 <!-- Sheetmancer (formerly SheetSnap) v1.1.0-chassis — DigiRune Studios. Self-contained PWA: precompiled React (no Babel/CDN), data-URI manifest + icons, offline service worker (sw-v1.js), install prompt, safe-area + back-button. Built 2026-06-06. -->
@@ -3865,17 +3865,18 @@ function SignOutSheet({ T, email, name, deleted, onClose, onBusy, onErrState, sy
   const [busy, setBusy] = useState(false);
   const [err, setErrRaw] = useState("");
   const setErr = (m) => { setErrRaw(m ? ssNoDash(m) : m); if (onErrState) onErrState(!!m); };
-  const [armed, setArmed] = useState(false);
+  const [armed, setArmed] = useState(false), [ask, setAsk] = useState(false);   /* v162: Apple is asking right now */
   const attemptRef = useRef(0);
-  const done = (v) => { setBusy(v); if (onBusy) onBusy(v); if (!v) setArmed(false); };
+  const done = (v) => { setBusy(v); if (onBusy) onBusy(v); if (!v) setArmed(false); setAsk(false); };
   const doDelete = () => {
     if (busy) return;
     const my = ++attemptRef.current;   // a retired attempt settles into the void
     done(true); setErr(""); const wasApple = !!(window.ssAuth && window.ssAuth.apple);
-    Promise.resolve().then(() => window.ssDeleteAccount({ onDestructive: () => { if (my === attemptRef.current) setArmed(true); } })).then(() => {
+    Promise.resolve().then(() => window.ssDeleteAccount({ onAsk: pid => { if (my === attemptRef.current) setAsk(pid === "apple.com"); }, onDestructive: () => { if (my === attemptRef.current) setArmed(true); } })).then(() => {
       if (my !== attemptRef.current) return;
       done(false);
-      try { const t = document.getElementById("ssToast"); if (t) { t.onclick = null; t.textContent = window.ssPicturesLeft ? "Your account has been deleted, but some of its pictures or deleted characters may not be removed yet. Please keep the app open for a few minutes, or email Will@DigiRuneStudios.com and we will finish it." : wasApple ? "Your account has been deleted. If Sheetmancer still shows in your Apple Account: Settings, your name, Sign in with Apple." : "Your account has been deleted."; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), window.ssPicturesLeft ? 14000 : 8000); } } catch (e) {}
+      const left = wasApple && !(window.ssLastRevoke && window.ssLastRevoke.ok === true), ios = !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.startAppleSignIn) || /iPhone|iPad/.test(navigator.userAgent);
+      ssShowToast((window.ssPicturesLeft ? "Your account has been deleted, but some of its pictures or deleted characters may not be removed yet. Please keep the app open for a few minutes, or email Will@DigiRuneStudios.com and we will finish it." : "Your account has been deleted.") + (left ? " One thing is left for you: " + (ios ? "in iPhone Settings tap your name, then Sign in with Apple, choose Sheetmancer, tap Delete and follow the steps." : "sign in at account.apple.com, open Sign-In & Security, then Sign in with Apple, and remove Sheetmancer.") : ""), left ? 20000 : window.ssPicturesLeft ? 14000 : 8000);
       onClose();
     }).catch((e) => {
       if (my !== attemptRef.current) return;
@@ -3932,7 +3933,7 @@ function SignOutSheet({ T, email, name, deleted, onClose, onBusy, onErrState, sy
       /*#__PURE__*/React.createElement("div", { key: "b", className: "smx-pretty", style: { color: T.textMuted, fontSize: "calc(13px + var(--fa,0px))", margin: "10px 0 0", lineHeight: 1.55 } }, "This permanently deletes your ", /*#__PURE__*/React.createElement("span", { translate: "no" }, "Sheetmancer"), " account and the copy of your characters kept in the cloud. You'll be asked to sign in once more so we know it's you."),
       /*#__PURE__*/React.createElement("div", { key: "k", className: "smx-pretty", style: { color: T.textMuted, fontSize: "calc(12.5px + var(--fa,0px))", margin: "10px 0 0", lineHeight: 1.55, opacity: 0.85 } }, "Characters saved on this device stay on this device. Photo Album pictures are deleted with the account. We can't restore or refund Character Scans you've purchased."),
       (window.ssBalance && window.ssBalance.remaining > 0) && /*#__PURE__*/React.createElement("div", { key: "n", className: "smx-pretty", style: { color: T.text, fontSize: "calc(13.5px + var(--fa,0px))", margin: "8px 0 0", lineHeight: 1.5, fontWeight: 700 } }, "Your " + window.ssBalance.remaining + " remaining Character " + (window.ssBalance.remaining === 1 ? "Scan" : "Scans") + " will be lost."),
-      (window.ssAuth && window.ssAuth.apple) && /*#__PURE__*/React.createElement("div", { key: "a", className: "smx-pretty", style: { color: T.textMuted, fontSize: "calc(12.5px + var(--fa,0px))", margin: "8px 0 0", lineHeight: 1.55, opacity: 0.85 } }, "Signed in with Apple? If ", /*#__PURE__*/React.createElement("span", { translate: "no" }, "Sheetmancer"), " still shows in your Apple Account afterwards, you can remove it: in iPhone Settings tap your name, then Sign in with Apple (on older iOS: Sign-In & Security first), choose ", /*#__PURE__*/React.createElement("span", { translate: "no" }, "Sheetmancer"), " and tap Delete (or Stop Using). On the web: account.apple.com, Sign-In & Security, Sign in with Apple."),
+      (busy ? ask && !armed : window.ssAuth && window.ssAuth.apple) && /*#__PURE__*/React.createElement("div", { key: "a", role: busy ? "status" : undefined, className: "smx-pretty", style: { color: busy ? T.text : T.textMuted, fontWeight: busy ? 700 : 400, fontSize: "calc(" + (busy ? 14.5 : 13) + "px + var(--fa,0px))", margin: "10px 0 0", lineHeight: 1.5 } }, busy ? "To finish deleting, confirm with Apple now. The button may say \u201cSign In\u201d, but it only proves it\u2019s you." : "Apple may ask you to confirm. The button may say \u201cSign In\u201d, but it only proves it\u2019s you."),
       err && /*#__PURE__*/React.createElement("div", { key: "e", role: "alert", style: { color: "#D0605C", fontSize: "calc(12.5px + var(--fa,0px))", margin: "12px 0 0", lineHeight: 1.5 } }, err),
       /*#__PURE__*/React.createElement("button", {
         key: "d", onClick: doDelete, disabled: busy, className: "ss-press",
@@ -13581,6 +13582,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
            place. Success arrives twice over (h.ok(), and the poll above, because
            signInWithCredential advances lastSignInTime); a cancel fails fast via h.fail
            and reads as a cancel. Nothing below this branch changed for web or Android. */
+        if(opts.onAsk){try{opts.onAsk(pid);}catch(_){}}   /* v162 */
         var nat=(pid==="apple.com")?(appleNative?"startAppleSignIn":""):(googleNative?"startGoogleSignIn":"");
         if(nat){
           nativeReauth=h;
@@ -13653,7 +13655,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
        if(!cu2)return Promise.reject(new Error("revoke-no-user"));
        return cu2.getIdToken().then(function(it){
          return fetch("https://identitytoolkit.googleapis.com/v2/accounts:revokeToken?key="+encodeURIComponent(cfg.apiKey),
-           {method:"POST",headers:{"Content-Type":"application/json"},
+           {method:"POST",headers:{"Content-Type":"application/json","X-Ios-Bundle-Identifier":"com.digirunestudios.sheetmancer"},   /* v162 (item 353): the code was made for the iPhone app; without this header Firebase asks Apple in the website's name, Apple says no, and Sheetmancer stays in the person's Apple list */
             body:JSON.stringify({providerId:"apple.com",tokenType:"CODE",token:code,idToken:it})});
        }).then(function(r){
          if(r&&r.ok)return;
