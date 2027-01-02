@@ -3,7 +3,7 @@
 <head>
 <style>html{background:#0A0A0C}</style>
 <style>:root{--fb-accent:#8a6a2f;--fb-accent-ink:#ffffff}</style>
-<script>window.SS_BUILD='v160';window.DIGIRUNE_FEEDBACK={app:'Sheetmancer',version:'build '+window.SS_BUILD,endpoint:'https://digirune-feedback.will-6d6.workers.dev/report',siteKey:'0x4AAAAAAFW88K0K9FyRmEzA',fallbackEmail:'will@digirunestudios.com',aiNotice:'I understand my note may be read with help from an AI service (Anthropic).'};</script>
+<script>window.SS_BUILD='v161';window.DIGIRUNE_FEEDBACK={app:'Sheetmancer',version:'build '+window.SS_BUILD,endpoint:'https://digirune-feedback.will-6d6.workers.dev/report',siteKey:'0x4AAAAAAFW88K0K9FyRmEzA',fallbackEmail:'will@digirunestudios.com',aiNotice:'I understand my note may be read with help from an AI service (Anthropic).'};</script>
 <script src="digirune-feedback.js?v=89"></script>
 
 <!-- Sheetmancer (formerly SheetSnap) v1.1.0-chassis — DigiRune Studios. Self-contained PWA: precompiled React (no Babel/CDN), data-URI manifest + icons, offline service worker (sw-v1.js), install prompt, safe-area + back-button. Built 2026-06-06. -->
@@ -96,7 +96,7 @@ tr.ss-jump>td{animation:ssRowFlash 2.6s ease}
 .ss-press{transition:transform .2s cubic-bezier(.2,.85,.25,1),box-shadow .2s ease,filter .2s ease}
 .ss-press:active{transform:translateY(1px) scale(.985);filter:brightness(1.05)}
 /* v152: the press shows at once, also on phones that drop the tap after a scroll */
-html.ss-try :is(button,a,select,label,[role=button]){touch-action:manipulation}
+button,a,select,label,[role=button]{touch-action:manipulation}
 .ss-down{scale:.98;filter:brightness(.88)!important;transition:none!important}
 .v76-row.ss-down{scale:none;filter:none!important;box-shadow:inset 0 0 0 999px var(--smx-faint)}
 @media (prefers-reduced-motion:reduce){.ss-down{scale:none}}
@@ -3284,7 +3284,7 @@ function SsHowTo({ T, where, onClose, foot }) {
     E("div", { ref: list, className: "smx-howlist", style: { flex: "1 1 auto", minHeight: 0, overflowY: "auto", overscrollBehavior: "contain", padding: "0 18px 14px", borderTop: "1px solid " + T.borderLight } },
       words ? (found.length ? found.map(row) : E("div", { role: "status", className: "smx-balance", style: { padding: "26px 8px", textAlign: "center", fontSize: fa(16.5), lineHeight: 1.45, color: T.textSoft || T.text } }, "Nothing matches that. Try one word, like dice, photo or backup."))
         : order.map(g => E("div", { key: g }, E("h3", { style: { margin: "16px 0 2px", fontFamily: "'Cinzel',Georgia,serif", fontWeight: 700, fontSize: fa(13.5), letterSpacing: 1, color: T.accent } }, g), SS_HOW.filter(x => x.g === g).map(row))),
-      foot, E("div", { onClick: ssPressTryTap, style: { textAlign: "center", fontSize: fa(13), color: T.textMuted, paddingTop: 16 } }, "Sheetmancer \u00b7 build " + (window.SS_BUILD || "") + (ssPressTry ? " \u00b7 press test" : ""))));
+      foot, E("div", { style: { textAlign: "center", fontSize: fa(13), color: T.textMuted, paddingTop: 16 } }, "Sheetmancer \u00b7 build " + (window.SS_BUILD || ""))));
 }
 /* the ring around the real button. Tapping the button works as always; tapping anywhere else, Back or Escape only puts the ring away */
 const ssSpotFind = (sel, root) => { const seen = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== "hidden" && !e.closest("[data-spot],[role=dialog]"); }, R = root || document;
@@ -9619,17 +9619,9 @@ var SSDL_CATALOG = [{"id":"calc","name":"Calculator","family":"Tools","aliases":
 /* v119 (K44): the library is its own file, so opening the app no longer downloads it. The name carries the contents: a release
    that leaves the dice alone downloads nothing again. It is fetched quietly soon after the app opens and kept on the device,
    so the dice still work offline. If a newer one cannot be reached, the one already on the device is used. */
-var SSDL_LIB_URL = "./dice/library-bfeb1ef847.txt", SSDL_LIB_LEN = 1113091, SSDL_STORE = "sheetmancer-dice";
-/* v158: a hidden test switch, only on the phone where the build number in Help is tapped seven times: light presses right after a scroll
-   (ss-glide, here and in the dice). With it off nothing below runs and everyone keeps the dice above. */
-var ssPressTry = false; try { ssPressTry = localStorage.getItem("ss-press-try") === "1"; } catch (_) {}
-if (ssPressTry) { SSDL_LIB_URL = "./dice/library-6ed24ef950.txt"; SSDL_LIB_LEN = 1119399; }
-var ssTryTaps = [];
-function ssPressTryTap() {
-  var now = Date.now(); ssTryTaps = ssTryTaps.filter(function (t) { return now - t < 5000; }); ssTryTaps.push(now); if (ssTryTaps.length < 7) return; ssTryTaps = [];
-  try { if (ssPressTry) localStorage.removeItem("ss-press-try"); else localStorage.setItem("ss-press-try", "1"); } catch (_) { return; }
-  ssShowToast(ssPressTry ? "Press test is off. One moment\u2026" : "Press test is on. One moment\u2026"); setTimeout(function () { window.location.reload(); }, 1200);
-}
+var SSDL_LIB_URL = "./dice/library-6ed24ef950.txt", SSDL_LIB_LEN = 1119399, SSDL_STORE = "sheetmancer-dice";
+/* v161: the light-press helper (ss-glide) is on for everyone; its test switch is gone */
+try { localStorage.removeItem("ss-press-try"); } catch (_) {}
 /* v157: the dice Will tried behind the v156 switch are now everyone's: iPhone sound held only while it is needed, and dice that
    rebuild themselves if the phone drops the 3D. The switch is gone. */
 try { localStorage.removeItem("ss-dice-try"); } catch (_) {}
@@ -14303,7 +14295,6 @@ ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.c
 <script>/*ss-glide (v158): buttons answer the finger at once. After a scroll the page keeps creeping for a moment, and phones throw away a tap made then.
    If the page was only creeping, the thing under the finger still opens. GO holds only things that OPEN something: never a roll, a delete, a purchase, a sign-in, a counter or a tick box. */
 (function(){
-  try{if(localStorage.getItem('ss-press-try')!=='1')return;document.documentElement.classList.add('ss-try')}catch(_){return}   /* v158: only with the test switch on */
   var D=document,SEL='button,[role=button],.v76-row,.v76-tile,.v76-st',GO='[data-go],.v76-navcard,.smx-cards>div>button,.smx-quick>button,.smx-look-btn,.smx-help-btn,.smx-text-btn,.smx-theme-btn,.smx-text-open,.smx-cathead>div>button,[data-how],[data-kn],[data-kn-add],.v94-cpt-btn,.v76-row,.v76-tile,.v76-st,.v76-prose,.smx-sec td',SLOW='.v76-row,.v76-tile,.v76-st,.v76-prose,.smx-sec td',OWN='button,a,input,select,textarea,label,[role=button],[role=checkbox],[contenteditable]';
   var hit=null,lit=null,tgt=null,x=0,y=0,t0=0,sy=0,bad=true,clicked=false,wait=0,show=0,saved=false,savedAt=0,who=null,trail=[],top1=window;try{if(window.top.document)top1=window.top}catch(_){}
   function top(n){return n===D?(D.scrollingElement||D.documentElement).scrollTop:n.scrollTop}
